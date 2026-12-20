@@ -1,0 +1,34 @@
+{
+  "name": "electcare-erp",
+  "version": "1.0.0",
+  "description": "Electcare Solutions Enterprise ERP - Control Panel Manufacturing & Service",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "dev": "npm run dev --workspaces",
+    "dev:api": "npm run dev --workspace=apps/api",
+    "dev:web": "npm run dev --workspace=apps/web",
+    "lint": "npm run lint --workspaces",
+    "db:generate": "npm run db:generate --workspace=packages/database",
+    "db:migrate": "npm run db:migrate --workspace=packages/database",
+    "db:seed": "npm run db:seed --workspace=packages/database",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down"
+  },
+  "keywords": [
+    "erp",
+    "control-panel-manufacturing",
+    "electcare",
+    "sales",
+    "purchase",
+    "inventory",
+    "crm",
+    "service"
+  ],
+  "author": "Electcare Solutions Engineering Team",
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ElectCare — SVG Electric & Control Products Enterprise ERP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background: white !important; color: black !important; padding: 0 !important; }
+    }
+    .print-only { display: none; }
+    /* Custom refined scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-[#2563EB] selection:text-white">
+  <!-- INDUSTRIAL CONTROL PANEL LOGIN GATEWAY SCREEN -->
+  <div id="loginScreen" class="min-h-screen w-full relative flex items-center justify-center p-4 sm:p-6 overflow-hidden transition-colors duration-1000 font-sans selection:bg-emerald-500 selection:text-white">
+    <!-- Rendered dynamically by renderIndustrialLoginScreen() in client_app.js -->
+  </div>
+
+  <div id="app" class="min-h-screen flex flex-col hidden">
+    <!-- Top Header: Executive Clean Surface Navigation -->
+    <header class="bg-white border-b border-[#E2E8F0] text-[#0F172A] shadow-xs sticky top-0 z-40 no-print transition-all">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3 sm:gap-4">
+        
+        <!-- 1. Left: Official ElectCare Logo and Tagline -->
+        <div class="flex items-center cursor-pointer shrink-0" onclick="navigate('dashboard')" title="ElectCare Enterprise Command Center">
+          <div class="flex flex-col">
+            <div class="flex items-baseline text-2xl sm:text-[26px] font-black tracking-tight leading-none">
+              <span class="text-[#2563EB] font-extrabold tracking-tighter">Elect</span><span class="text-[#0F172A] font-bold tracking-tight">Care</span>
+            </div>
+            <div class="flex items-center space-x-1.5 mt-0.5">
+              <span class="h-[1.5px] w-3 bg-[#2563EB]"></span>
+              <span class="text-[8px] sm:text-[8.5px] uppercase tracking-[0.25em] text-[#64748B] font-bold">FEEL THE EXCELLENCE</span>
+              <span class="h-[1.5px] w-3 bg-[#2563EB]"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Next: Spotlight Search Bar -->
+        <div class="flex-1 max-w-xl mx-2 sm:mx-4 flex items-center justify-center">
+          <button
+            onclick="openCommandPalette()"
+            class="w-full flex items-center justify-between px-3.5 py-2 bg-[#F8FAFC] hover:bg-slate-100 border border-[#E2E8F0] hover:border-slate-300 rounded-xl text-xs text-[#64748B] transition-all shadow-inner group"
+            title="Press Ctrl + K to spotlight search"
+          >
+            <div class="flex items-center space-x-2.5 min-w-0">
+              <i class="fa-solid fa-magnifying-glass text-[#64748B] group-hover:text-[#2563EB] transition-colors text-xs shrink-0"></i>
+              <span class="text-xs text-[#64748B] group-hover:text-[#0F172A] truncate">Spotlight Search (Quotes, POs, Invoices, Leads)...</span>
+            </div>
+            <kbd class="px-2 py-0.5 text-[10px] font-mono bg-white text-[#64748B] rounded border border-[#E2E8F0] group-hover:border-slate-300 shrink-0 ml-2">Ctrl K</kbd>
+          </button>
+        </div>
+
+        <!-- Right Sequence: Notification Icon -> Profile Icon below/beside Name -> Logout Icon -->
+        <div class="flex items-center space-x-2 sm:space-x-3 shrink-0">
+          <!-- 3. Next: Notification Icon (Sample theme button completely removed) -->
+          <div id="headerBellContainer" class="flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 bg-[#F8FAFC] hover:bg-slate-100 border border-[#E2E8F0] hover:border-slate-300 rounded-xl cursor-pointer transition-all" onclick="navigate('todos')" title="View Persona Action Queue">
+            <div class="relative flex items-center justify-center">
+              <i class="fa-solid fa-bell text-[#F59E0B] text-sm"></i>
+              <span id="headerTodoCountBadge" class="absolute -top-1.5 -right-2 bg-[#EF4444] text-white font-bold text-[9px] px-1.5 py-0.2 rounded-full font-mono min-w-4 text-center">0</span>
+            </div>
+            <span class="text-[#0F172A] text-[11px] font-bold hidden md:inline ml-1">Tasks</span>
+          </div>
+
+          <!-- 4. Next: Profile Icon below / beside Name with Role Selector -->
+          <div class="flex items-center space-x-2 bg-[#F8FAFC] p-1 sm:p-1.5 px-2 sm:px-2.5 rounded-xl border border-[#E2E8F0]">
+            <div id="headerUserAvatar" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#2563EB] text-white flex items-center justify-center text-xs font-bold shadow-xs shrink-0">
+              <span>VS</span>
+            </div>
+            <div class="flex flex-col text-left">
+              <span id="headerUserName" class="text-xs font-bold text-[#0F172A] leading-tight">Venugopal S</span>
+              <select id="roleSelector" onchange="switchPersona(this.value)" class="bg-transparent text-[#2563EB] font-bold text-[10px] py-0.5 pr-1 focus:outline-hidden cursor-pointer hover:text-blue-700">
+                <option value="MD" selected class="bg-white text-[#0F172A]">Venugopal S (MD)</option>
+                <option value="SALES_USER" class="bg-white text-[#0F172A]">Suresh Kumar (Sales Executive)</option>
+                <option value="SALES_MANAGER" class="bg-white text-[#0F172A]">Anandhan P (Sales Manager)</option>
+                <option value="MAINTENANCE_USER" class="bg-white text-[#0F172A]">T. Shanmugam (Maintenance)</option>
+                <option value="SALES_COORDINATOR" class="bg-white text-[#0F172A]">Karthikeyan M (Sales Coordinator)</option>
+                <option value="PURCHASE_USER" class="bg-white text-[#0F172A]">Prakash S (Purchase Executive)</option>
+                <option value="INVENTORY_USER" class="bg-white text-[#0F172A]">Store In-charge (Stores)</option>
+                <option value="ACCOUNTS_USER" class="bg-white text-[#0F172A]">Deepa Sundaram (Accounts User)</option>
+                <option value="FINANCE_USER" class="bg-white text-[#0F172A]">Srinivasan R (Finance Head)</option>
+                <option value="LOGISTICS_USER" class="bg-white text-[#0F172A]">Murugan V (Logistics)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 5. Next: Icon for Logout -->
+          <button onclick="lockToLoginScreen()" class="p-2 sm:px-2.5 bg-[#F8FAFC] hover:bg-rose-50 border border-[#E2E8F0] hover:border-rose-200 rounded-xl text-[#64748B] hover:text-[#EF4444] transition-all shadow-xs" title="Logout / Lock Screen">
+            <i class="fa-solid fa-right-from-bracket text-sm"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-2.5 sm:py-3.5 flex-1 w-full flex flex-col md:flex-row gap-4 items-stretch">
+      <!-- Strict RBAC Sidebar Navigation -->
+      <aside class="w-full md:w-60 lg:w-64 shrink-0 space-y-3 no-print">
+        <div class="bg-white rounded-2xl shadow-xs border border-[#E2E8F0] overflow-hidden">
+          <div class="p-3.5 bg-white border-b border-[#E2E8F0] flex items-center justify-between">
+            <span class="text-xs font-black uppercase tracking-wider text-[#0F172A]">Enterprise Modules</span>
+            <span id="navRoleBadge" class="text-[10px] bg-[#2563EB] text-white font-bold px-2 py-0.5 rounded-full">MD Access</span>
+          </div>
+          <nav id="moduleNav" class="p-2 space-y-1 text-xs font-medium text-[#64748B]">
+            <!-- Dynamic module links injected here -->
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Dynamic Main Content Area -->
+      <main id="mainContent" class="flex-1 bg-white rounded-2xl shadow-xs border border-[#E2E8F0] p-3.5 sm:p-4.5 flex flex-col overflow-hidden min-h-[580px]">
+        <!-- Module content rendered dynamically by client JS -->
+      </main>
+    </div>
+
+    <!-- Modals Container (Global Modals) -->
+    <div id="modalContainer"></div>
+
+    <!-- Slide-Over Inspection Chamber (Split-Pane Document Drawer) -->
+    <div id="drawerOverlay" onclick="closeInspectionDrawer()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 transition-opacity duration-300 hidden opacity-0 no-print"></div>
+    <aside id="documentInspectionDrawer" class="fixed top-0 right-0 h-full w-full sm:w-[500px] md:w-[580px] bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col border-l border-slate-200 no-print">
+      <!-- Dynamic drawer content rendered by client_app.js -->
+    </aside>
+
+    <!-- Universal Command Center Modal (Ctrl + K) -->
+    <div id="commandPaletteModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 flex items-start justify-center pt-16 sm:pt-24 p-4 transition-opacity duration-200 hidden opacity-0 no-print" onclick="closeCommandPalette()">
+      <div class="bg-slate-900 text-white border border-slate-700 rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden" onclick="event.stopPropagation()">
+        <div id="commandPaletteContent">
+          <!-- Dynamic command palette rendered by client_app.js -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Executive Footer -->
+    <footer class="bg-white border-t border-[#E2E8F0] py-2 sm:py-2.5 text-center text-xs text-[#64748B] no-print">
+      <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div class="flex items-center space-x-2">
+          <span class="font-extrabold text-rose-600">Elect<span class="text-slate-900">Care</span></span>
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">FEEL THE EXCELLENCE</span>
+        </div>
+        <p class="text-[11px] font-medium text-slate-600">SVG ELECTRIC & CONTROL PRODUCTS | Reg: # 1/22 Perumal Kovil Street, Barur (Po), Krishnagiri - 635201</p>
+        <p class="text-[11px] text-slate-400 font-mono">Works: Hosur-635126 | GSTIN: 33AAAFS1234F1ZP</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Global Keyboard Shortcuts for Spotlight Search & Drawer -->
+  <script>
+    document.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (typeof toggleCommandPalette === 'function') toggleCommandPalette();
+      }
+      if (e.key === 'Escape') {
+        if (typeof closeInspectionDrawer === 'function') closeInspectionDrawer();
+        if (typeof closeCommandPalette === 'function') closeCommandPalette();
+      }
+    });
+  </script>
+
+  <!-- Client-Side Reactive JavaScript Application -->
+  <script src="/client_app.js"></script>
+</body>
+</html>

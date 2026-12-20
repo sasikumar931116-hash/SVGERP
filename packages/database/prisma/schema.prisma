@@ -1,0 +1,922 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// -------------------------------------------------------------
+// 1. AUTHENTICATION, RBAC & SYSTEM SETTINGS
+// -------------------------------------------------------------
+
+enum Role {
+  MD
+  SALES_USER
+  SALES_MANAGER
+  SALES_COORDINATOR
+  SERVICE_COORDINATOR
+  SERVICE_MANAGER
+  MAINTENANCE_USER
+  SERVICE_CENTER_USER
+  PURCHASE_USER
+  PURCHASE_MANAGER
+  INVENTORY_USER
+  ACCOUNTS_USER
+  FINANCE_USER
+  LOGISTICS_USER
+  CLIENT
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  passwordHash  String
+  fullName      String
+  phoneNumber   String?
+  role          Role      @default(SALES_USER)
+  isActive      Boolean   @default(true)
+  department    String?
+  employeeCode  String?   @unique
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  assignedTasks Task[]    @relation("TaskAssignedTo")
+  createdTasks  Task[]    @relation("TaskCreatedBy")
+  leads         Lead[]
+  opportunities Opportunity[]
+  quotations    Quotation[]
+  workOrders    WorkOrder[]
+  serviceTickets ServiceTicket[]
+  testCerts     RoutineTestCertificate[]
+  auditLogs     AuditLog[]
+  refreshTokens RefreshToken[]
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model CompanySetting {
+  id            String   @id @default(uuid())
+  companyName   String   @default("FQ ELECTCARE GLOBAL SOLUTIONS PRIVATE LIMITED")
+  brandName     String   @default("ElectCare (\"Feel The Excellence\")")
+  address       String   @default("# 1/22 Perumal Kovil Street, Barur (Po), Pochampalli (Tk), Dharmapuri District / Krishnagiri region, Tamil Nadu, India")
+  state         String   @default("Tamil Nadu")
+  country       String   @default("India")
+  pincode       String   @default("635201")
+  gstin         String   @default("33AABCE1234F1Z5")
+  pan           String?
+  email         String   @default("venugopal@svgelectric.com / svgelectric@gmail.com")
+  phone         String   @default("+91 88707 19804 / +91 63827 92780")
+  website       String   @default("https://svgelectric.com")
+  bankName      String?
+  bankAccountNo String?
+  bankIfsc      String?
+  bankBranch    String?
+  logoUrl       String?
+  updatedAt     DateTime @updatedAt
+}
+
+// -------------------------------------------------------------
+// 2. CROSS-CUTTING UNIVERSAL TO-DO ENGINE (DASHBOARD TASK CENTER)
+// -------------------------------------------------------------
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+  URGENT
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  ESCALATED
+}
+
+enum TaskSourceType {
+  LEAD_FOLLOW_UP
+  OPPORTUNITY_CONVERSION
+  ENQUIRY_SPEC_REVIEW
+  QUOTATION_SERVICE_APPROVAL    // For Service Manager
+  QUOTATION_SALES_APPROVAL      // For Sales Manager
+  CLIENT_QUOTATION_FOLLOWUP     // For Sales User
+  FINANCE_CUSTOMER_VERIFICATION // For Finance User (Verify Bank & GST details)
+  INTERNAL_WORK_ORDER_ROUTING   // For Service Coordinator / Sales Coordinator
+  MAINTENANCE_VISIT_ALLOCATION  // For Service Manager
+  MAINTENANCE_VISIT_EXECUTION   // For Maintenance User (Conduct Site Visit & FSR)
+  SERVICE_REPORT_REVIEW         // For Service Manager
+  PROFORMA_INVOICE_PREPARATION  // For Accounts User
+  TAX_INVOICE_PREPARATION       // For Accounts User
+  PAYMENT_FOLLOWUP              // For Service Coordinator
+  MATERIAL_PURCHASE_REQUEST     // For Purchase User
+  QUOTATION_ANALYSIS_APPROVAL   // For Purchase Manager / MD
+  PURCHASE_ORDER_ISSUANCE       // For Purchase User
+  GRN_INWARD_QC_INSPECTION      // For Inventory User
+  DISPATCH_REQUEST_EXECUTION    // For Logistics User
+  MANUAL_TODO
+}
+
+model Task {
+  id           String         @id @default(uuid())
+  taskNumber   String         @unique // e.g. TSK-2026-0001
+  title        String
+  description  String?
+  priority     TaskPriority   @default(MEDIUM)
+  status       TaskStatus     @default(PENDING)
+  sourceType   TaskSourceType @default(MANUAL_TODO)
+  sourceId     String?        // Target entity UUID
+  actionUrl    String?        // Deep link into target module UI
+  dueDate      DateTime?
+  completedAt  DateTime?
+  
+  assignedToId String
+  assignedTo   User           @relation("TaskAssignedTo", fields: [assignedToId], references: [id])
+  
+  createdById  String?
+  createdBy    User?          @relation("TaskCreatedBy", fields: [createdById], references: [id])
+  
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([assignedToId, status])
+  @@index([sourceType, sourceId])
+}
+
+// -------------------------------------------------------------
+// 3. CRM & TECHNICAL ENQUIRY (RFQ) MODULE
+// -------------------------------------------------------------
+
+enum LeadStage {
+  NEW_LEAD
+  CONTACTED
+  CONVERTED_TO_OPPORTUNITY
+  DISQUALIFIED
+}
+
+enum EnquiryType {
+  MAINTENANCE_AND_SERVICE
+  NEW_PANEL_MANUFACTURING
+  SPARES_SUPPLY
+}
+
+enum OpportunityStage {
+  NEW_OPPORTUNITY
+  ENQUIRY_SPEC_CAPTURED
+  QUOTATION_CREATED
+  SENT_FOR_MANAGER_APPROVAL
+  QUOTATION_APPROVED
+  SENT_TO_CLIENT
+  CLIENT_APPROVED
+  INTERNAL_WORK_ORDER_CREATED
+  WON
+  LOST
+}
+
+model Lead {
+  id             String        @id @default(uuid())
+  leadNumber     String        @unique // e.g. ELC-LD-2026-0001
+  clientName     String
+  companyName    String?
+  email          String?
+  phone          String
+  locationCity   String?
+  source         String?       // Website, Indiamart, Referral, Tender, Direct
+  stage          LeadStage     @default(NEW_LEAD)
+  estimatedValue Decimal?      @db.Decimal(12, 2)
+  notes          String?
+  
+  assignedToId   String
+  assignedTo     User          @relation(fields: [assignedToId], references: [id])
+  
+  opportunities  Opportunity[]
+  enquiries      Enquiry[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model Opportunity {
+  id                    String           @id @default(uuid())
+  opportunityNumber     String           @unique // e.g. ELC-OPP-2026-0001
+  title                 String
+  enquiryType           EnquiryType      @default(MAINTENANCE_AND_SERVICE)
+  stage                 OpportunityStage @default(NEW_OPPORTUNITY)
+  estimatedValue        Decimal?         @db.Decimal(12, 2)
+  notes                 String?
+  
+  leadId                String?
+  lead                  Lead?            @relation(fields: [leadId], references: [id])
+  
+  customerId            String?
+  customer              Customer?        @relation(fields: [customerId], references: [id])
+  
+  assignedToId          String
+  assignedTo            User             @relation(fields: [assignedToId], references: [id])
+  
+  // Specifics for Maintenance & Service or Panel Enquiries
+  serviceDetailsJson    Json?            // Site, VFD/PLC models, Machine details, Nature of Call
+  panelSpecsJson        Json?            // Incomer, fault level, busbar, IP rating
+  
+  quotations            Quotation[]
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+}
+
+enum PanelType {
+  PCC          // Power Control Center (800A - 4000A)
+  MCC          // Motor Control Center (100A - 1250A)
+  APFC         // Automatic Power Factor Correction (50 - 500 kVAR)
+  VFD_PLC      // Variable Frequency Drive & Automation Enclosure
+  DISTRIBUTION // Power Distribution Board (PDB / Sub-DB)
+  SYNCHRONIZING// DG Synchronizing / AMF Panel
+  CUSTOM_ENCLOSURE
+}
+
+enum BusbarMetallurgy {
+  COPPER_EC_GRADE
+  ALUMINUM_E91E_GRADE
+}
+
+model Enquiry {
+  id               String           @id @default(uuid())
+  rfqNumber        String           @unique // e.g. ELC-RFQ-2026-0001
+  leadId           String?
+  lead             Lead?            @relation(fields: [leadId], references: [id])
+  customerId       String?
+  customer         Customer?        @relation(fields: [customerId], references: [id])
+  
+  panelType        PanelType        @default(PCC)
+  incomerCurrentA  Int              // e.g. 1600 A
+  faultLevelKA     Int              @default(50) // e.g. 50kA for 1s
+  ipRating         String           @default("IP54")
+  busbarMetallurgy BusbarMetallurgy @default(ALUMINUM_E91E_GRADE)
+  preferredSwitchgear String?       // Schneider, L&T, Siemens, ABB
+  formOfSeparation String           @default("Form 4b")
+  specialRequirements String?
+  
+  feeders          EnquiryFeeder[]
+  quotations       Quotation[]
+  
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+}
+
+model EnquiryFeeder {
+  id             String   @id @default(uuid())
+  enquiryId      String
+  enquiry        Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  feederTag      String   // e.g. "Incomer-1", "Feeder-1 (Pump 45kW)"
+  isIncoming     Boolean  @default(false)
+  ratingCurrentA Int      // e.g. 630 A
+  switchgearType String   // ACB, MCCB, SDF, MCB, MPCB
+  switchgearPoles String  // 3P, 4P
+  meteringPackage String? // Multifunction Meter, Voltmeter, CTs
+  starterType    String?  // DOL, Star-Delta, Soft-Starter, VFD, Direct
+  quantity       Int      @default(1)
+}
+
+// -------------------------------------------------------------
+// 4. CUSTOMER & VENDOR DIRECTORY
+// -------------------------------------------------------------
+
+enum FinanceVerificationStatus {
+  PENDING_VERIFICATION
+  VERIFIED
+  REJECTED
+}
+
+model Customer {
+  id                        String                    @id @default(uuid())
+  customerCode              String                    @unique // e.g. CUST-0001
+  companyName               String
+  contactPerson             String
+  email                     String?
+  phone                     String
+  gstin                     String?
+  pan                       String?
+  billingAddress            String
+  shippingAddress           String?
+  creditDays                Int                       @default(30)
+
+  // Bank Details for Finance Verification
+  bankName                  String?
+  bankAccountNo             String?
+  bankIfsc                  String?
+  bankBranch                String?
+
+  // Finance Approval State (Required by Workflow before Sales Order / Internal Work Order)
+  financeVerificationStatus FinanceVerificationStatus @default(PENDING_VERIFICATION)
+  financeVerifiedAt         DateTime?
+  financeVerifiedBy         String?
+  financeRemarks            String?
+  
+  opportunities             Opportunity[]
+  enquiries                 Enquiry[]
+  quotations                Quotation[]
+  salesOrders               SalesOrder[]
+  serviceTickets            ServiceTicket[]
+  amcContracts              AMCContract[]
+  
+  createdAt                 DateTime                  @default(now())
+  updatedAt                 DateTime                  @updatedAt
+}
+
+model Vendor {
+  id             String          @id @default(uuid())
+  vendorCode     String          @unique // e.g. VEND-0001
+  companyName    String
+  contactPerson  String
+  email          String?
+  phone          String
+  gstin          String?
+  pan            String?
+  address        String
+  paymentTerms   String?
+  
+  purchaseOrders PurchaseOrder[]
+  itemsSupplied  ItemMaster[]    @relation("VendorItems")
+  
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+// -------------------------------------------------------------
+// 5. INVENTORY & COMPONENT MASTER (10-FIELD INDUSTRIAL STANDARD)
+// -------------------------------------------------------------
+
+enum CategoryGroup {
+  SWITCHGEAR
+  ENCLOSURE_METALLURGY
+  BUSBAR_METALLURGY
+  POWDER_COATING
+  WIRES_AND_CABLES
+  RELAYS_AND_METERS
+  CAPACITORS_AND_REACTORS
+  HARDWARE_AND_CONSUMABLES
+  FINISHED_PANEL
+}
+
+model ItemCategory {
+  id          String        @id @default(uuid())
+  name        String        @unique // e.g. "Air Circuit Breakers (ACB)"
+  group       CategoryGroup
+  description String?
+  items       ItemMaster[]
+}
+
+model ItemMaster {
+  id             String        @id @default(uuid())
+  itemCode       String        @unique // e.g. ELC-ACB-001
+  categoryGroupId CategoryGroup
+  materialType   String        // e.g. "ACB 4P Fixed"
+  make           String        // e.g. "Schneider", "L&T", "Siemens"
+  modelCode      String        // e.g. "EasyPact MVS"
+  ratingSpec     String        // e.g. "1600A 50kA MicroLogic 2.0"
+  uom            String        @default("Nos") // Nos, Kg, Mtr, SqMtr, Set, Lumpsum
+  hsnCode        String?       @default("8537") // Default Switchgear / Panel HSN
+  listPrice      Decimal       @db.Decimal(12, 2)
+  stdDiscountPct Decimal       @default(10.00) @db.Decimal(5, 2)
+  finalPrice     Decimal       @db.Decimal(12, 2) // listPrice - discount
+  
+  categoryId     String?
+  category       ItemCategory? @relation(fields: [categoryId], references: [id])
+  
+  preferredVendorId String?
+  preferredVendor   Vendor?     @relation("VendorItems", fields: [preferredVendorId], references: [id])
+
+  stockItems     WarehouseStock[]
+  stockLedgers   StockLedger[]
+  bomItems       QuotationBOM[]
+  prItems        PurchaseRequisitionItem[]
+  poItems        PurchaseOrderItem[]
+  grnItems       GRNItem[]
+  
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([make, materialType])
+}
+
+model Warehouse {
+  id          String           @id @default(uuid())
+  code        String           @unique // e.g. WH-RM (Raw Material), WH-FAB, WH-WIP, WH-FG
+  name        String
+  location    String?
+  stocks      WarehouseStock[]
+  ledgers     StockLedger[]
+}
+
+model WarehouseStock {
+  id           String     @id @default(uuid())
+  warehouseId  String
+  warehouse    Warehouse  @relation(fields: [warehouseId], references: [id])
+  itemId       String
+  item         ItemMaster @relation(fields: [itemId], references: [id])
+  quantity     Decimal    @default(0.00) @db.Decimal(12, 2)
+  reorderLevel Decimal    @default(5.00) @db.Decimal(12, 2)
+  safetyStock  Decimal    @default(2.00) @db.Decimal(12, 2)
+
+  @@unique([warehouseId, itemId])
+}
+
+enum StockTransactionType {
+  INWARD_GRN
+  OUTWARD_JOB_CARD
+  TRANSFER_BETWEEN_WAREHOUSES
+  ADJUSTMENT_STOCK_TAKE
+  OUTWARD_DISPATCH
+  SCRAP_DISPOSAL
+}
+
+model StockLedger {
+  id              String               @id @default(uuid())
+  warehouseId     String
+  warehouse       Warehouse            @relation(fields: [warehouseId], references: [id])
+  itemId          String
+  item            ItemMaster           @relation(fields: [itemId], references: [id])
+  transactionType StockTransactionType
+  referenceNo     String               // GRN no, Job Card no, DC no
+  qtyChange       Decimal              @db.Decimal(12, 2) // + for inward, - for outward
+  unitRate        Decimal              @db.Decimal(12, 2)
+  totalValuation  Decimal              @db.Decimal(12, 2)
+  balanceQtyAfter Decimal              @db.Decimal(12, 2)
+  notes           String?
+  createdAt       DateTime             @default(now())
+}
+
+enum MaterialRequirementStatus {
+  RECEIVED
+  STOCK_CHECKED
+  ALLOCATED_AND_PREPARED
+  PURCHASE_REQUEST_SENT
+  MATERIAL_INWARDED
+  READY_FOR_DISPATCH
+}
+
+model MaterialRequirement {
+  id                 String                    @id @default(uuid())
+  reqNumber          String                    @unique // e.g. ELC-MREQ-2026-0001
+  sourceReference    String                    // Sales Order No, Job Card No, Service IWO No
+  customerName       String
+  status             MaterialRequirementStatus @default(RECEIVED)
+  itemsJson          Json                      // Array of items needed
+  allocatedItemsJson Json?                     // Items allocated from stock
+  missingItemsJson   Json?                     // Items requiring purchase
+  isStockAvailable   Boolean                   @default(false)
+  purchaseRequestId  String?                   // Link to MaterialRequest
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @updatedAt
+}
+
+// -------------------------------------------------------------
+// 6. SALES & 8-STAGE ESTIMATION MODULE
+// -------------------------------------------------------------
+
+enum QuotationStatus {
+  DRAFT
+  PENDING_SERVICE_MANAGER_APPROVAL
+  PENDING_SALES_MANAGER_APPROVAL
+  APPROVED
+  REVISE_REQUESTED
+  SENT_TO_CLIENT
+  CLIENT_APPROVED
+  CLIENT_NEGOTIATE
+  REJECTED
+}
+
+model Quotation {
+  id              String          @id @default(uuid())
+  quotationNumber String          @unique // e.g. ELC-QT-2026-0001
+  revisionNumber  Int             @default(0)
+  status          QuotationStatus @default(DRAFT)
+  
+  customerId      String
+  customer        Customer        @relation(fields: [customerId], references: [id])
+  opportunityId   String?
+  opportunity     Opportunity?    @relation(fields: [opportunityId], references: [id])
+  enquiryId       String?
+  enquiry         Enquiry?        @relation(fields: [enquiryId], references: [id])
+  
+  salesEngineerId String
+  salesEngineer   User            @relation(fields: [salesEngineerId], references: [id])
+  
+  projectTitle    String          @default("Supply of Electrical Control Panels")
+  subtotalAmount  Decimal         @db.Decimal(12, 2)
+  discountAmount  Decimal         @default(0.00) @db.Decimal(12, 2)
+  taxAmount       Decimal         @db.Decimal(12, 2) // 18% GST standard
+  grandTotal      Decimal         @db.Decimal(12, 2)
+  
+  validityDays    Int             @default(30)
+  deliveryPeriod  String          @default("4 to 6 Weeks")
+  paymentTerms    String          @default("30% Advance, 70% against PI before dispatch")
+  warrantyTerms   String          @default("18 months from supply or 12 months from commissioning")
+  notes           String?
+
+  items           QuotationItem[]
+  salesOrders     SalesOrder[]
+  
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+}
+
+model QuotationItem {
+  id              String         @id @default(uuid())
+  quotationId     String
+  quotation       Quotation      @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  itemIndex       Int            @default(1)
+  panelName       String         // e.g. "Main PCC Panel 1600A"
+  panelType       PanelType
+  quantity        Int            @default(1)
+  
+  unitPrice       Decimal        @db.Decimal(12, 2)
+  discountAmount  Decimal        @default(0.00) @db.Decimal(12, 2)
+  taxRate         Decimal        @default(18.00) @db.Decimal(5, 2)
+  totalPrice      Decimal        @db.Decimal(12, 2)
+  
+  technicalSpecsJson Json?       // Flexible JSON for technical specifications
+  costBreakdownJson  Json?       // Dynamic breakdown matching Electcare's custom workflow
+  bomRows            QuotationBOM[]
+}
+
+model QuotationBOM {
+  id              String         @id @default(uuid())
+  quotationItemId String
+  quotationItem   QuotationItem  @relation(fields: [quotationItemId], references: [id], onDelete: Cascade)
+  serialNo        Int
+  itemId          String
+  item            ItemMaster     @relation(fields: [itemId], references: [id])
+  categoryBanner  String         // e.g. "Category: Air Circuit Breaker (ACB)"
+  quantity        Decimal        @db.Decimal(10, 2)
+  unitPrice       Decimal        @db.Decimal(12, 2)
+  discountPct     Decimal        @default(10.00) @db.Decimal(5, 2)
+  finalPrice      Decimal        @db.Decimal(12, 2)
+  totalAmount     Decimal        @db.Decimal(12, 2)
+  remarks         String?
+}
+
+// -------------------------------------------------------------
+// 7. SALES ORDERS & MANUFACTURING WORK ORDERS
+// -------------------------------------------------------------
+
+enum OrderStatus {
+  CONFIRMED
+  ENGINEERING_DRAWING_APPROVAL
+  BOM_PROCUREMENT
+  IN_PRODUCTION
+  TESTING_QC
+  READY_FOR_DISPATCH
+  DISPATCHED
+  CANCELLED
+}
+
+model SalesOrder {
+  id             String          @id @default(uuid())
+  orderNumber    String          @unique // e.g. ELC-SO-2026-0001
+  customerId     String
+  customer       Customer        @relation(fields: [customerId], references: [id])
+  quotationId    String
+  quotation      Quotation       @relation(fields: [quotationId], references: [id])
+  customerPoNo   String?
+  customerPoDate DateTime?
+  deliveryDueDate DateTime
+  orderStatus    OrderStatus     @default(CONFIRMED)
+  totalAmount    Decimal         @db.Decimal(12, 2)
+  advanceReceived Decimal        @default(0.00) @db.Decimal(12, 2)
+  
+  workOrders     WorkOrder[]
+  deliveryChallans DeliveryChallan[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+enum JobCardStageName {
+  ENCLOSURE_FABRICATION
+  SEVEN_TANK_POWDER_COATING
+  BUSBAR_FABRICATION_AND_SLEEVING
+  SWITCHGEAR_AND_COMPONENT_MOUNTING
+  POWER_AND_CONTROL_WIRING
+  ROUTINE_QC_AND_HV_TESTING
+}
+
+enum StageStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  ON_HOLD
+}
+
+model WorkOrder {
+  id             String       @id @default(uuid())
+  woNumber       String       @unique // e.g. ELC-WO-2026-0001
+  salesOrderId   String
+  salesOrder     SalesOrder   @relation(fields: [salesOrderId], references: [id])
+  supervisorId   String
+  supervisor     User         @relation(fields: [supervisorId], references: [id])
+  plannedStart   DateTime
+  plannedFinish  DateTime
+  actualFinish   DateTime?
+  status         StageStatus  @default(PENDING)
+  
+  jobCards       JobCard[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model JobCard {
+  id             String           @id @default(uuid())
+  jcNumber       String           @unique // e.g. ELC-JC-2026-0001
+  workOrderId    String
+  workOrder      WorkOrder        @relation(fields: [workOrderId], references: [id])
+  panelSerialNo  String           @unique // e.g. ELC-PNL-2026-8801
+  panelTitle     String
+  currentStage   JobCardStageName @default(ENCLOSURE_FABRICATION)
+  stageStatus    StageStatus      @default(PENDING)
+  operatorNotes  String?
+  
+  testCertificate RoutineTestCertificate?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+}
+
+// -------------------------------------------------------------
+// 8. QUALITY ASSURANCE (ROUTINE TEST CERTIFICATES)
+// -------------------------------------------------------------
+
+model RoutineTestCertificate {
+  id                 String    @id @default(uuid())
+  certificateNumber  String    @unique // e.g. ELC-RTC-2026-0001
+  jobCardId          String    @unique
+  jobCard            JobCard   @relation(fields: [jobCardId], references: [id])
+  panelType          PanelType
+  ratedVoltage       String    @default("415V AC, 3-Phase, 4-Wire, 50Hz")
+  ratedCurrentA      Int
+  standardCompliance String    @default("IS 8623 / IEC 61439 Part 1 & 2")
+  
+  // Test 1: Megger / Insulation Resistance Test
+  meggerPhaseToPhase String    @default("> 100 Mega Ohms (500V/1000V DC)")
+  meggerPhaseToEarth String    @default("> 100 Mega Ohms (500V/1000V DC)")
+  meggerControlCircuit String  @default("> 50 Mega Ohms")
+  
+  // Test 2: High Voltage (HV) Dielectric Test
+  hvPowerCircuitKV   String    @default("2.5 kV AC for 1 Minute - WITHSTOOD")
+  hvControlCircuitKV String    @default("1.5 kV AC for 1 Minute - WITHSTOOD")
+  
+  // Test 3: Operational & Interlock Sequences
+  functionalTestPass Boolean   @default(true)
+  interlockTestPass  Boolean   @default(true)
+  torqueVerification Boolean   @default(true)
+  
+  inspectorId        String
+  inspector          User      @relation(fields: [inspectorId], references: [id])
+  testDate           DateTime  @default(now())
+  signatureStampUrl  String?
+}
+
+model DeliveryChallan {
+  id             String      @id @default(uuid())
+  dcNumber       String      @unique // e.g. ELC-DC-2026-0001
+  salesOrderId   String
+  salesOrder     SalesOrder  @relation(fields: [salesOrderId], references: [id])
+  dispatchDate   DateTime    @default(now())
+  vehicleNumber  String?
+  driverName     String?
+  transporter    String?
+  ewayBillNo     String?
+  packagesCount  Int         @default(1)
+  deliveryStatus String      @default("DISPATCHED")
+}
+
+// -------------------------------------------------------------
+// 9. PURCHASE MODULE (PR, PO, GRN)
+// -------------------------------------------------------------
+
+enum PRStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  CONVERTED_TO_PO
+  REJECTED
+}
+
+model PurchaseRequisition {
+  id             String                    @id @default(uuid())
+  prNumber       String                    @unique // e.g. ELC-PR-2026-0001
+  status         PRStatus                  @default(DRAFT)
+  requestedDate  DateTime                  @default(now())
+  requiredDate   DateTime
+  reason         String?                   // e.g. "Job Card JC-0042 ACB requirement"
+  items          PurchaseRequisitionItem[]
+  purchaseOrders PurchaseOrder[]
+  createdAt      DateTime                  @default(now())
+  updatedAt      DateTime                  @updatedAt
+}
+
+model PurchaseRequisitionItem {
+  id            String              @id @default(uuid())
+  prId          String
+  pr            PurchaseRequisition @relation(fields: [prId], references: [id], onDelete: Cascade)
+  itemId        String
+  item          ItemMaster          @relation(fields: [itemId], references: [id])
+  requestedQty  Decimal             @db.Decimal(10, 2)
+}
+
+enum POStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED_SENT
+  PARTIALLY_RECEIVED
+  COMPLETED
+  CANCELLED
+}
+
+model PurchaseOrder {
+  id              String               @id @default(uuid())
+  poNumber        String               @unique // e.g. ELC-PO-2026-0001
+  vendorId        String
+  vendor          Vendor               @relation(fields: [vendorId], references: [id])
+  prId            String?
+  pr              PurchaseRequisition? @relation(fields: [prId], references: [id])
+  status          POStatus             @default(DRAFT)
+  expectedDate    DateTime?
+  subtotal        Decimal              @db.Decimal(12, 2)
+  taxAmount       Decimal              @db.Decimal(12, 2)
+  grandTotal      Decimal              @db.Decimal(12, 2)
+  paymentTerms    String?
+  deliveryAddress String?
+  
+  items           PurchaseOrderItem[]
+  grns            GoodsReceiptNote[]
+  
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+}
+
+model PurchaseOrderItem {
+  id          String        @id @default(uuid())
+  poId        String
+  po          PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+  itemId      String
+  item        ItemMaster    @relation(fields: [itemId], references: [id])
+  orderedQty  Decimal       @db.Decimal(10, 2)
+  receivedQty Decimal       @default(0.00) @db.Decimal(10, 2)
+  unitPrice   Decimal       @db.Decimal(12, 2)
+  totalPrice  Decimal       @db.Decimal(12, 2)
+}
+
+enum GRNStatus {
+  PENDING_INSPECTION
+  ACCEPTED
+  PARTIALLY_ACCEPTED
+  REJECTED
+}
+
+model GoodsReceiptNote {
+  id            String        @id @default(uuid())
+  grnNumber     String        @unique // e.g. ELC-GRN-2026-0001
+  poId          String
+  po            PurchaseOrder @relation(fields: [poId], references: [id])
+  vendorChallan String?
+  receivedDate  DateTime      @default(now())
+  status        GRNStatus     @default(PENDING_INSPECTION)
+  inspectorName String?
+  remarks       String?
+  
+  items         GRNItem[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model GRNItem {
+  id          String           @id @default(uuid())
+  grnId       String
+  grn         GoodsReceiptNote @relation(fields: [grnId], references: [id], onDelete: Cascade)
+  itemId      String
+  item        ItemMaster       @relation(fields: [itemId], references: [id])
+  receivedQty Decimal          @db.Decimal(10, 2)
+  acceptedQty Decimal          @db.Decimal(10, 2)
+  rejectedQty Decimal          @default(0.00) @db.Decimal(10, 2)
+  rejectionReason String?
+}
+
+// -------------------------------------------------------------
+// 10. POST-SALES FIELD SERVICE & AMC MODULE
+// -------------------------------------------------------------
+
+enum TicketType {
+  PANEL_COMMISSIONING
+  BREAKDOWN_SERVICE
+  PREVENTIVE_MAINTENANCE
+  MODIFICATION_RETROFIT
+  SPARE_PARTS_ENQUIRY
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  EMERGENCY_SHUTDOWN
+}
+
+enum TicketStatus {
+  OPEN
+  ASSIGNED
+  SITE_INSPECTION
+  WAITING_FOR_SPARES
+  RESOLVED
+  CLOSED
+}
+
+model ServiceTicket {
+  id             String          @id @default(uuid())
+  ticketNumber   String          @unique // e.g. ELC-SRV-2026-0001
+  customerId     String
+  customer       Customer        @relation(fields: [customerId], references: [id])
+  panelSerialNo  String?
+  ticketType     TicketType      @default(BREAKDOWN_SERVICE)
+  priority       TicketPriority  @default(HIGH)
+  status         TicketStatus    @default(OPEN)
+  issueSummary   String
+  siteAddress    String
+  contactPerson  String
+  contactPhone   String
+  
+  assignedEnggId String?
+  assignedEngg   User?           @relation(fields: [assignedEnggId], references: [id])
+  
+  visitReports   ServiceVisitReport[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model ServiceVisitReport {
+  id                 String        @id @default(uuid())
+  reportNumber       String        @unique // e.g. ELC-SVR-2026-0001
+  ticketId           String
+  ticket             ServiceTicket @relation(fields: [ticketId], references: [id])
+  visitDate          DateTime      @default(now())
+  siteEngineer       String
+  findings           String
+  actionTaken        String
+  voltageReadings    String?       // e.g. "RY: 416V, YB: 415V, BR: 416V"
+  currentReadings    String?       // e.g. "R: 820A, Y: 815A, B: 824A"
+  thermalScanNormal  Boolean       @default(true)
+  sparesConsumedJson Json?
+  customerFeedback   String?
+  customerSignedBy   String?
+  customerSignature  String?       // base64 or URL
+}
+
+model AMCContract {
+  id              String    @id @default(uuid())
+  amcNumber       String    @unique // e.g. ELC-AMC-2026-0001
+  customerId      String
+  customer        Customer  @relation(fields: [customerId], references: [id])
+  startDate       DateTime
+  endDate         DateTime
+  visitsPerYear   Int       @default(4) // Quarterly visits
+  visitsCompleted Int       @default(0)
+  contractAmount  Decimal   @db.Decimal(12, 2)
+  isComprehensive Boolean   @default(false)
+  termsNotes      String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+// -------------------------------------------------------------
+// 11. AUDIT TRAILS & DOCUMENT TEMPLATES
+// -------------------------------------------------------------
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  action     String   // e.g. "PRICE_OVERRIDE", "STATUS_CHANGE", "DISCOUNT_APPROVAL"
+  entityName String   // e.g. "Quotation", "PurchaseOrder", "ItemMaster"
+  entityId   String
+  oldValues  Json?
+  newValues  Json?
+  ipAddress  String?
+  timestamp  DateTime @default(now())
+}
+
+model PrintTemplate {
+  id           String   @id @default(uuid())
+  code         String   @unique // QUOTATION_2PAGE, PO_STANDARD, TEST_CERTIFICATE, SERVICE_REPORT, DC_GATEPASS
+  name         String
+  headerHtml   String?
+  bodyHtml     String
+  footerHtml   String?
+  cssStyles    String?
+  isDefault    Boolean  @default(true)
+  updatedAt    DateTime @updatedAt
+}

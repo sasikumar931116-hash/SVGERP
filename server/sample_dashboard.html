@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ElectCare ERP — Dark Obsidian & Rose-Violet Concept Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              outer: '#383042',
+              bg: '#161420',
+              card: '#1e1b29',
+              cardHover: '#252133',
+              border: '#292538',
+              muted: '#716c87',
+              pink: '#ff5d7d',
+              pinkGlow: 'rgba(255, 93, 125, 0.35)',
+              lavender: '#8685ef',
+              lavenderGlow: 'rgba(134, 133, 239, 0.35)',
+              violet: '#b085ff',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at 50% 20%, #463952 0%, #2f2737 60%, #1e1924 100%);
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .obsidian-window {
+      background-color: #161420;
+      box-shadow: 0 30px 80px -15px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    }
+    .obsidian-card {
+      background-color: #1e1b29;
+      border: 1px solid #292538;
+      transition: all 0.25s ease;
+    }
+    .obsidian-card:hover {
+      border-color: #3b3550;
+      background-color: #211e2e;
+    }
+    .wallet-card-gradient {
+      background: linear-gradient(135deg, #f06292 0%, #ba68c8 50%, #7986cb 100%);
+      box-shadow: 0 15px 35px -5px rgba(240, 98, 146, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+    }
+    .wallet-card-back {
+      background: linear-gradient(135deg, #382c46 0%, #292336 100%);
+      border: 1px solid rgba(255, 93, 125, 0.25);
+    }
+    .pink-glow {
+      box-shadow: 0 0 20px rgba(255, 93, 125, 0.4);
+    }
+    .lavender-glow {
+      box-shadow: 0 0 20px rgba(134, 133, 239, 0.4);
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #161420;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e293f;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #ff5d7d;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-6 lg:p-8 flex flex-col items-center justify-center text-slate-100">
+
+  <!-- TOP ACTION BAR: THEME STATUS & 1-CLICK RESTORE GUARANTEE -->
+  <div class="w-full max-w-7xl mb-4 flex flex-col sm:flex-row items-center justify-between gap-3 px-2">
+    <div class="flex items-center space-x-2.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-[#ff5d7d] animate-ping"></span>
+      <span class="text-xs font-bold uppercase tracking-wider text-pink-300">Live Sample Output</span>
+      <span class="text-xs text-slate-400">• Real ElectCare ERP Dataset Matched</span>
+    </div>
+
+    <!-- 1-Click Restore to Current Production Dashboard -->
+    <div class="flex items-center space-x-2.5">
+      <a href="/" class="px-4 py-2 bg-gradient-to-r from-amber-600/30 to-amber-500/20 hover:from-amber-600/50 hover:to-amber-500/40 text-amber-300 hover:text-amber-200 rounded-xl text-xs font-bold border border-amber-500/40 transition-all shadow-md flex items-center space-x-2 group">
+        <i class="fa-solid fa-rotate-left text-amber-400 group-hover:-rotate-90 transition-transform"></i>
+        <span>Restore Current Enterprise Version</span>
+      </a>
+      <button onclick="window.print()" class="px-3 py-2 bg-purple-900/60 hover:bg-purple-800 text-purple-200 rounded-xl text-xs font-bold border border-purple-700/60 transition-all flex items-center space-x-1.5" title="Print or save as PDF">
+        <i class="fa-solid fa-camera"></i>
+        <span>Capture View</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN DASHBOARD WINDOW CONTAINER (Matching User Reference Image) -->
+  <div class="w-full max-w-7xl obsidian-window rounded-[28px] overflow-hidden flex flex-col md:flex-row min-h-[820px]">
+
+    <!-- 1. LEFT MINIMALIST ICON RAIL -->
+    <aside class="w-full md:w-16 bg-[#13111b] border-b md:border-b-0 md:border-r border-[#221e30] flex md:flex-col items-center justify-between py-5 px-3 md:px-0 shrink-0">
+      <!-- Top Brand Mark -->
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#ff5d7d] to-[#8685ef] flex items-center justify-center text-white font-black text-xs shadow-md cursor-pointer hover:scale-105 transition-transform" onclick="location.href='/'" title="ElectCare Command Center">
+        EC
+      </div>
+
+      <!-- Navigation Icons -->
+      <nav class="flex md:flex-col items-center space-x-4 md:space-x-0 md:space-y-6 my-auto">
+        <!-- Home / Dashboard (Active with pink indicator) -->
+        <a href="#dashboard" class="relative text-[#ff5d7d] p-2 flex items-center justify-center group" title="Executive Cockpit (Active)">
+          <span class="hidden md:block absolute -left-3 w-1 h-6 bg-[#ff5d7d] rounded-r-full shadow-[0_0_10px_#ff5d7d]"></span>
+          <i class="fa-solid fa-house text-lg"></i>
+        </a>
+
+        <!-- CRM / Leads -->
+        <a href="/" onclick="alert('Navigating to full CRM module in current ERP version...');" class="text-slate-500 hover:text-slate-200 transition-colors p-2 flex items-center justify-center" title="CRM Leads & Enquiries">
+          <i class="fa-solid fa-users-viewfinder text-lg"></i>
+        </a>
+
+        <!-- Sales / Quotations -->
+        <a href="/" onclick="alert('Navigating to Sales & Quotations register...');" class="text-slate-500 hover:text-slate-200 transition-colors p-2 flex items-center justify-center" title="Sales Orders & Quotations">
+          <i class="fa-solid fa-file-invoice-dollar text-lg"></i>
+        </a>
+
+        <!-- Stores / Bay 2 -->
+        <a href="/" onclick="alert('Navigating to Stores & Inventory...');" class="text-slate-500 hover:text-slate-200 transition-colors p-2 flex items-center justify-center" title="Stores Bay 2 & Inventory">
+          <i class="fa-solid fa-cubes-stacked text-lg"></i>
+        </a>
+
+        <!-- Accounts & Tally -->
+        <a href="/" onclick="alert('Navigating to Accounts & Tally F8...');" class="text-slate-500 hover:text-slate-200 transition-colors p-2 flex items-center justify-center" title="Accounts & Tax Invoices">
+          <i class="fa-solid fa-chart-pie text-lg"></i>
+        </a>
+      </nav>
+
+      <!-- Bottom Exit / Lock -->
+      <a href="/" class="text-slate-500 hover:text-[#ff5d7d] transition-colors p-2 flex items-center justify-center" title="Restore / Return to Current Version">
+        <i class="fa-solid fa-right-from-bracket text-lg"></i>
+      </a>
+    </aside>
+
+    <!-- 2. MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col p-4 sm:p-6 lg:p-8 space-y-6 overflow-y-auto">
+
+      <!-- TOP HEADER BAR: ElectCare Brand, Spotlight Search, User Profile -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <!-- Title & Subtitle with ElectCare Branding -->
+        <div>
+          <div class="flex items-baseline space-x-2">
+            <span class="text-2xl sm:text-3xl font-black tracking-tight text-white">Dashboard</span>
+            <span class="text-xs bg-[#241f33] text-pink-300 font-semibold px-2.5 py-0.5 rounded-full border border-pink-500/20">Executive Deal Velocity</span>
+          </div>
+          <div class="flex items-center space-x-2 mt-1">
+            <span class="text-xs font-black tracking-tight text-[#ff5d7d]">Elect<span class="text-white">Care</span></span>
+            <span class="text-[9px] uppercase tracking-[0.2em] text-slate-400 font-bold">• FEEL THE EXCELLENCE</span>
+          </div>
+        </div>
+
+        <!-- Center Spotlight Search Bar -->
+        <div class="w-full sm:w-72 lg:w-96 relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+          <input 
+            type="text" 
+            placeholder="Search quotes, POs, invoices, leads..." 
+            class="w-full bg-[#1e1b29] border border-[#2d283e] focus:border-[#ff5d7d] text-xs text-slate-200 placeholder-slate-500 rounded-full pl-9 pr-12 py-2.5 focus:outline-hidden transition-all shadow-inner"
+          >
+          <kbd class="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-mono bg-[#282436] text-slate-400 px-1.5 py-0.5 rounded border border-[#342e46]">Ctrl K</kbd>
+        </div>
+
+        <!-- Right User Profile & Quick Actions -->
+        <div class="flex items-center space-x-3 shrink-0 self-end sm:self-auto">
+          <!-- Notification Bell with Active Tasks Badge -->
+          <div class="relative cursor-pointer" onclick="alert('Viewing 11 active persona tasks synchronized in ElectCare ERP.');">
+            <button class="w-10 h-10 rounded-full bg-[#1e1b29] border border-[#2d283e] hover:border-[#ff5d7d] flex items-center justify-center text-slate-300 hover:text-white transition-colors">
+              <i class="fa-solid fa-bell text-xs text-amber-400"></i>
+            </button>
+            <span class="absolute -top-1 -right-1 bg-[#ff5d7d] text-white font-mono font-bold text-[9px] px-1.5 py-0.2 rounded-full ring-2 ring-[#161420] animate-pulse">11</span>
+          </div>
+
+          <!-- Quick Module Trigger -->
+          <button onclick="location.href='/'" class="w-10 h-10 rounded-full bg-[#1e1b29] border border-[#2d283e] hover:border-[#8685ef] flex items-center justify-center text-slate-400 hover:text-white transition-colors" title="Switch Operator Console">
+            <i class="fa-solid fa-sliders text-xs"></i>
+          </button>
+
+          <!-- Avatar with Pink Ring (Venugopal S - MD) -->
+          <div class="flex items-center space-x-2.5 pl-1 cursor-pointer group" title="Venugopal S (Managing Director)">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-[#ff5d7d] via-[#ba68c8] to-[#8685ef] p-[2px] shadow-md group-hover:scale-105 transition-transform">
+              <div class="w-full h-full rounded-full bg-[#1e1b29] flex items-center justify-center text-xs font-bold text-white">
+                VS
+              </div>
+            </div>
+            <div class="hidden xl:flex flex-col text-left">
+              <span class="text-xs font-bold text-white leading-tight">Venugopal S</span>
+              <span class="text-[10px] text-amber-300">MD Cockpit</span>
+            </div>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-500 group-hover:text-slate-300"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN 2-COLUMN GRID (Matching Reference Layout) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- ============================================== -->
+        <!-- LEFT 2/3 COLUMN: GAUGES, AREA CHART, METRICS  -->
+        <!-- ============================================== -->
+        <div class="lg:col-span-8 space-y-6">
+
+          <!-- CARD 1: THREE CIRCULAR DONUT GAUGES (Matched to ElectCare Real Data) -->
+          <div class="obsidian-card rounded-2xl p-5 sm:p-6 shadow-md">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:divide-x divide-[#292538]">
+
+              <!-- Gauge 1: Commercial Pipeline (Pink Donut - 90%) -->
+              <div class="flex items-center justify-between sm:justify-center sm:space-x-4 cursor-pointer group" onclick="alert('Pipeline Value: ₹46.22 Lakhs across CRM Enquiries, Quotes & Approved Sales Orders.');">
+                <div>
+                  <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Commercial Pipeline</span>
+                  <span class="text-xl sm:text-2xl font-black text-white font-mono mt-1 block">₹46.22 L</span>
+                  <span class="text-[10px] text-emerald-400 font-semibold flex items-center space-x-1 mt-0.5">
+                    <i class="fa-solid fa-arrow-trend-up"></i>
+                    <span>90% KYC Verified</span>
+                  </span>
+                </div>
+                <!-- Circular SVG Donut (90% Stroke) -->
+                <div class="relative w-16 h-16 shrink-0 flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <svg class="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
+                    <path class="text-[#2a253a]" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path stroke="#ff5d7d" stroke-dasharray="90, 100" stroke-linecap="round" stroke-width="3.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  </svg>
+                  <span class="absolute text-[11px] font-bold font-mono text-white">90%</span>
+                </div>
+              </div>
+
+              <!-- Gauge 2: Procurement & Indents (Lavender Donut - 25%) -->
+              <div class="flex items-center justify-between sm:justify-center sm:space-x-4 sm:pl-4 cursor-pointer group" onclick="alert('Procurement: ₹18.40 L in active RFQs. 25% of indents pending L1 PO sanction for Schneider & ABB.');">
+                <div>
+                  <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Procurement Indents</span>
+                  <span class="text-xl sm:text-2xl font-black text-white font-mono mt-1 block">₹18.40 L</span>
+                  <span class="text-[10px] text-indigo-300 font-semibold flex items-center space-x-1 mt-0.5">
+                    <i class="fa-solid fa-clock"></i>
+                    <span>25% L1 Sanction</span>
+                  </span>
+                </div>
+                <!-- Circular SVG Donut (25% Stroke) -->
+                <div class="relative w-16 h-16 shrink-0 flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <svg class="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
+                    <path class="text-[#2a253a]" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path stroke="#8685ef" stroke-dasharray="25, 100" stroke-linecap="round" stroke-width="3.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  </svg>
+                  <span class="absolute text-[11px] font-bold font-mono text-white">25%</span>
+                </div>
+              </div>
+
+              <!-- Gauge 3: Stores Bay 2 Staging (Violet Donut - 68%) -->
+              <div class="flex items-center justify-between sm:justify-center sm:space-x-4 sm:pl-4 cursor-pointer group" onclick="alert('Stores Inventory: ₹27.82 L in 16 automation component SKUs and staged panels at Hosur Bay 2.');">
+                <div>
+                  <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Stores Bay 2 Stock</span>
+                  <span class="text-xl sm:text-2xl font-black text-white font-mono mt-1 block">₹27.82 L</span>
+                  <span class="text-[10px] text-pink-400 font-semibold flex items-center space-x-1 mt-0.5">
+                    <i class="fa-solid fa-boxes-packing"></i>
+                    <span>68% Staged Ready</span>
+                  </span>
+                </div>
+                <!-- Circular SVG Donut (68% Stroke) -->
+                <div class="relative w-16 h-16 shrink-0 flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <svg class="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
+                    <path class="text-[#2a253a]" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path stroke="#b085ff" stroke-dasharray="68, 100" stroke-linecap="round" stroke-width="3.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  </svg>
+                  <span class="absolute text-[11px] font-bold font-mono text-white">68%</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- CARD 2: 3-IN-1 OPERATIONAL COMMAND DECK (OPTION 1, OPTION 5, OPTION 6) -->
+          <div class="obsidian-card rounded-2xl p-5 sm:p-6 shadow-md space-y-5">
+
+            <!-- Interactive Tab Controller Bar -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-[#292538] pb-4">
+              <div class="flex items-center space-x-2">
+                <span class="text-xs font-bold text-slate-300">Views:</span>
+                <div class="flex flex-wrap items-center gap-1.5 p-1 bg-[#161420] rounded-xl border border-[#2d283e]">
+                  <button id="btnTabOpt1" onclick="switchMainCardView('opt1')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#ff5d7d] text-white shadow-md">
+                    <i class="fa-solid fa-bars-progress mr-1"></i>Option 1: Pipeline Funnel
+                  </button>
+                  <button id="btnTabOpt5" onclick="switchMainCardView('opt5')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-[#252136]">
+                    <i class="fa-solid fa-list-check mr-1"></i>Option 5: Milestones
+                  </button>
+                  <button id="btnTabOpt6" onclick="switchMainCardView('opt6')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-[#252136]">
+                    <i class="fa-solid fa-calendar-days mr-1"></i>Option 6: 30D Heatmap
+                  </button>
+                  <button id="btnTabAll" onclick="switchMainCardView('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-purple-300 hover:text-white hover:bg-purple-900/40 border border-purple-500/30">
+                    <i class="fa-solid fa-layer-group mr-1"></i>View All 3 Stacked
+                  </button>
+                </div>
+              </div>
+              <span id="activeViewBadge" class="text-[10px] font-mono text-pink-300 bg-[#252136] px-3 py-1 rounded-full border border-pink-500/20">
+                7-Stage Deal Flow Active
+              </span>
+            </div>
+
+            <!-- ======================================================== -->
+            <!-- OPTION 1: 7-STAGE INVERTED FUNNEL STRUCTURE              -->
+            <!-- ======================================================== -->
+            <div id="viewOption1" class="space-y-4">
+              <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <div>
+                  <h3 class="text-sm font-black text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-filter text-[#ff5d7d]"></i>
+                    <span>7-Stage Commercial Deal Funnel Structure</span>
+                  </h3>
+                  <p class="text-[11px] text-slate-400">Inverted conversion funnel tapering from initial market intake to dispatched consignments</p>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <span class="text-xs font-mono font-bold text-emerald-400 bg-[#252136] px-3 py-1 rounded-xl border border-emerald-500/30">
+                    Total Pipeline: ₹46.22 L
+                  </span>
+                  <span class="text-xs font-mono font-bold text-pink-300 bg-[#252136] px-2.5 py-1 rounded-xl border border-pink-500/30">
+                    28.4% Win Rate
+                  </span>
+                </div>
+              </div>
+
+              <!-- GEOMETRIC INVERTED FUNNEL CONTAINER (Tapering from 100% to 40%) -->
+              <div class="relative py-2 flex flex-col items-center space-y-1.5 select-none">
+
+                <!-- 1. Qualified Enquiries (100% Width - Top of Funnel) -->
+                <div class="w-full bg-gradient-to-r from-blue-950/80 via-indigo-900/70 to-blue-950/80 hover:via-indigo-800/80 border border-indigo-500/40 hover:border-indigo-400 rounded-xl p-3 shadow-md flex items-center justify-between text-xs transition-all cursor-pointer group" onclick="alert('Stage 1 (Top of Funnel): 8 Qualified Leads in CRM worth ₹14,50,000.
+Average ticket size: ₹1.81 L.
+100% Top-of-Funnel Market Intake.');">
+                  <div class="flex items-center space-x-3">
+                    <span class="w-6 h-6 rounded-lg bg-indigo-600/30 text-indigo-400 flex items-center justify-center font-bold text-xs border border-indigo-500/40">1</span>
+                    <div>
+                      <span class="font-bold text-white group-hover:text-indigo-200 block">1. Qualified Enquiries (Market Intake)</span>
+                      <span class="text-[10px] text-indigo-300">8 CRM Leads (Hosur, Salem, JSW, Dalmia)</span>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="font-mono font-black text-white text-sm block">₹14,50,000</span>
+                    <span class="text-[10px] text-indigo-300 font-semibold font-mono">100% Volume</span>
+                  </div>
+                </div>
+
+                <!-- Funnel Neck Connector 1 -->
+                <div class="flex items-center space-x-1.5 text-[9px] font-mono text-indigo-300 py-0.5">
+                  <i class="fa-solid fa-caret-down text-indigo-400"></i>
+                  <span>78% Quotation Conversion (BOM Formatted)</span>
+                </div>
+
+                <!-- 2. Active Quotations (90% Width) -->
+                <div class="w-[90%] bg-gradient-to-r from-sky-950/80 via-sky-900/70 to-sky-950/80 hover:via-sky-800/80 border border-sky-500/40 hover:border-sky-400 rounded-xl p-3 shadow-md flex items-center justify-between text-xs transition-all cursor-pointer group" onclick="alert('Stage 2: 3 Active Quotations worth ₹4,03,442.
+BOM estimations and pricing margins structured.');">
+                  <div class="flex items-center space-x-3">
+                    <span class="w-6 h-6 rounded-lg bg-sky-600/30 text-sky-400 flex items-center justify-center font-bold text-xs border border-sky-500/40">2</span>
+                    <div>
+                      <span class="font-bold text-white group-hover:text-sky-200 block">2. Active Quotations (BOM Structured)</span>
+                      <span class="text-[10px] text-sky-300">3 Active Techno-commercial Quotes</span>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="font-mono font-black text-white text-sm block">₹4,03,442</span>
+                    <span class="text-[10px] text-sky-300 font-semibold font-mono">78% Retained</span>
+                  </div>
+                </div>
+
+                <!-- Funnel Neck Connector 2 -->
+                <div class="flex items-center space-x-1.5 text-[9px] font-mono text-sky-300 py-0.5">
+                  <i class="fa-solid fa-caret-down text-sky-400"></i>
+                  <span>65% Approval Rate (Sales Manager Sign-off)</span>
+                </div>
+
+                <!-- 3. Manager Approved (80% Width) -->
+                <div class="w-[80%] bg-gradient-to-r from-emerald-950/80 via-emerald-900/70 to-emerald-950/80 hover:via-emerald-800/80 border border-emerald-500/40 hover:border-emerald-400 rounded-xl p-3 shadow-md flex items-center justify-between text-xs transition-all cursor-pointer group" onclick="alert('Stage 3: 400kVAR APFC Quote ELC/QTN/0048 approved by Sales Manager (Anandhan P).
+Ready for client email.');">
+                  <div class="flex items-center space-x-3">
+                    <span class="w-6 h-6 rounded-lg bg-emerald-600/30 text-emerald-400 flex items-center justify-center font-bold text-xs border border-emerald-500/40">3</span>
+                    <div>
+                      <span class="font-bold text-white group-hover:text-emerald-200 block">3. Manager Approved (Ready for Mail)</span>
+                      <span class="text-[10px] text-emerald-300">1 APFC Quote Approved (Salem Steel)</span>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="font-mono font-black text-white text-sm block">₹3,36,300</span>
+                    <span class="text-[10px] text-emerald-300 font-semibold font-mono">65% Retained</span>
+                  </div>
+                </div>
+
+                <!-- Funnel Neck Connector 3 -->
+                <div class="flex items-center space-x-1.5 text-[9px] font-mono text-purple-300 py-0.5">
+                  <i class="fa-solid fa-caret-down text-purple-400"></i>
+                  <span>54% PO Intake (Signed Customer Orders)</span>
+                </div>
+
+                <!-- 4. Client PO Backlog (70% Width) -->
+                <div class="w-[70%] bg-gradient-to-r from-purple-950/80 via-purple-900/70 to-purple-950/80 hover:via-purple-800/80 border border-purple-500/40 hover:border-purple-400 rounded-xl p-3 shadow-md flex items-center justify-between text-xs transition-all cursor-pointer group" onclick="alert('Stage 4: Official Client PO received with PDF attachment from Ishaa Solution & JSW Steel.');">
+                  <div class="flex items-center space-x-3">
+                    <span class="w-6 h-6 rounded-lg bg-purple-600/30 text-purple-400 flex items-center justify-center font-bold text-xs border border-purple-500/40">4</span>
+                    <div>
+                      <span class="font-bold text-white group-hover:text-purple-200 block">4. Client PO Backlog (PO Attached)</span>
+                      <span class="text-[10px] text-purple-300">Attached Customer POs (#1029)</span>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="font-mono font-black text-white text-sm block">₹4,60,200</span>
+                    <span class="text-[10px] text-purple-300 font-semibold font-mono">54% Retained</span>
+                  </div>
+                </div>
+
+                <!-- Funnel Neck Connector 4 -->
+                <div class="flex items-center space-x-1.5 text-[9px] font-mono text-pink-300 py-0.5">
+                  <i class="fa-solid fa-caret-down text-[#ff5d7d]"></i>
+                  <span>42% Commercial Execution (Finance Sign-off)</span>
+                </div>
+
+                <!-- 5. Sales Orders Active (60% Width) -->
+                <div class="w-[60%] bg-gradient-to-r from-rose-950/80 via-pink-900/70 to-rose-950/80 hover:via-pink-800/80 border border-pink-500/50 hover:border-pink-400 rounded-xl p-3 shadow-lg shadow-pink-900/20 flex items-center justify-between text-xs transition-all cursor-pointer group" onclick="alert('Stage 5: Confirmed Sales Orders (ELC/SO/045) verified by Finance, Proforma Invoice issued.');">
+                  <div class="flex items-center space-x-3">
+                    <span class="w-6 h-6 rounded-lg bg-pink-600/30 text-[#ff5d7d] flex items-center justify-center font-bold text-xs border border-pink-500/40">5</span>
+                    <div>
+                      <span class="font-bold text-white group-hover:text-pink-200 block">5. Sales Orders (Finance Verified)</span>
+                      <span class="text-[10px] text-pink-300">KYC & GST Cleared (Srinivasan R)</span>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="font-mono font-black text-white text-sm block">₹2,35,000</span>
+                    <span class="text-[10px] text-pink-300 font-semibold font-mono">42% Retained</span>
+                  </div>
+                </div>
+
+                <!-- Funnel Neck Connector 5 -->
+                <div class="flex items-center space-x-1.5 text-[9px] font-mono text-amber-300 py-0.5">
+                  <i class="fa-solid fa-caret-down text-amber-400"></i>
+                  <span>35% Staged in Stores (Finished Assembly)</span>
+                </div>
+
+                <!-- 6. Stores Bay 2 Staged (50% Width) -->
+                <div class="w-[50%] bg-gradient-to-r from-amber-950/80 via-amber-900/70 to-amber-950/80 hover:via-amber-800/80 border border-amber-500/40 hover:border-amber-400 rounded-xl p-3 shadow-md flex items-center justify-between text-xs transition-all cursor-pointer group" onclick="alert('Stage 6: Finished panel assembly staged in Finished Goods Bay 2, Hosur Works ready for logistics.');">
+                  <div class="flex items-center space-x-3">
+                    <span class="w-6 h-6 rounded-lg bg-amber-600/30 text-amber-400 flex items-center justify-center font-bold text-xs border border-amber-500/40">6</span>
+                    <div>
+                      <span class="font-bold text-white group-hover:text-amber-200 block">6. Stores Bay 2 (Crated & Ready)</span>
+                      <span class="text-[10px] text-amber-300">Seaworthy Wooden Crates Inspected</span>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="font-mono font-black text-white text-sm block">₹14,50,000</span>
+                    <span class="text-[10px] text-amber-300 font-semibold font-mono">35% Retained</span>
+                  </div>
+                </div>
+
+                <!-- Funnel Neck Connector 6 -->
+                <div class="flex items-center space-x-1.5 text-[9px] font-mono text-cyan-300 py-0.5">
+                  <i class="fa-solid fa-caret-down text-cyan-400"></i>
+                  <span>28% Final Dispatch & Delivery Output</span>
+                </div>
+
+                <!-- 7. Final LR Dispatched (40% Width - Bottom Spout of Funnel) -->
+                <div class="w-[40%] bg-gradient-to-r from-teal-950/90 via-cyan-900/80 to-teal-950/90 hover:via-cyan-800/80 border border-cyan-400 rounded-xl p-3 shadow-[0_0_15px_rgba(6,182,212,0.35)] flex items-center justify-between text-xs transition-all cursor-pointer group" onclick="alert('Stage 7 (Bottom of Funnel): Completed Dispatches via VRL Logistics (LR #VRL-HS-88410), Tally F8 Tax Invoice generated, emailed to client.');">
+                  <div class="flex items-center space-x-2.5">
+                    <span class="w-6 h-6 rounded-lg bg-cyan-500/30 text-cyan-300 flex items-center justify-center font-bold text-xs border border-cyan-400/50">7</span>
+                    <div>
+                      <span class="font-bold text-white group-hover:text-cyan-200 block">7. Dispatched (Delivered)</span>
+                      <span class="text-[10px] text-cyan-300">LR #VRL-HS-88410 • Tally F8</span>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="font-mono font-black text-white text-sm block">₹2,30,100</span>
+                    <span class="text-[10px] text-cyan-300 font-semibold font-mono">28.4% Output</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- ======================================================== -->
+            <!-- OPTION 5: PROJECT MILESTONE EXECUTION TRACKER (GANTT)    -->
+            <!-- ======================================================== -->
+            <div id="viewOption5" class="space-y-4 hidden">
+              <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <div>
+                  <h3 class="text-sm font-black text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-list-check text-[#8685ef]"></i>
+                    <span>High-Priority Project Milestone Tracker</span>
+                  </h3>
+                  <p class="text-[11px] text-slate-400">Step-by-step cross-functional execution for major customer orders</p>
+                </div>
+                <span class="text-xs font-mono font-bold text-purple-300 bg-[#252136] px-3 py-1 rounded-xl border border-purple-500/30">
+                  4 Active Industrial Projects
+                </span>
+              </div>
+
+              <!-- 4 Real ElectCare Projects -->
+              <div class="space-y-3 pt-1">
+
+                <!-- Project 1: JSW Steel Ltd -->
+                <div class="p-3.5 bg-[#161420] border border-[#2d283e] hover:border-[#ff5d7d]/50 rounded-xl space-y-2.5 transition-all">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-1">
+                    <div class="flex items-center space-x-2">
+                      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                      <span class="font-bold text-white">JSW Steel Ltd — 1600A ACB Distribution Panel</span>
+                      <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30 font-semibold">Dispatched (LR Attached)</span>
+                    </div>
+                    <span class="font-mono font-black text-emerald-400">₹2,30,100</span>
+                  </div>
+                  <!-- Milestone Stepper Track -->
+                  <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px]">
+                    <div class="p-1.5 bg-emerald-950/40 border border-emerald-700/60 rounded text-emerald-300 font-semibold flex items-center space-x-1">
+                      <i class="fa-solid fa-check text-[9px]"></i><span>1. BOM Design</span>
+                    </div>
+                    <div class="p-1.5 bg-emerald-950/40 border border-emerald-700/60 rounded text-emerald-300 font-semibold flex items-center space-x-1">
+                      <i class="fa-solid fa-check text-[9px]"></i><span>2. Advance Paid</span>
+                    </div>
+                    <div class="p-1.5 bg-emerald-950/40 border border-emerald-700/60 rounded text-emerald-300 font-semibold flex items-center space-x-1">
+                      <i class="fa-solid fa-check text-[9px]"></i><span>3. Assembly Done</span>
+                    </div>
+                    <div class="p-1.5 bg-emerald-950/40 border border-emerald-700/60 rounded text-emerald-300 font-semibold flex items-center space-x-1">
+                      <i class="fa-solid fa-check text-[9px]"></i><span>4. Bay 2 Staged</span>
+                    </div>
+                    <div class="p-1.5 bg-cyan-950/50 border border-cyan-500/60 rounded text-cyan-300 font-bold flex items-center space-x-1 shadow-[0_0_8px_rgba(6,182,212,0.3)] animate-pulse">
+                      <i class="fa-solid fa-truck-fast text-[9px]"></i><span>5. LR Dispatched</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Project 2: Salem Steel & Ferro Alloys -->
+                <div class="p-3.5 bg-[#161420] border border-[#2d283e] hover:border-[#ff5d7d]/50 rounded-xl space-y-2.5 transition-all">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-1">
+                    <div class="flex items-center space-x-2">
+                      <span class="w-2 h-2 rounded-full bg-[#ff5d7d] animate-ping"></span>
+                      <span class="font-bold text-white">Salem Steel & Ferro — 400kVAR APFC Capacitor Panel</span>
+                      <span class="text-[10px] bg-pink-500/20 text-pink-300 px-2 py-0.5 rounded border border-pink-500/30 font-semibold">Approved by SM (V1)</span>
+                    </div>
+                    <span class="font-mono font-black text-purple-300">₹3,36,300</span>
+                  </div>
+                  <!-- Milestone Stepper Track -->
+                  <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px]">
+                    <div class="p-1.5 bg-emerald-950/40 border border-emerald-700/60 rounded text-emerald-300 font-semibold flex items-center space-x-1">
+                      <i class="fa-solid fa-check text-[9px]"></i><span>1. Site Survey</span>
+                    </div>
+                    <div class="p-1.5 bg-emerald-950/40 border border-emerald-700/60 rounded text-emerald-300 font-semibold flex items-center space-x-1">
+                      <i class="fa-solid fa-check text-[9px]"></i><span>2. SM Approved</span>
+                    </div>
+                    <div class="p-1.5 bg-pink-950/60 border border-pink-500/60 rounded text-pink-200 font-bold flex items-center space-x-1 shadow-[0_0_8px_rgba(255,93,125,0.3)] animate-pulse">
+                      <i class="fa-solid fa-spinner fa-spin text-[9px]"></i><span>3. Client PO Intake</span>
+                    </div>
+                    <div class="p-1.5 bg-[#1e1b29] border border-[#2d283e] rounded text-slate-500 flex items-center space-x-1">
+                      <i class="fa-regular fa-circle text-[9px]"></i><span>4. 30% Advance</span>
+                    </div>
+                    <div class="p-1.5 bg-[#1e1b29] border border-[#2d283e] rounded text-slate-500 flex items-center space-x-1">
+                      <i class="fa-regular fa-circle text-[9px]"></i><span>5. Bay 2 Staging</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Project 3: Davangere Sugar Company Ltd -->
+                <div class="p-3.5 bg-[#161420] border border-[#2d283e] hover:border-[#8685ef]/50 rounded-xl space-y-2.5 transition-all">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-1">
+                    <div class="flex items-center space-x-2">
+                      <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                      <span class="font-bold text-white">Davangere Sugar Co — DCS800 Motherboard Card</span>
+                      <span class="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded border border-indigo-500/30 font-semibold">Tax Inv ELC/INV/042</span>
+                    </div>
+                    <span class="font-mono font-black text-indigo-300">₹62,540</span>
+                  </div>
+                  <!-- Milestone Stepper Track -->
+                  <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px]">
+                    <div class="p-1.5 bg-emerald-950/40 border border-emerald-700/60 rounded text-emerald-300 font-semibold flex items-center space-x-1">
+                      <i class="fa-solid fa-check text-[9px]"></i><span>1. Quote ELC/042</span>
+                    </div>
+                    <div class="p-1.5 bg-emerald-950/40 border border-emerald-700/60 rounded text-emerald-300 font-semibold flex items-center space-x-1">
+                      <i class="fa-solid fa-check text-[9px]"></i><span>2. 15-Day Terms</span>
+                    </div>
+                    <div class="p-1.5 bg-emerald-950/40 border border-emerald-700/60 rounded text-emerald-300 font-semibold flex items-center space-x-1">
+                      <i class="fa-solid fa-check text-[9px]"></i><span>3. SDCS-CON Card</span>
+                    </div>
+                    <div class="p-1.5 bg-emerald-950/40 border border-emerald-700/60 rounded text-emerald-300 font-semibold flex items-center space-x-1">
+                      <i class="fa-solid fa-check text-[9px]"></i><span>4. Tally F8 Invoice</span>
+                    </div>
+                    <div class="p-1.5 bg-indigo-950/50 border border-indigo-500/60 rounded text-indigo-300 font-bold flex items-center space-x-1">
+                      <i class="fa-solid fa-screwdriver-wrench text-[9px]"></i><span>5. Parameter Tuning</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Project 4: Ishaa Solution Industries -->
+                <div class="p-3.5 bg-[#161420] border border-[#2d283e] hover:border-[#8685ef]/50 rounded-xl space-y-2.5 transition-all">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-1">
+                    <div class="flex items-center space-x-2">
+                      <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                      <span class="font-bold text-white">Ishaa Solution — ABB ACS560 12A VFD with Display</span>
+                      <span class="text-[10px] bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded border border-sky-500/30 font-semibold">SO Auto-Created</span>
+                    </div>
+                    <span class="font-mono font-black text-sky-300">₹4,602</span>
+                  </div>
+                  <!-- Milestone Stepper Track -->
+                  <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px]">
+                    <div class="p-1.5 bg-emerald-950/40 border border-emerald-700/60 rounded text-emerald-300 font-semibold flex items-center space-x-1">
+                      <i class="fa-solid fa-check text-[9px]"></i><span>1. Quote 045</span>
+                    </div>
+                    <div class="p-1.5 bg-emerald-950/40 border border-emerald-700/60 rounded text-emerald-300 font-semibold flex items-center space-x-1">
+                      <i class="fa-solid fa-check text-[9px]"></i><span>2. PO #1029</span>
+                    </div>
+                    <div class="p-1.5 bg-emerald-950/40 border border-emerald-700/60 rounded text-emerald-300 font-semibold flex items-center space-x-1">
+                      <i class="fa-solid fa-check text-[9px]"></i><span>3. Auto SO-045</span>
+                    </div>
+                    <div class="p-1.5 bg-pink-950/50 border border-pink-500/50 rounded text-pink-300 font-bold flex items-center space-x-1">
+                      <i class="fa-solid fa-hourglass-half text-[9px]"></i><span>4. 100% Advance</span>
+                    </div>
+                    <div class="p-1.5 bg-[#1e1b29] border border-[#2d283e] rounded text-slate-500 flex items-center space-x-1">
+                      <i class="fa-regular fa-circle text-[9px]"></i><span>5. Dispatch</span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- ======================================================== -->
+            <!-- OPTION 6: 30-DAY OPERATIONAL VELOCITY & DISPATCH HEATMAP -->
+            <!-- ======================================================== -->
+            <div id="viewOption6" class="space-y-4 hidden">
+              <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <div>
+                  <h3 class="text-sm font-black text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-calendar-days text-[#b085ff]"></i>
+                    <span>30-Day Operational Velocity & Dispatch Heatmap</span>
+                  </h3>
+                  <p class="text-[11px] text-slate-400">Daily rhythm of BOM estimations, purchase sanctions, stores inward & final LR dispatches</p>
+                </div>
+                <!-- Heatmap Color Scale Legend -->
+                <div class="flex items-center space-x-2 text-[10px] text-slate-400">
+                  <span>Less</span>
+                  <div class="flex items-center space-x-1">
+                    <span class="w-2.5 h-2.5 rounded bg-[#1f1b2b] border border-[#2c263c]" title="Zero Actions"></span>
+                    <span class="w-2.5 h-2.5 rounded bg-indigo-900/60" title="Quotes & Inquiries"></span>
+                    <span class="w-2.5 h-2.5 rounded bg-[#8685ef]" title="Stores Inward & POs"></span>
+                    <span class="w-2.5 h-2.5 rounded bg-[#ff5d7d] shadow-[0_0_6px_#ff5d7d]" title="Heavy Dispatches & Advance Inflow"></span>
+                  </div>
+                  <span>High Activity</span>
+                </div>
+              </div>
+
+              <!-- 4-Week Activity Heatmap Calendar Grid (28 Days) -->
+              <div class="p-4 bg-[#161420] border border-[#2d283e] rounded-xl space-y-3">
+                <div class="grid grid-cols-7 gap-2 text-center text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+                  <span>Mon</span><span>Tue</span><span>Wed</span><span class="text-[#ff5d7d]">Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                </div>
+
+                <!-- 4 Rows of 7 Days -->
+                <div class="grid grid-cols-7 gap-2 text-xs font-mono font-bold">
+                  <!-- Week 1 -->
+                  <div class="p-2.5 rounded-lg bg-[#211d2e] border border-[#2d283e] text-slate-400 flex flex-col justify-between h-14 hover:border-slate-500 cursor-pointer" onclick="alert('Day 01: 2 CRM Leads registered from Hosur SIPCOT.');">
+                    <span class="text-[9px] text-slate-500">01</span><span class="text-[10px] text-slate-400">2 Leads</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-[#211d2e] border border-[#2d283e] text-slate-400 flex flex-col justify-between h-14 hover:border-slate-500 cursor-pointer" onclick="alert('Day 02: BOM estimation completed for Davangere Sugar.');">
+                    <span class="text-[9px] text-slate-500">02</span><span class="text-[10px] text-slate-400">BOM Done</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-indigo-950/70 border border-indigo-700/60 text-indigo-300 flex flex-col justify-between h-14 hover:border-indigo-400 cursor-pointer" onclick="alert('Day 03: Quote ELC/QTN/042 approved by Sales Manager.');">
+                    <span class="text-[9px] text-indigo-400">03</span><span class="text-[10px] font-bold">Quote SM</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-[#ff5d7d] text-white flex flex-col justify-between h-14 shadow-[0_0_12px_rgba(255,93,125,0.4)] cursor-pointer" onclick="alert('Day 04: Peak Advance Received! ₹2,30,100 from JSW Steel Ltd in Indian Bank Barur.');">
+                    <span class="text-[9px] text-pink-200">04 ★</span><span class="text-[10px] font-black">₹2.30 L</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-indigo-950/70 border border-indigo-700/60 text-indigo-300 flex flex-col justify-between h-14 hover:border-indigo-400 cursor-pointer" onclick="alert('Day 05: Stores Inward 480kg copper busbar at Hosur Bay 2.');">
+                    <span class="text-[9px] text-indigo-400">05</span><span class="text-[10px] font-bold">480kg GRN</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-purple-950/70 border border-purple-700/60 text-purple-300 flex flex-col justify-between h-14 hover:border-purple-400 cursor-pointer" onclick="alert('Day 06: Official Tax Invoice ELC/INV/042 posted in Tally F8.');">
+                    <span class="text-[9px] text-purple-400">06</span><span class="text-[10px] font-bold">Tally F8</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-[#211d2e] border border-[#2d283e] text-slate-500 flex flex-col justify-between h-14" title="Sunday Maintenance">
+                    <span class="text-[9px] text-slate-600">07</span><span class="text-[9px] text-slate-600">Weekly Off</span>
+                  </div>
+
+                  <!-- Week 2 -->
+                  <div class="p-2.5 rounded-lg bg-indigo-950/70 border border-indigo-700/60 text-indigo-300 flex flex-col justify-between h-14 hover:border-indigo-400 cursor-pointer" onclick="alert('Day 08: PO/ISI/1029 received from Ishaa Solution.');">
+                    <span class="text-[9px] text-indigo-400">08</span><span class="text-[10px]">PO Intake</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-[#8685ef] text-white flex flex-col justify-between h-14 shadow-[0_0_10px_rgba(134,133,239,0.4)] cursor-pointer" onclick="alert('Day 09: Purchase Order FQPO2526-01 sanctioned for Schneider Electric.');">
+                    <span class="text-[9px] text-indigo-100">09</span><span class="text-[10px] font-black">PO Sanction</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-[#211d2e] border border-[#2d283e] text-slate-400 flex flex-col justify-between h-14 hover:border-slate-500 cursor-pointer" onclick="alert('Day 10: Auto-created SO ELC/SO/045 from PO without manual entry.');">
+                    <span class="text-[9px] text-slate-500">10</span><span class="text-[10px]">Auto SO</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-[#ff5d7d] text-white flex flex-col justify-between h-14 shadow-[0_0_12px_rgba(255,93,125,0.4)] cursor-pointer" onclick="alert('Day 11: VRL Logistics booked for JSW Steel 1600A ACB (LR #VRL-HS-88410).');">
+                    <span class="text-[9px] text-pink-200">11 ★</span><span class="text-[10px] font-black">LR Booked</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-indigo-950/70 border border-indigo-700/60 text-indigo-300 flex flex-col justify-between h-14 hover:border-indigo-400 cursor-pointer" onclick="alert('Day 12: Proforma Invoice ELC/PI/045 shared with customer.');">
+                    <span class="text-[9px] text-indigo-400">12</span><span class="text-[10px]">PI Shared</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-purple-950/70 border border-purple-700/60 text-purple-300 flex flex-col justify-between h-14 hover:border-purple-400 cursor-pointer" onclick="alert('Day 13: Salem Steel Quote 048 signed off by Sales Manager.');">
+                    <span class="text-[9px] text-purple-400">13</span><span class="text-[10px] font-bold">Quote V1</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-[#211d2e] border border-[#2d283e] text-slate-500 flex flex-col justify-between h-14" title="Sunday Maintenance">
+                    <span class="text-[9px] text-slate-600">14</span><span class="text-[9px] text-slate-600">Weekly Off</span>
+                  </div>
+
+                  <!-- Week 3 -->
+                  <div class="p-2.5 rounded-lg bg-indigo-950/70 border border-indigo-700/60 text-indigo-300 flex flex-col justify-between h-14 hover:border-indigo-400 cursor-pointer" onclick="alert('Day 15: Field Engineer site safety PPE protocol cleared for Salem site.');">
+                    <span class="text-[9px] text-indigo-400">15</span><span class="text-[10px]">Site PPE</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-[#211d2e] border border-[#2d283e] text-slate-400 flex flex-col justify-between h-14 hover:border-slate-500 cursor-pointer" onclick="alert('Day 16: Indent raised for APFC detuned reactor.');">
+                    <span class="text-[9px] text-slate-500">16</span><span class="text-[10px]">Indent-045</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-[#8685ef] text-white flex flex-col justify-between h-14 shadow-[0_0_10px_rgba(134,133,239,0.4)] cursor-pointer" onclick="alert('Day 17: Finished assembly of 400kVAR APFC Panel staged in Bay 2.');">
+                    <span class="text-[9px] text-indigo-100">17</span><span class="text-[10px] font-black">Bay 2 Stage</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-[#ff5d7d] text-white flex flex-col justify-between h-14 shadow-[0_0_12px_rgba(255,93,125,0.4)] cursor-pointer" onclick="alert('Day 18: Client remittance confirmed: ₹1,12,430 advance for Ikea projects.');">
+                    <span class="text-[9px] text-pink-200">18 ★</span><span class="text-[10px] font-black">₹1.12 L</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-indigo-950/70 border border-indigo-700/60 text-indigo-300 flex flex-col justify-between h-14 hover:border-indigo-400 cursor-pointer" onclick="alert('Day 19: Travel & DA claim sanctioned for field engineer.');">
+                    <span class="text-[9px] text-indigo-400">19</span><span class="text-[10px]">DA Sanction</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-purple-950/70 border border-purple-700/60 text-purple-300 flex flex-col justify-between h-14 hover:border-purple-400 cursor-pointer" onclick="alert('Day 20: Tally F6 receipt voucher posted for UTR #IBKL260606884102.');">
+                    <span class="text-[9px] text-purple-400">20</span><span class="text-[10px] font-bold">F6 Receipt</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-[#211d2e] border border-[#2d283e] text-slate-500 flex flex-col justify-between h-14" title="Sunday Maintenance">
+                    <span class="text-[9px] text-slate-600">21</span><span class="text-[9px] text-slate-600">Weekly Off</span>
+                  </div>
+
+                  <!-- Week 4 -->
+                  <div class="p-2.5 rounded-lg bg-[#211d2e] border border-[#2d283e] text-slate-400 flex flex-col justify-between h-14 hover:border-slate-500 cursor-pointer" onclick="alert('Day 22: Routine stock audit across 16 automation component SKUs.');">
+                    <span class="text-[9px] text-slate-500">22</span><span class="text-[10px]">16 SKUs Audit</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-indigo-950/70 border border-indigo-700/60 text-indigo-300 flex flex-col justify-between h-14 hover:border-indigo-400 cursor-pointer" onclick="alert('Day 23: L1 quotation selected from Schneider Electric.');">
+                    <span class="text-[9px] text-indigo-400">23</span><span class="text-[10px]">L1 Selected</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-[#8685ef] text-white flex flex-col justify-between h-14 shadow-[0_0_10px_rgba(134,133,239,0.4)] cursor-pointer" onclick="alert('Day 24: Seaworthy heavy crating inspected for 1600A ACB panel.');">
+                    <span class="text-[9px] text-indigo-100">24</span><span class="text-[10px] font-black">Crate QA</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-[#ff5d7d] text-white flex flex-col justify-between h-14 shadow-[0_0_12px_rgba(255,93,125,0.4)] cursor-pointer" onclick="alert('Day 25: Delivery intimation, LR document & invoice emailed to customer.');">
+                    <span class="text-[9px] text-pink-200">25 ★</span><span class="text-[10px] font-black">Dispatched</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-indigo-950/70 border border-indigo-700/60 text-indigo-300 flex flex-col justify-between h-14 hover:border-indigo-400 cursor-pointer" onclick="alert('Day 26: GST ITC reconciliation GSTR-2B synced.');">
+                    <span class="text-[9px] text-indigo-400">26</span><span class="text-[10px]">GST ITC</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-purple-950/70 border border-purple-700/60 text-purple-300 flex flex-col justify-between h-14 hover:border-purple-400 cursor-pointer" onclick="alert('Day 27: Monthly commercial closing and audit review completed.');">
+                    <span class="text-[9px] text-purple-400">27</span><span class="text-[10px] font-bold">Month Close</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-[#211d2e] border border-[#2d283e] text-slate-500 flex flex-col justify-between h-14" title="Sunday Maintenance">
+                    <span class="text-[9px] text-slate-600">28</span><span class="text-[9px] text-slate-600">Weekly Off</span>
+                  </div>
+                </div>
+
+                <!-- Footer Summary Pills -->
+                <div class="flex flex-wrap items-center justify-between text-[11px] pt-2 border-t border-[#252136] gap-2">
+                  <span class="text-slate-400"><strong class="text-white">42 Milestones</strong> Completed This Month</span>
+                  <span class="text-[#ff5d7d] font-bold flex items-center space-x-1">
+                    <i class="fa-solid fa-bolt text-xs"></i>
+                    <span>Peak Throughput: Thursdays (₹2.30 L Average)</span>
+                  </span>
+                  <span class="text-emerald-400 font-semibold flex items-center space-x-1">
+                    <i class="fa-solid fa-circle-check text-xs"></i>
+                    <span>0 Bottlenecks in Bay 2</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- CARD 3: BOTTOM METRIC ROW<!-- CARD 3: BOTTOM METRIC ROW (Finished Goods Bay 2 vs Customer Advance Pool) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+            <!-- Bottom Left: Stores Finished Goods Bay 2 -->
+            <div class="obsidian-card rounded-2xl p-5 shadow-md space-y-3 cursor-pointer" onclick="alert('Finished Goods Bay 2, Hosur Works: ₹14.50 L ready in seaworthy wooden crates for VRL Logistics pickup.');">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-slate-400 font-medium">Finished Goods Bay 2 (Hosur)</span>
+                <span class="text-xs text-indigo-300 font-bold flex items-center space-x-1">
+                  <i class="fa-solid fa-arrow-trend-up"></i>
+                  <span>+8.5% ready</span>
+                </span>
+              </div>
+              <div class="text-2xl font-black text-white font-mono">
+                ₹14,50,000
+              </div>
+              <!-- Lavender Progress Bar -->
+              <div class="w-full h-1.5 bg-[#2a2538] rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-[#8685ef] to-[#b085ff] rounded-full" style="width: 72%;"></div>
+              </div>
+              <span class="text-[10px] text-slate-500 font-medium block">72% Crated & Ready for LR Booking</span>
+            </div>
+
+            <!-- Bottom Right: Customer Advance Collection Pool -->
+            <div class="obsidian-card rounded-2xl p-5 shadow-md space-y-3 cursor-pointer" onclick="alert('Customer Advances Confirmed: ₹19,60,000 in Indian Bank Barur against approved client POs.');">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-slate-400 font-medium">Customer Advance Pool (Indian Bank)</span>
+                <span class="text-xs text-[#ff5d7d] font-bold flex items-center space-x-1">
+                  <i class="fa-solid fa-arrow-trend-up"></i>
+                  <span>14.2%</span>
+                </span>
+              </div>
+              <div class="text-2xl font-black text-white font-mono">
+                ₹19,60,000
+              </div>
+              <!-- Hot Pink Progress Bar -->
+              <div class="w-full h-1.5 bg-[#2a2538] rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-[#ff5d7d] to-[#f43f5e] rounded-full" style="width: 84%;"></div>
+              </div>
+              <span class="text-[10px] text-slate-500 font-medium block">84% Advance Recovered Against Backlog</span>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- ============================================== -->
+        <!-- RIGHT 1/3 COLUMN: CORPORATE CARD & FEED        -->
+        <!-- ============================================== -->
+        <div class="lg:col-span-4 space-y-6">
+
+          <!-- SECTION 1: MY CARDS (Floating Liquid Mesh Corporate Bank Card) -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="text-sm font-bold text-white tracking-wide">Corporate Banking & Remittance</h2>
+              <button class="text-slate-500 hover:text-slate-300" onclick="alert('Bank Details: Indian Bank, Barur Branch | A/C: 6662833298 | IFSC: IDIB000B012');">
+                <i class="fa-solid fa-ellipsis text-xs"></i>
+              </button>
+            </div>
+
+            <!-- Multi-Layered Card Container -->
+            <div class="relative pt-2">
+              <!-- Backing Layer Peek Effect -->
+              <div class="absolute inset-x-2 -top-1 h-32 rounded-2xl wallet-card-back opacity-60"></div>
+
+              <!-- Main Gradient Card (Pink to Purple Diagonal Liquid Mesh) -->
+              <div class="relative wallet-card-gradient rounded-2xl p-5 sm:p-6 text-white overflow-hidden shadow-2xl cursor-pointer group" onclick="alert('Indian Bank Barur Operating Balance: ₹13,56,400.00\nA/C: 6662833298 | IFSC: IDIB000B012\nGSTIN: 33AAAFS1234F1ZP');">
+                <!-- Background Geometric Wave Overlay -->
+                <div class="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+
+                <!-- Top Row: Balance Label & Card Brand -->
+                <div class="flex justify-between items-start">
+                  <div>
+                    <span class="text-[10px] text-white/80 uppercase tracking-widest font-semibold block">Liquid Balance</span>
+                    <span class="text-2xl sm:text-3xl font-black font-mono tracking-tight text-white mt-1 block">
+                      ₹13,56,400
+                    </span>
+                  </div>
+                  <!-- Contactless & RuPay/Mastercard Emblem -->
+                  <div class="flex items-center space-x-1.5">
+                    <i class="fa-solid fa-wifi rotate-90 text-white/80 text-xs"></i>
+                    <div class="flex -space-x-2">
+                      <div class="w-5 h-5 rounded-full bg-white/30 backdrop-blur-xs"></div>
+                      <div class="w-5 h-5 rounded-full bg-white/50 backdrop-blur-xs"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card Chip & RFID Waves -->
+                <div class="my-6 flex items-center justify-between">
+                  <div class="w-8 h-6 rounded bg-amber-300/80 border border-amber-200/50 flex items-center justify-center text-[9px] text-amber-900 font-mono shadow-xs">
+                    <i class="fa-solid fa-microchip"></i>
+                  </div>
+                  <span class="text-[10px] font-mono text-white/90 font-bold tracking-wider">Indian Bank Barur</span>
+                </div>
+
+                <!-- Bottom Row: Card Masked Number & Expiry -->
+                <div class="flex justify-between items-center text-xs font-mono tracking-widest text-white/90">
+                  <span>•••• •••• 3298</span>
+                  <span class="text-[10px] text-white/70">A/C: 6662833298</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 2: RECENT TRANSACTIONS / OPERATIONAL FEED -->
+          <div class="space-y-3 pt-2">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="text-sm font-bold text-white tracking-wide">Recent Transactions & Milestones</h2>
+              <button class="text-slate-500 hover:text-slate-300" onclick="location.href='/'">
+                <i class="fa-solid fa-ellipsis text-xs"></i>
+              </button>
+            </div>
+
+            <!-- Transactions List Grouped by Day -->
+            <div class="space-y-4">
+              <!-- Sub-header: Today -->
+              <div>
+                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block mb-2 px-1">Today</span>
+                <div class="space-y-2">
+
+                  <!-- Tx 1: JSW Steel (ACB Advance) -->
+                  <div class="obsidian-card rounded-xl p-3 flex items-center justify-between hover:bg-[#231f30] transition-colors cursor-pointer group" onclick="alert('JSW Steel Ltd: Advance payment confirmed in Indian Bank Barur via UTR #IBKL260606884102. 1600A ACB Panel in packaging.');">
+                    <div class="flex items-center space-x-3">
+                      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#ff5d7d]/20 to-[#ff5d7d]/10 border border-[#ff5d7d]/30 text-[#ff5d7d] flex items-center justify-center text-sm shadow-xs group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-building-wheat"></i>
+                      </div>
+                      <div>
+                        <span class="text-xs font-bold text-white block">JSW Steel Ltd</span>
+                        <span class="text-[10px] text-slate-400 block">10:35 AM • 1600A ACB Advance</span>
+                      </div>
+                    </div>
+                    <span class="text-xs font-black font-mono text-emerald-400">
+                      +₹2,30,100
+                    </span>
+                  </div>
+
+                  <!-- Tx 2: Schneider Electric (L1 Indent PO) -->
+                  <div class="obsidian-card rounded-xl p-3 flex items-center justify-between hover:bg-[#231f30] transition-colors cursor-pointer group" onclick="alert('Schneider Electric India: Purchase Order FQPO2526-01 sanctioned by MD for L1 Switchgear components.');">
+                    <div class="flex items-center space-x-3">
+                      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#8685ef]/20 to-[#8685ef]/10 border border-[#8685ef]/30 text-[#8685ef] flex items-center justify-center text-sm shadow-xs group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-bolt"></i>
+                      </div>
+                      <div>
+                        <span class="text-xs font-bold text-white block">Schneider Electric</span>
+                        <span class="text-[10px] text-slate-400 block">09:40 AM • PO FQPO2526-01</span>
+                      </div>
+                    </div>
+                    <span class="text-xs font-black font-mono text-[#ff5d7d]">
+                      -₹33,600
+                    </span>
+                  </div>
+
+                  <!-- Tx 3: Davangere Sugar (Tax Inv 042) -->
+                  <div class="obsidian-card rounded-xl p-3 flex items-center justify-between hover:bg-[#231f30] transition-colors cursor-pointer group" onclick="alert('Davangere Sugar Company Ltd: Official GST Tax Invoice ELC/INV/2026-27/0042 issued for DCS800 Motherboard Card.');">
+                    <div class="flex items-center space-x-3">
+                      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#b085ff]/20 to-[#b085ff]/10 border border-[#b085ff]/30 text-[#b085ff] flex items-center justify-center text-sm shadow-xs group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-file-invoice"></i>
+                      </div>
+                      <div>
+                        <span class="text-xs font-bold text-white block">Davangere Sugar Co.</span>
+                        <span class="text-[10px] text-slate-400 block">08:15 AM • Tax Inv ELC/INV/042</span>
+                      </div>
+                    </div>
+                    <span class="text-xs font-black font-mono text-emerald-400">
+                      +₹62,540
+                    </span>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Sub-header: Yesterday -->
+              <div>
+                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block mb-2 px-1">Yesterday</span>
+                <div class="space-y-2">
+
+                  <!-- Tx 4: VRL Logistics (LR Freight) -->
+                  <div class="obsidian-card rounded-xl p-3 flex items-center justify-between hover:bg-[#231f30] transition-colors cursor-pointer group" onclick="alert('VRL Logistics Limited: Transport booked for 480kg ACB Panel. Vehicle TN 70 AZ 4591, LR #VRL-HS-88410.');">
+                    <div class="flex items-center space-x-3">
+                      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/20 to-cyan-500/10 border border-cyan-500/30 text-cyan-400 flex items-center justify-center text-sm shadow-xs group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-truck-fast"></i>
+                      </div>
+                      <div>
+                        <span class="text-xs font-bold text-white block">VRL Logistics Desk</span>
+                        <span class="text-[10px] text-slate-400 block">04:30 PM • LR #VRL-HS-88410</span>
+                      </div>
+                    </div>
+                    <span class="text-xs font-black font-mono text-[#ff5d7d]">
+                      -₹14,200
+                    </span>
+                  </div>
+
+                  <!-- Tx 5: Salem Steel & Ferro (APFC Quote 048) -->
+                  <div class="obsidian-card rounded-xl p-3 flex items-center justify-between hover:bg-[#231f30] transition-colors cursor-pointer group" onclick="alert('Salem Steel & Ferro Alloys: Quotation ELC/QTN/2026-27/0048 (V1) for 400kVAR APFC Panel approved by Sales Manager.');">
+                    <div class="flex items-center space-x-3">
+                      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500/20 to-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center text-sm shadow-xs group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                      </div>
+                      <div>
+                        <span class="text-xs font-bold text-white block">Salem Steel & Ferro</span>
+                        <span class="text-[10px] text-slate-400 block">02:15 PM • APFC Quote Approved</span>
+                      </div>
+                    </div>
+                    <span class="text-xs font-bold font-mono text-purple-300">
+                      ₹3,36,300
+                    </span>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- BOTTOM HELPER BAR: STATUS & INSTANT RETURN LINK -->
+  <footer class="w-full max-w-7xl mt-4 px-2 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-2">
+    <div>
+      <span class="text-slate-300 font-semibold">SVG Electric & Control Products:</span> Operating on Dark Obsidian (`#161420`), Hot Berry-Pink (`#ff5d7d`), Lavender (`#8685ef`) & Violet (`#b085ff`).
+    </div>
+    <div class="flex items-center space-x-4">
+      <a href="/" class="text-amber-400 hover:text-amber-300 font-bold underline flex items-center space-x-1.5">
+        <i class="fa-solid fa-rotate-left text-xs"></i>
+        <span>Return to Current Standard Version</span>
+      </a>
+    </div>
+  </footer>
+
+  
+  <script>
+    function switchMainCardView(view) {
+      const opt1 = document.getElementById('viewOption1');
+      const opt5 = document.getElementById('viewOption5');
+      const opt6 = document.getElementById('viewOption6');
+      const btn1 = document.getElementById('btnTabOpt1');
+      const btn5 = document.getElementById('btnTabOpt5');
+      const btn6 = document.getElementById('btnTabOpt6');
+      const btnAll = document.getElementById('btnTabAll');
+      const badge = document.getElementById('activeViewBadge');
+
+      if (!opt1 || !opt5 || !opt6) return;
+
+      // Reset all buttons
+      [btn1, btn5, btn6, btnAll].forEach(b => {
+        if (b) b.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-[#252136]';
+      });
+
+      if (view === 'opt1') {
+        opt1.classList.remove('hidden');
+        opt5.classList.add('hidden');
+        opt6.classList.add('hidden');
+        btn1.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#ff5d7d] text-white shadow-md';
+        badge.innerText = '7-Stage Deal Flow Active';
+      } else if (view === 'opt5') {
+        opt1.classList.add('hidden');
+        opt5.classList.remove('hidden');
+        opt6.classList.add('hidden');
+        btn5.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#8685ef] text-white shadow-md';
+        badge.innerText = 'Project Milestone Tracker Active';
+      } else if (view === 'opt6') {
+        opt1.classList.add('hidden');
+        opt5.classList.add('hidden');
+        opt6.classList.remove('hidden');
+        btn6.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#b085ff] text-white shadow-md';
+        badge.innerText = '30-Day Activity Heatmap Active';
+      } else if (view === 'all') {
+        opt1.classList.remove('hidden');
+        opt5.classList.remove('hidden');
+        opt6.classList.remove('hidden');
+        btnAll.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-gradient-to-r from-[#ff5d7d] to-[#8685ef] text-white shadow-md';
+        badge.innerText = 'All 3 Views Stacked Active';
+      }
+    }
+  </script>
+</body>
+</html>

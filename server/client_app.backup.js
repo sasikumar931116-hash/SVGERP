@@ -1,0 +1,9836 @@
+// =============================================================
+// ELECTCARE ENTERPRISE ERP v2.0 — REACTIVE CLIENT CORE
+// =============================================================
+
+const COMPANY = {
+  name: 'SVG ELECTRIC & CONTROL PRODUCTS',
+  groupName: 'FQ ELECTCARE GLOBAL SOLUTIONS PRIVATE LIMITED',
+  brandTagline: 'FEEL THE EXCELLENCE',
+  subtitle: 'Switchgear & Industrial Control Panels | Feel The Excellence',
+  regAddress: '# 1/22 Perumal Kovil Street, Barur (Po), Pochampalli (Tk), Krishnagiri (Dt) - 635201, Tamil Nadu, India.',
+  worksAddress: 'Door No.: 5/191/23A, Plot No.136, 7th Cross, Behind Brooke Bond, Kamaraj Nagar, Chinnaelasagiri, Sipcot, Hosur - 635126.',
+  phones: '+91 88707 19804 / +91 63827 92780',
+  emails: 'sales@svgelectric.com / venugopal@svgelectric.com',
+  website: 'www.svgelectric.com',
+  gstin: '33AAAFS1234F1ZP',
+  pan: 'AAAFS1234F',
+  cin: 'U31909TZ2024PTC033481',
+  bank: 'Indian Bank, Barur Branch | A/C: 6662833298 | IFSC: IDIB000B012',
+  md: 'Venugopal S (Managing Director)',
+};
+
+const ROLE_PERMISSIONS = {
+  MD: ['dashboard', 'todos', 'crm', 'sales', 'purchase', 'inventory', 'service', 'accounts', 'print_formats'],
+  SALES_USER: ['dashboard', 'todos', 'crm', 'sales', 'inventory', 'print_formats'],
+  SALES_MANAGER: ['dashboard', 'todos', 'crm', 'sales', 'inventory', 'print_formats'],
+  MAINTENANCE_USER: ['dashboard', 'todos', 'service', 'print_formats'],
+  SALES_COORDINATOR: ['dashboard', 'todos', 'sales', 'service', 'inventory', 'crm', 'print_formats'],
+  SERVICE_COORDINATOR: ['dashboard', 'todos', 'sales', 'service', 'inventory', 'crm', 'print_formats'],
+  PURCHASE_USER: ['dashboard', 'todos', 'purchase', 'inventory', 'print_formats'],
+  INVENTORY_USER: ['dashboard', 'todos', 'inventory', 'service', 'print_formats'],
+  ACCOUNTS_USER: ['dashboard', 'todos', 'accounts', 'sales', 'service', 'print_formats'],
+  FINANCE_USER: ['dashboard', 'todos', 'accounts', 'crm', 'sales', 'print_formats'],
+  LOGISTICS_USER: ['dashboard', 'todos', 'sales', 'service', 'inventory', 'print_formats'],
+};
+
+const MODULES = [
+  { id: 'dashboard', name: 'Executive Dashboard', icon: 'fa-gauge-high' },
+  { id: 'todos', name: 'Action Queue & To-Do', icon: 'fa-list-check' },
+  { id: 'crm', name: 'CRM & Qualified Leads', icon: 'fa-address-book' },
+  { id: 'sales', name: 'Sales & Quotations', icon: 'fa-file-invoice-dollar' },
+  { id: 'purchase', name: 'Purchase & RFQs (14-Stage)', icon: 'fa-cart-shopping' },
+  { id: 'inventory', name: 'Inventory & Component Master', icon: 'fa-boxes-stacked' },
+  { id: 'service', name: 'Field Service & SOP MOM', icon: 'fa-screwdriver-wrench' },
+  { id: 'accounts', name: 'Accounts (Tally F4-F9)', icon: 'fa-calculator' },
+  { id: 'print_formats', name: 'Print Formats Gallery', icon: 'fa-print' },
+];
+
+// =============================================================
+// INDUSTRIAL CONTROL PANEL LOGIN GATEWAY & DEMO DIRECTORY
+// =============================================================
+let isAuthenticated = (typeof window === 'undefined') ? true : false;
+let loginEmail = 'venugopal@svgelectric.com';
+let loginPassword = 'password123';
+let loginShowPassword = false;
+let loginIsEmailFocused = false;
+let loginIsPasswordFocused = false;
+let loginIsLoading = false;
+let loginSuccess = false;
+let loginMousePos = { x: 0, y: 0 };
+let loginAmbientTheme = (function() {
+  const hour = new Date().getHours();
+  if (hour >= 6 && hour < 14) return 'morning';
+  if (hour >= 14 && hour < 22) return 'afternoon';
+  return 'night';
+})();
+let loginDetectedRole = 'MD';
+let loginTypoSuggestion = '';
+let demoFilterCategory = 'all'; // 'all' | 'sales' | 'finance' | 'stores' | 'service'
+
+// Demo personas directory
+const DEMO_PERSONAS = [
+  {
+    id: 'venugopal',
+    name: 'Venugopal S',
+    role: 'MD',
+    deptCategory: 'sales',
+    designation: 'Managing Director / CEO',
+    dept: 'Executive Cockpit',
+    email: 'venugopal@svgelectric.com',
+    initials: 'VS',
+    password: 'password123',
+    badgeText: 'Root Admin',
+    badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+    avatarBg: 'bg-rose-600',
+    glowClass: 'from-rose-500 via-red-500 to-orange-500',
+    buttonBg: 'bg-rose-600 hover:bg-rose-500 shadow-rose-600/30 border-rose-500/50',
+    scope: 'Executive Cockpit • 11 Enterprise Modules • Deal Velocity Radar'
+  },
+  {
+    id: 'anandhan',
+    name: 'Anandhan P',
+    role: 'SALES_MANAGER',
+    deptCategory: 'sales',
+    designation: 'Sales & Commercial Manager',
+    dept: 'Commercial Management',
+    email: 'anandhan.p@svgelectric.com',
+    initials: 'AP',
+    password: 'password123',
+    badgeText: 'Sales Approver',
+    badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+    avatarBg: 'bg-emerald-600',
+    glowClass: 'from-emerald-500 via-teal-500 to-cyan-500',
+    buttonBg: 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/30 border-emerald-500/50',
+    scope: 'Quotation Sign-off (Approve / Revise / Reject) • Pipeline Governance'
+  },
+  {
+    id: 'suresh',
+    name: 'Suresh Kumar',
+    role: 'SALES_USER',
+    deptCategory: 'sales',
+    designation: 'Senior Sales & Estimation Exec',
+    dept: 'Sales & Estimation',
+    email: 'suresh.kumar@svgelectric.com',
+    initials: 'SK',
+    password: 'password123',
+    badgeText: 'Sales Exec',
+    badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+    avatarBg: 'bg-sky-600',
+    glowClass: 'from-sky-500 via-blue-500 to-indigo-500',
+    buttonBg: 'bg-sky-600 hover:bg-sky-500 shadow-sky-600/30 border-sky-500/50',
+    scope: 'CRM Leads • BOM Estimations • Client Mail Sharing • PO Intake'
+  },
+  {
+    id: 'karthikeyan',
+    name: 'Karthikeyan M',
+    role: 'SALES_COORDINATOR',
+    deptCategory: 'sales',
+    designation: 'Sales & Service Coordinator',
+    dept: 'Fulfillment Operations',
+    email: 'karthikeyan.m@svgelectric.com',
+    initials: 'KM',
+    password: 'password123',
+    badgeText: 'Sales Coordinator',
+    badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+    avatarBg: 'bg-indigo-600',
+    glowClass: 'from-indigo-500 via-purple-500 to-pink-500',
+    buttonBg: 'bg-indigo-600 hover:bg-indigo-500 shadow-indigo-600/30 border-indigo-500/50',
+    scope: 'SO Verification • PI Sharing • Stores Coordination • Dispatch Requests'
+  },
+  {
+    id: 'srinivasan',
+    name: 'Srinivasan R',
+    role: 'FINANCE_USER',
+    deptCategory: 'finance',
+    designation: 'Finance & Compliance Head',
+    dept: 'Finance & KYC Audit',
+    email: 'srinivasan.r@svgelectric.com',
+    initials: 'SR',
+    password: 'password123',
+    badgeText: 'Finance Authority',
+    badgeClass: 'bg-teal-500/20 text-teal-300 border-teal-500/40',
+    avatarBg: 'bg-teal-600',
+    glowClass: 'from-teal-500 via-emerald-500 to-cyan-500',
+    buttonBg: 'bg-teal-600 hover:bg-teal-500 shadow-teal-600/30 border-teal-500/50',
+    scope: '100% Editable Compliance Audit • Bank Remittance • GSTIN Verification'
+  },
+  {
+    id: 'deepa',
+    name: 'Deepa Sundaram',
+    role: 'ACCOUNTS_USER',
+    deptCategory: 'finance',
+    designation: 'Senior Accounts Executive',
+    dept: 'Accounts & Tally',
+    email: 'deepa.sundaram@svgelectric.com',
+    initials: 'DS',
+    password: 'password123',
+    badgeText: 'Tally Core',
+    badgeClass: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
+    avatarBg: 'bg-purple-600',
+    glowClass: 'from-purple-500 via-violet-500 to-indigo-500',
+    buttonBg: 'bg-purple-600 hover:bg-purple-500 shadow-purple-600/30 border-purple-500/50',
+    scope: 'Proforma Invoices • F6 Payment Receipts • Tally F8 Tax Invoices'
+  },
+  {
+    id: 'store_incharge',
+    name: 'Store In-charge',
+    role: 'INVENTORY_USER',
+    deptCategory: 'stores',
+    designation: 'Stores & Inventory Manager',
+    dept: 'Warehouse & Stores',
+    email: 'stores.incharge@svgelectric.com',
+    initials: 'SI',
+    password: 'password123',
+    badgeText: 'Stores Bay 2',
+    badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+    avatarBg: 'bg-amber-600',
+    glowClass: 'from-amber-500 via-orange-500 to-yellow-500',
+    buttonBg: 'bg-amber-600 hover:bg-amber-500 shadow-amber-600/30 border-amber-500/50',
+    scope: '3-Option Check (Bay 2 Staged / In-Transit / Need to Purchase) • GRN'
+  },
+  {
+    id: 'prakash',
+    name: 'Prakash S',
+    role: 'PURCHASE_USER',
+    deptCategory: 'stores',
+    designation: 'Procurement & Purchase Exec',
+    dept: 'Procurement Desk',
+    email: 'prakash.s@svgelectric.com',
+    initials: 'PS',
+    password: 'password123',
+    badgeText: 'Procurement',
+    badgeClass: 'bg-orange-500/20 text-orange-300 border-orange-500/40',
+    avatarBg: 'bg-orange-600',
+    glowClass: 'from-orange-500 via-amber-500 to-red-500',
+    buttonBg: 'bg-orange-600 hover:bg-orange-500 shadow-orange-600/30 border-orange-500/50',
+    scope: '14-Stage Procurement • Indent Fulfillment • Vendor RFQs • L1 Sanction'
+  },
+  {
+    id: 'murugan',
+    name: 'Murugan V',
+    role: 'LOGISTICS_USER',
+    deptCategory: 'stores',
+    designation: 'Logistics & Transporter Desk',
+    dept: 'Logistics & Dispatch',
+    email: 'murugan.v@svgelectric.com',
+    initials: 'MV',
+    password: 'password123',
+    badgeText: 'Logistics Desk',
+    badgeClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+    avatarBg: 'bg-cyan-600',
+    glowClass: 'from-cyan-500 via-sky-500 to-blue-500',
+    buttonBg: 'bg-cyan-600 hover:bg-cyan-500 shadow-cyan-600/30 border-cyan-500/50',
+    scope: 'Carrier Assignment • Vehicle & Driver Records • Lorry Receipts (LR)'
+  },
+  {
+    id: 'shanmugam',
+    name: 'T. Shanmugam',
+    role: 'MAINTENANCE_USER',
+    deptCategory: 'service',
+    designation: 'Field Service Engineer',
+    dept: 'Field Service & Safety',
+    email: 't.shanmugam@svgelectric.com',
+    initials: 'TS',
+    password: 'password123',
+    badgeText: 'Field Engineer',
+    badgeClass: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40',
+    avatarBg: 'bg-yellow-600',
+    glowClass: 'from-yellow-500 via-amber-500 to-orange-500',
+    buttonBg: 'bg-yellow-600 hover:bg-yellow-500 shadow-yellow-600/30 border-yellow-500/50',
+    scope: '7-Step Site Arrival Protocol • 6-Point PPE Safety Checklist • SSR MOM'
+  }
+];
+
+const PERSONA_DIRECTORY = DEMO_PERSONAS;
+
+const loginThemeStyles = {
+  morning: {
+    bgGradient: 'from-slate-950 via-amber-950/40 to-slate-900',
+    meshOverlay: 'bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-amber-500/15 via-orange-600/10 to-transparent',
+    cardBg: 'bg-slate-900/80 border-amber-500/20 shadow-amber-950/40',
+    textPrimary: 'text-slate-100',
+    textSecondary: 'text-slate-400',
+    badgeBg: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
+    accentGlow: 'from-amber-500 to-orange-500'
+  },
+  afternoon: {
+    bgGradient: 'from-slate-950 via-cyan-950/30 to-slate-900',
+    meshOverlay: 'bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-cyan-500/15 via-blue-600/10 to-transparent',
+    cardBg: 'bg-slate-900/80 border-cyan-500/20 shadow-cyan-950/40',
+    textPrimary: 'text-slate-100',
+    textSecondary: 'text-cyan-200/70',
+    badgeBg: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30',
+    accentGlow: 'from-cyan-500 to-blue-500'
+  },
+  night: {
+    bgGradient: 'from-slate-950 via-slate-900 to-emerald-950/40',
+    meshOverlay: 'bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-emerald-900/20 via-slate-900/60 to-transparent',
+    cardBg: 'bg-slate-900/85 border-slate-800 shadow-black/70',
+    textPrimary: 'text-slate-100',
+    textSecondary: 'text-slate-400',
+    badgeBg: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
+    accentGlow: 'from-emerald-500 to-teal-500'
+  }
+};
+
+let currentRole = 'MD';
+let currentModule = 'dashboard';
+let currentServiceTab = 'tickets';
+let currentDashboardTodoFilter = 'all';
+let dismissedTodoIds = [];
+
+// =============================================================
+// MODAL & INTERACTION STATES
+// =============================================================
+let previewQuoteId = null;
+let isCreateQuoteModalOpen = false;
+let editingQuoteId = null;
+let isRevisionModalOpen = false;
+let revisionTargetQuoteId = null;
+let isRejectModalOpen = false;
+let rejectTargetQuoteId = null;
+
+// Industrial Sales Order & Email Workflow States
+let isShareEmailModalOpen = false;
+let shareEmailTargetQuoteId = null;
+let isClientRevisionModalOpen = false;
+let clientRevisionTargetQuoteId = null;
+let isRecordPOModalOpen = false;
+let recordPOTargetQuoteId = null;
+let attachedPOFileName = 'PO_SALEM_STEEL_8941.pdf';
+let attachedPOFileSize = '245 KB';
+let isSOChecklistModalOpen = false;
+let soChecklistTargetSOId = null;
+let activeSalesSubTab = 'quotations';
+let isCommandPaletteOpen = false;
+let commandPaletteQuery = '';
+let inspectedDocument = null; // 'quotations' | 'orders' | 'pos' | 'invoices' | 'logs'
+let crmLeadSearchQuery = '';
+let crmLeadStatusFilter = 'all'; // 'all' | 'Pending KYC' | 'KYC Verified'
+let salesQuoteSearchQuery = '';
+let salesQuoteStatusFilter = 'all'; // 'all' | 'PENDING_SALES_MANAGER_APPROVAL' | 'APPROVED' | 'SHARED_WITH_CUSTOMER' | 'CLIENT_PO_RECEIVED' | 'REVISION_REQUESTED'
+let salesOrderSearchQuery = '';
+
+// Coordinator, Accounts, Stores & Logistics Lifecycle Modals
+let isPIModalOpen = false;
+let piTargetSOId = null;
+let isSharePIModalOpen = false;
+let sharePITargetSOId = null;
+let isPaymentModalOpen = false;
+let paymentTargetSOId = null;
+let isTaxInvoiceModalOpen = false;
+let taxInvoiceTargetSOId = null;
+let isMaterialCheckModalOpen = false;
+let materialCheckTargetSOId = null;
+let isDRModalOpen = false;
+let drTargetSOId = null;
+let isLogisticsModalOpen = false;
+let logisticsTargetSOId = null;
+let attachedLRFileName = 'LR_VRL_LOGISTICS_88410.pdf';
+let attachedLRFileSize = '185 KB';
+let isShareDispatchModalOpen = false;
+let shareDispatchTargetSOId = null;
+
+let isCreateLeadModalOpen = false;
+let isCreatePRModalOpen = false;
+let selectedPRItemCode = '';
+let isAddSkuModalOpen = false;
+let isRecordGRNModalOpen = false;
+let isCreateTicketModalOpen = false;
+let isCreateTravelModalOpen = false;
+let isCreateSafetyModalOpen = false;
+let isCreateExpenseModalOpen = false;
+let isPostVoucherModalOpen = false;
+
+// Quotation BOM draft buffer
+let quoteModalBOM = [
+  { itemNo: 1, description: 'Main Incomer ACB Panel 1600A 50kA Drawout', hsnCode: '85372000', qty: 1, uom: 'Set', rate: 195000, amount: 195000 },
+  { itemNo: 2, description: 'Outgoing Feeder MCCB 400A 4P 50kA Module', hsnCode: '85372000', qty: 2, uom: 'Nos', rate: 33600, amount: 67200 },
+];
+
+// =============================================================
+// LIVE DATA STORES
+// =============================================================
+
+let salesQuotations = [
+  {
+    id: 'qt-0042',
+    quotationNumber: 'ELC/QTN/2026-27/0042',
+    baseQuotationNumber: 'ELC/QTN/2026-27/0042',
+    version: 1,
+    date: '2026-05-20',
+    customerName: 'Davangere Sugar Company Limited',
+    contactPerson: 'Mr. Srinivassolapuri (DGM)',
+    phone: '9845012345',
+    email: 'srinivas@davangeresugar.com',
+    gstin: '29AABCD1234E1Z5',
+    siteAddress: 'Kukkuwada - 577525, Davangere Taluk & District, Karnataka.',
+    subject: 'Supply of DCS800 Motherboard Card & On-site Centrifuge Parameter Reprogramming',
+    status: 'APPROVED',
+    approvedBy: 'Rajesh Nathan (Sales Manager)',
+    emailDispatchedAt: '2026-05-20 11:30',
+    emailRecipient: 'srinivas@davangeresugar.com',
+    clientPo: null,
+    revisionNotes: null,
+    revisionRequestedBy: null,
+    revisionCount: 0,
+    rejectionReason: null,
+    rejectedBy: null,
+    deliveryPeriod: '1 - 2 Weeks',
+    validityDays: '30 Days',
+    paymentTerms: '100% Against Tax Invoice within 15 Days (Flow 2)',
+    isInterstate: false,
+    subtotal: 53000,
+    cgst: 4770,
+    sgst: 4770,
+    igst: 0,
+    grandTotal: 62540,
+    items: [
+      { itemNo: 1, description: 'DCS800 Drive Controller Motherboard Card (SDCS-CON-H01)', hsnCode: '85049090', qty: 1, uom: 'Nos', rate: 38000, amount: 38000 },
+      { itemNo: 2, description: 'On-site Field Service & Engineering Consultation', hsnCode: '9987', qty: 1, uom: 'Lumpsum', rate: 15000, amount: 15000 },
+    ],
+    logs: [
+      { timestamp: '2026-05-20 09:15', stage: 'Quotation Created', actor: 'Suresh Kumar (Sales Exec)', notes: 'Prepared techno-commercial quotation for Davangere Sugar.', attachment: null },
+      { timestamp: '2026-05-20 11:00', stage: 'Quotation Approved', actor: 'Rajesh Nathan (Sales Mgr)', notes: 'Reviewed technical margins and approved quotation.', attachment: null },
+      { timestamp: '2026-05-20 11:30', stage: 'Shared with Customer in Mail', actor: 'Suresh Kumar (Sales Exec)', notes: 'Quotation PDF dispatched to srinivas@davangeresugar.com.', attachment: 'ELC-QTN-2026-27-0042.pdf' },
+    ],
+  },
+  {
+    id: 'qt-0045',
+    quotationNumber: 'ELC/QTN/2026-27/0045',
+    baseQuotationNumber: 'ELC/QTN/2026-27/0045',
+    version: 1,
+    date: '2026-06-01',
+    customerName: 'Ishaa Solution Industries',
+    contactPerson: 'Mr. B. Ravichandran',
+    phone: '9443218765',
+    email: 'ravi@ishaasolution.com',
+    gstin: '33AAIFI5432K1ZP',
+    siteAddress: 'S.F. 102/3C, Shoolagiri Village & Post, Hosur (Tk), Krishnagiri Dt, Tamil Nadu - 635117',
+    subject: 'Supply of ABB ACS560 12A VFD & Urgent Commissioning Support',
+    status: 'SO_CREATED',
+    approvedBy: 'Rajesh Nathan (Sales Manager)',
+    emailDispatchedAt: '2026-06-01 14:25',
+    emailRecipient: 'ravi@ishaasolution.com',
+    clientPo: {
+      poNumber: 'PO/ISI/2026/1029',
+      poDate: '2026-06-03',
+      poValue: 4602,
+      attachedFileName: 'PO_ISHAA_SOLUTION_1029.pdf',
+      attachedFileSize: '180 KB',
+      attachedAt: '2026-06-03 16:40',
+    },
+    revisionNotes: null,
+    revisionRequestedBy: null,
+    revisionCount: 0,
+    rejectionReason: null,
+    rejectedBy: null,
+    deliveryPeriod: 'Ex-Stock / Immediate',
+    validityDays: '15 Days',
+    paymentTerms: '100% Advance Payment before Dispatch (Flow 3)',
+    isInterstate: false,
+    subtotal: 3900,
+    cgst: 351,
+    sgst: 351,
+    igst: 0,
+    grandTotal: 4602,
+    items: [
+      { itemNo: 1, description: 'VFD_ABB_ACS560-01-12A6-4 with Display', hsnCode: '85044010', qty: 1, uom: 'Nos', rate: 3400, amount: 3400 },
+      { itemNo: 2, description: 'Freight & Express Handling Charges', hsnCode: '87055010', qty: 1, uom: 'Lumpsum', rate: 500, amount: 500 },
+    ],
+    logs: [
+      { timestamp: '2026-06-01 11:20', stage: 'Quotation Created', actor: 'Suresh Kumar (Sales Exec)', notes: 'Prepared quotation for ACS560 drive.', attachment: null },
+      { timestamp: '2026-06-01 14:10', stage: 'Quotation Approved', actor: 'Rajesh Nathan (Sales Mgr)', notes: 'Quotation approved by Sales Manager.', attachment: null },
+      { timestamp: '2026-06-01 14:25', stage: 'Shared with Customer in Mail', actor: 'Suresh Kumar (Sales Exec)', notes: 'Quotation emailed to ravi@ishaasolution.com.', attachment: 'ELC-QTN-2026-27-0045.pdf' },
+      { timestamp: '2026-06-03 16:40', stage: 'Client Shared PO & Attached File', actor: 'Suresh Kumar (Sales Exec)', notes: 'Customer shared PO/ISI/2026/1029. Attached PO file.', attachment: 'PO_ISHAA_SOLUTION_1029.pdf' },
+      { timestamp: '2026-06-05 09:30', stage: 'Sales Order Auto-Generated', actor: 'System Auto-Engine', notes: 'Zero-manual-entry auto creation of ELC/SO/2026-27/0045.', attachment: 'PO_ISHAA_SOLUTION_1029.pdf' },
+    ],
+  },
+  {
+    id: 'qt-0048',
+    quotationNumber: 'ELC/QTN/2026-27/0048',
+    baseQuotationNumber: 'ELC/QTN/2026-27/0048',
+    version: 1,
+    date: '2026-06-10',
+    customerName: 'Salem Steel & Ferro Alloys',
+    contactPerson: 'Mr. K. Perumal',
+    phone: '9842109876',
+    email: 'perumal@salemsteel.in',
+    gstin: '33AABCS8891J1ZL',
+    siteAddress: 'SIDCO Industrial Estate, Salem, Tamil Nadu - 636030',
+    subject: 'Supply & Commissioning of 400kVAR Automatic Power Factor Capacitor (APFC) Panel',
+    status: 'PENDING_SALES_MANAGER_APPROVAL',
+    approvedBy: null,
+    emailDispatchedAt: null,
+    emailRecipient: null,
+    clientPo: null,
+    revisionNotes: null,
+    revisionRequestedBy: null,
+    revisionCount: 0,
+    rejectionReason: null,
+    rejectedBy: null,
+    deliveryPeriod: '3 - 4 Weeks',
+    validityDays: '30 Days',
+    paymentTerms: '30% Advance, 70% Against Proforma before Dispatch',
+    isInterstate: false,
+    subtotal: 285000,
+    cgst: 25650,
+    sgst: 25650,
+    igst: 0,
+    grandTotal: 336300,
+    items: [
+      { itemNo: 1, description: '400kVAR APFC Panel with 12-Stage Microprocessor Controller, Detuned Reactor 7%', hsnCode: '85372000', qty: 1, uom: 'Set', rate: 285000, amount: 285000 },
+    ],
+    logs: [
+      { timestamp: '2026-06-10 10:15', stage: 'Quotation Created', actor: 'Suresh Kumar (Sales Exec)', notes: 'Prepared quotation for 400kVAR APFC Panel.', attachment: null },
+    ],
+  },
+];
+
+// SALES ORDERS DATA STORE (Auto-generated from Approved Quotations & POs with ZERO manual data entry)
+let salesOrders = [
+  {
+    id: 'so-0045',
+    soNumber: 'ELC/SO/2026-27/0045',
+    date: '2026-06-05',
+    quoteRef: 'ELC/QTN/2026-27/0045',
+    quoteId: 'qt-0045',
+    poNumber: 'PO/ISI/2026/1029',
+    poDate: '2026-06-03',
+    poValue: 4602,
+    attachedFileName: 'PO_ISHAA_SOLUTION_1029.pdf',
+    attachedFileSize: '180 KB',
+    customerName: 'Ishaa Solution Industries',
+    contactPerson: 'Mr. B. Ravichandran',
+    phone: '9443218765',
+    email: 'ravi@ishaasolution.com',
+    billingAddress: 'S.F. 102/3C, Shoolagiri Village & Post, Hosur (Tk), Krishnagiri Dt, Tamil Nadu - 635117',
+    shippingAddress: 'S.F. 102/3C, Shoolagiri Village & Post, Hosur (Tk), Krishnagiri Dt, Tamil Nadu - 635117',
+    customerGstin: '33AAIFI5432K1ZP',
+    customerPan: 'AAIFI5432K',
+    companyGstin: '33AAGCF3971J1ZH',
+    companyBank: 'Indian Bank, Barur Branch, A/C: 6662833298, IFSC: IDIB000B012',
+    items: [
+      { itemNo: 1, description: 'VFD_ABB_ACS560-01-12A6-4 with Display', hsnCode: '85044010', qty: 1, uom: 'Nos', rate: 3400, amount: 3400 },
+      { itemNo: 2, description: 'Freight & Express Handling Charges', hsnCode: '87055010', qty: 1, uom: 'Lumpsum', rate: 500, amount: 500 },
+    ],
+    subtotal: 3900,
+    cgst: 351,
+    sgst: 351,
+    igst: 0,
+    grandTotal: 4602,
+    paymentTerms: '100% Advance Payment before Dispatch (Flow 3)',
+    deliveryPeriod: 'Ex-Stock / Immediate',
+    checklist: {
+      customerDetailsVerified: true,
+      bankDetailsVerified: true,
+      gstDetailsVerified: true,
+      verifiedBy: 'Srinivasan R (Finance User)',
+      verifiedAt: '2026-06-05 11:30',
+    },
+    status: 'ASSIGNED_TO_SALES_COORDINATOR',
+    financeApprovedBy: 'Srinivasan R (Finance User)',
+    financeApprovedAt: '2026-06-05 11:35',
+    assignedCoordinator: 'Karthikeyan M (Sales Coordinator)',
+    coordinatorActions: {
+      materialRequisitionRaised: true,
+      productionScheduled: true,
+      serviceScheduled: false,
+    },
+    logs: [
+      { timestamp: '2026-06-03 16:40', stage: 'Client PO Received', actor: 'Suresh Kumar (Sales Exec)', notes: 'Customer shared PO/ISI/2026/1029. Attached document PO_ISHAA_SOLUTION_1029.pdf.', attachment: 'PO_ISHAA_SOLUTION_1029.pdf' },
+      { timestamp: '2026-06-05 09:30', stage: 'Sales Order Auto-Generated', actor: 'System Auto-Engine', notes: 'Zero-manual-entry auto creation from Quotation ELC/QTN/2026-27/0045.', attachment: null },
+      { timestamp: '2026-06-05 11:30', stage: 'Compliance Verified', actor: 'Srinivasan R (Finance User)', notes: 'Customer, Indian Bank Barur & GST verified.', attachment: null },
+      { timestamp: '2026-06-05 11:35', stage: 'Finance User Approved', actor: 'Srinivasan R (Finance User)', notes: 'Finance sign-off complete. Received by Sales Coordinator Karthikeyan M.', attachment: null },
+    ],
+  },
+  {
+    id: 'so-0046',
+    soNumber: 'ELC/SO/2026-27/0046',
+    date: '2026-06-08',
+    quoteRef: 'ELC/QTN/2026-27/0046',
+    quoteId: 'qt-0046',
+    poNumber: 'PO/JSW/2026/8941',
+    poDate: '2026-06-07',
+    poValue: 230100,
+    attachedFileName: 'PO_JSW_STEEL_8941.pdf',
+    attachedFileSize: '240 KB',
+    customerName: 'JSW Steel Ltd (Salem Works)',
+    contactPerson: 'Mr. R. Sundar (Head Electrical)',
+    phone: '9443188720',
+    email: 'sundar.r@jsw.in',
+    billingAddress: 'JSW Steel Salem Works, Pottaneri, Mecheri, Mettur (Tk), Salem - 636453',
+    shippingAddress: 'JSW Steel Salem Works, Finished Goods Gate 3, Mecheri, Salem - 636453',
+    customerGstin: '33AAACJ1234F1Z9',
+    customerPan: 'AAACJ1234F',
+    companyGstin: '33AAGCF3971J1ZH',
+    companyBank: 'Indian Bank, Barur Branch, A/C: 6662833298, IFSC: IDIB000B012',
+    items: [
+      { itemNo: 1, description: '1600A 4P 50kA Drawout ACB Panel (Schneider Masterpact MTZ2)', hsnCode: '85372000', qty: 1, uom: 'Set', rate: 195000, amount: 195000 },
+    ],
+    subtotal: 195000,
+    cgst: 17550,
+    sgst: 17550,
+    igst: 0,
+    grandTotal: 230100,
+    paymentTerms: '100% Advance Payment before Dispatch (Flow 3)',
+    deliveryPeriod: 'Ready at Bay 2',
+    checklist: {
+      customerDetailsVerified: true,
+      bankDetailsVerified: true,
+      gstDetailsVerified: true,
+      verifiedBy: 'Srinivasan R (Finance User)',
+      verifiedAt: '2026-06-08 10:30',
+    },
+    status: 'DISPATCH_REQUESTED',
+    dispatchRequest: {
+      drNumber: 'ELC/DR/2026-27/0046',
+      createdAt: '2026-06-08 14:00',
+      createdBy: 'Karthikeyan M (Sales Coordinator)',
+      packagesCount: 1,
+      packageType: 'Heavy Wooden Crate (Seaworthy)',
+      weightKg: 480,
+      instructions: 'Deliver to JSW Salem Works Gate 3. Handle with Care (Sensitive ACB Panel).'
+    },
+    logisticsDispatch: null,
+    logs: [
+      { timestamp: '2026-06-08 14:00', stage: 'Dispatch Request Created', actor: 'Karthikeyan M (Sales Coordinator)', notes: 'Stores Bay 2 staged. Assigned to Logistics Desk (Murugan V) to book transport and LR.', attachment: null },
+    ],
+  }
+];
+
+// SYSTEM AUDIT TRAIL & LOG HISTORY (End-of-page log history across quotations and sales orders)
+let systemAuditLogs = [
+  { timestamp: '2026-05-20 09:15', docRef: 'ELC/QTN/2026-27/0042', stage: 'Quotation Created', actor: 'Suresh Kumar (Sales Exec)', notes: 'Prepared quotation for Davangere Sugar Company Limited.', attachment: null },
+  { timestamp: '2026-05-20 11:00', docRef: 'ELC/QTN/2026-27/0042', stage: 'Quotation Approved', actor: 'Rajesh Nathan (Sales Mgr)', notes: 'Quotation signed off by Sales Manager.', attachment: null },
+  { timestamp: '2026-05-20 11:30', docRef: 'ELC/QTN/2026-27/0042', stage: 'Shared with Customer in Mail', actor: 'Suresh Kumar (Sales Exec)', notes: 'Quotation PDF dispatched to srinivas@davangeresugar.com.', attachment: 'ELC-QTN-2026-27-0042.pdf' },
+  { timestamp: '2026-06-01 11:20', docRef: 'ELC/QTN/2026-27/0045', stage: 'Quotation Created', actor: 'Suresh Kumar (Sales Exec)', notes: 'Prepared quotation for Ishaa Solution Industries.', attachment: null },
+  { timestamp: '2026-06-01 14:10', docRef: 'ELC/QTN/2026-27/0045', stage: 'Quotation Approved', actor: 'Rajesh Nathan (Sales Mgr)', notes: 'Quotation approved by Sales Manager.', attachment: null },
+  { timestamp: '2026-06-01 14:25', docRef: 'ELC/QTN/2026-27/0045', stage: 'Shared with Customer in Mail', actor: 'Suresh Kumar (Sales Exec)', notes: 'Quotation PDF dispatched to ravi@ishaasolution.com.', attachment: 'ELC-QTN-2026-27-0045.pdf' },
+  { timestamp: '2026-06-03 16:40', docRef: 'ELC/QTN/2026-27/0045', stage: 'Client Shared PO & Attached File', actor: 'Suresh Kumar (Sales Exec)', notes: 'Customer shared PO/ISI/2026/1029. Attached PO file.', attachment: 'PO_ISHAA_SOLUTION_1029.pdf' },
+  { timestamp: '2026-06-05 09:30', docRef: 'ELC/SO/2026-27/0045', stage: 'Sales Order Auto-Generated', actor: 'System Auto-Engine', notes: 'Zero-manual-entry auto creation from Quotation ELC/QTN/2026-27/0045.', attachment: null },
+  { timestamp: '2026-06-05 11:30', docRef: 'ELC/SO/2026-27/0045', stage: 'Compliance Verified', actor: 'Srinivasan R (Finance User)', notes: 'Customer, Indian Bank Barur & GST verified.', attachment: null },
+  { timestamp: '2026-06-05 11:35', docRef: 'ELC/SO/2026-27/0045', stage: 'Finance User Approved', actor: 'Srinivasan R (Finance User)', notes: 'Finance sign-off complete. Received by Sales Coordinator Karthikeyan M.', attachment: null },
+  { timestamp: '2026-06-10 10:15', docRef: 'ELC/QTN/2026-27/0048', stage: 'Quotation Created', actor: 'Suresh Kumar (Sales Exec)', notes: 'Quotation created for 400kVAR APFC Panel for Salem Steel & Ferro Alloys.', attachment: null },
+];
+
+let crmLeads = [
+  { id: 'lead-01', company: 'Davangere Sugar Company Limited', contact: 'Mr. Srinivassolapuri (DGM)', phone: '9845012345', email: 'srinivas@davangeresugar.com', gstin: '29AABCD1234E1Z5', pan: 'AABCD1234E', address: 'Kukkuwada, Davangere, Karnataka', status: 'KYC Verified', type: 'Service & Maintenance' },
+  { id: 'lead-02', company: 'Ishaa Solution Industries', contact: 'Mr. B. Ravichandran', phone: '9443218765', email: 'ravi@ishaasolution.com', gstin: '33AAIFI5432K1ZP', pan: 'AAIFI5432K', address: 'Shoolagiri, Hosur, Tamil Nadu', status: 'KYC Verified', type: 'New VFD Panel Supply' },
+  { id: 'lead-03', company: 'Salem Steel & Ferro Alloys', contact: 'Mr. K. Perumal', phone: '9842109876', email: 'perumal@salemsteel.in', gstin: '33AABCS8891J1ZL', pan: 'AABCS8891J', address: 'SIDCO Industrial Estate, Salem, Tamil Nadu', status: 'Pending KYC', type: 'APFC 400kVAR Panel' },
+  { id: 'lead-04', company: 'Sundaram Fasteners Limited', contact: 'Mr. V. Ramanathan', phone: '9444102938', email: 'ramanathan@sundaramfasteners.com', gstin: '33AAACS1234F1Z3', pan: 'AAACS1234F', address: 'Harita, Hosur, Tamil Nadu - 635109', status: 'KYC Verified', type: 'New PCC / MCC Panel Manufacturing' },
+];
+
+let inventoryItems = [
+  { code: 'ELC-HMI-INO-10', name: 'HMI 10" LED Display, 24VDC, 300mA', make: 'Inovance', model: 'IT7100E-INT', qty: 4, reorder: 2, uom: 'Nos', rate: 24225 },
+  { code: 'ELC-HMI-WEI-7', name: 'HMI 7" Display TFT', make: 'Weintek', model: 'MT2078X', qty: 3, reorder: 1, uom: 'Nos', rate: 17160 },
+  { code: 'ELC-HMI-DEL-7', name: 'HMI 7" Display Ethernet & Serial', make: 'Delta', model: 'DOP-107WV', qty: 5, reorder: 2, uom: 'Nos', rate: 15470 },
+  { code: 'ELC-HMI-SIE-KP700', name: 'SIMATIC HMI KP700 Comfort', make: 'Siemens', model: '6AV2124-1GC01-0AX0', qty: 2, reorder: 2, uom: 'Nos', rate: 76500 },
+  { code: 'ELC-PLC-MIT-64MR', name: 'PLC 32-In / 32-Out Relay, Eth, RS-485', make: 'Mitsubishi', model: 'FX5U-64MR/ES', qty: 3, reorder: 2, uom: 'Nos', rate: 34440 },
+  { code: 'ELC-PLC-MIT-64MT', name: 'PLC 32-In / 32-Out Transistor, Eth', make: 'Mitsubishi', model: 'FX5U-64MT/ES', qty: 2, reorder: 1, uom: 'Nos', rate: 36490 },
+  { code: 'ELC-PLC-ABB-1SAP', name: 'PLC 6DI/6DO, 24VDC, Ethernet, RS485', make: 'ABB', model: '1SAP120900R0071', qty: 4, reorder: 2, uom: 'Nos', rate: 18700 },
+  { code: 'ELC-PLC-SIE-LOGO', name: 'LOGO! 12/24RCE Logic Module with Display', make: 'Siemens', model: '6ED105211MD080BA2', qty: 6, reorder: 3, uom: 'Nos', rate: 12760 },
+  { code: 'ELC-DCD-ABB-520A', name: 'DC Drive 520A 500V 4-Quadrant', make: 'ABB', model: 'DCS 880-S02-0520-05', qty: 1, reorder: 1, uom: 'Nos', rate: 308000 },
+  { code: 'ELC-DCD-ABB-680A', name: 'DC Drive 680A 500V 4-Quadrant', make: 'ABB', model: 'DCS 880-S02-0680-05', qty: 1, reorder: 1, uom: 'Nos', rate: 380000 },
+  { code: 'ELC-DCD-ABB-075A', name: 'DC Drive 75A 500V 4-Quadrant', make: 'ABB', model: 'DCS800-S02-0075-05', qty: 2, reorder: 1, uom: 'Nos', rate: 118900 },
+  { code: 'ELC-VFD-ABB-088A', name: 'VFD Drive 88A 45kW 3-Phase', make: 'ABB', model: 'ACS560-01-088A-4', qty: 2, reorder: 1, uom: 'Nos', rate: 144300 },
+  { code: 'ELC-VFD-ABB-106A', name: 'VFD Drive 106A 55kW 3-Phase', make: 'ABB', model: 'ACS560-01-106A-4', qty: 2, reorder: 1, uom: 'Nos', rate: 171600 },
+  { code: 'ELC-VFD-ABB-145A', name: 'VFD Drive 145A 75kW 3-Phase', make: 'ABB', model: 'ACS580-01-145A-4', qty: 1, reorder: 1, uom: 'Nos', rate: 236000 },
+  { code: 'ELC-CRD-ABB-PIN-H01', name: 'Power Card For DCS880 (PIN Board)', make: 'ABB', model: 'SDCS-PIN-H01', qty: 3, reorder: 1, uom: 'Nos', rate: 52700 },
+  { code: 'ELC-CRD-ABB-CON-H01', name: 'Control Card For DCS880 (CON Board)', make: 'ABB', model: 'SDCS-CON-H01', qty: 2, reorder: 1, uom: 'Nos', rate: 66300 },
+];
+
+let purchaseRequisitions = [
+  {
+    id: 'pr-01',
+    prNo: 'ELC-PR-2026-0014',
+    date: '2026-06-01',
+    itemCode: 'ELC-HMI-SIE-KP700',
+    description: 'SIMATIC HMI KP700 Comfort Display (Siemens)',
+    qty: 2,
+    uom: 'Nos',
+    purpose: 'Stock Reorder & Project IWO-0045 APFC Panel',
+    requestedBy: 'Store In-charge (Stores & Inventory)',
+    status: 'RFQ_FLOATED',
+    l1Vendor: 'Schneider Electric Direct',
+    l1Rate: 33600,
+    l2Vendor: 'L&T Switchgear Distributor',
+    l2Rate: 34500,
+    l3Vendor: 'ABB Channel Partner',
+    l3Rate: 35200,
+    sanctionedPO: null,
+  },
+  {
+    id: 'pr-02',
+    prNo: 'ELC-PR-2026-0018',
+    date: '2026-06-15',
+    itemCode: 'ELC-CRD-ABB-PIN-H01',
+    description: 'Power Card For DCS880 (PIN Board SDCS-PIN-H01)',
+    qty: 2,
+    uom: 'Nos',
+    purpose: 'Urgent Spares for Centrifuge Breakdown Service',
+    requestedBy: 'Karthikeyan M (Service Coordinator)',
+    status: 'PO_SANCTIONED',
+    l1Vendor: 'ABB India Authorized',
+    l1Rate: 52700,
+    l2Vendor: 'Siemens Industrial Sales',
+    l2Rate: 55000,
+    l3Vendor: 'Schneider Direct',
+    l3Rate: 56200,
+    sanctionedPO: 'FQPO2526-01',
+  }
+];
+
+let serviceTickets = [
+  {
+    id: 'srv-01',
+    ticketNo: 'SVG-SRV-2026-0001',
+    customer: 'Davangere Sugar Company Limited',
+    contact: 'Mr. Srinivassolapuri (DGM) • 9845012345',
+    plant: 'Kukkuwada Plant, Davangere, Karnataka',
+    scope: 'Centrifuge DCS800 Motherboard CON-H01 Tuning',
+    flowType: 'Flow 2 (Tax Invoice within 15 Days)',
+    engineer: 'Mr. T. Shanmugam (Sr. Engineer)',
+    status: 'SERVICE_COMPLETED_SSR_APPROVED',
+    gpsCoords: '14.4644° N, 75.9218° E (Verified ✓)',
+    ppeVerified: true,
+    serviceCharge: 15000,
+    sparePartCost: 38000,
+    totalBilling: 62540,
+    invoiceGenerated: false,
+  },
+  {
+    id: 'srv-02',
+    ticketNo: 'SVG-SRV-2026-0002',
+    customer: 'Ishaa Solution Industries',
+    contact: 'Mr. B. Ravichandran • 9443218765',
+    plant: 'S.F. 102/3C, Shoolagiri, Hosur, Tamil Nadu',
+    scope: 'ABB ACS560 12A VFD Commissioning & Parameter Setup',
+    flowType: 'Flow 3 (100% Advance Payment before Visit)',
+    engineer: 'Mr. Manojkumar V (Service Engineer)',
+    status: 'ADVANCE_PAYMENT_PENDING',
+    gpsCoords: 'Pending Site Arrival',
+    ppeVerified: false,
+    serviceCharge: 3900,
+    sparePartCost: 0,
+    totalBilling: 4602,
+    invoiceGenerated: false,
+  }
+];
+
+let travelRequests = [
+  { id: 'trv-01', reqNo: 'ELC-TRV-2026-0012', ticket: 'SVG-SRV-2026-0001', customer: 'Davangere Sugar Company Limited', city: 'Davangere, Karnataka', scope: 'DOMESTIC', priority: 'STANDARD', dates: '19.08.2024 to 22.08.2024', mode: 'Train (2nd AC)', hotel: 'Hotel Srigandha Residency', status: 'TICKETS_ISSUED', passengers: 'Mr. T. Shanmugam, Mr. R. Someshwaran' },
+  { id: 'trv-02', reqNo: 'ELC-TRV-2026-0015', ticket: 'SVG-SRV-2026-0004', customer: 'Al-Marai Dairy & Beverages Co.', city: 'Riyadh, Saudi Arabia', scope: 'INTERNATIONAL', priority: 'TOP_PRIORITY', dates: '05.09.2026 to 15.09.2026', mode: 'Flight (Air)', hotel: 'Client Site Quarters', status: 'BOOKED (Visa Approved)', passengers: 'Mr. T. Shanmugam (Sr. Engineer)' },
+];
+
+let expenseClaims = [
+  {
+    id: 'exp-01',
+    claimNo: 'ELC-EXP-2026-0042',
+    ticket: 'SVG-SRV-2026-0001',
+    engineer: 'Mr. T. Shanmugam (SVG-0001)',
+    days: 3,
+    daRate: 600,
+    daTotal: 1800,
+    billsTotal: 4850,
+    grandTotal: 6650,
+    status: 'COORDINATOR_APPROVED',
+    submittedAt: '22.08.2024 10:00 AM',
+    coordApproved: 'Karthikeyan M (Approved)',
+    mdApproved: 'Pending Executive Sanction',
+    financeStatus: 'Pending Finance UTR Release',
+  }
+];
+
+let tallyVouchers = [
+  { id: 'vch-1', no: 'SL/26-27/0042', type: 'F8 SALES', date: '2026-05-30', party: 'Davangere Sugar Company Limited', debit: 85000, credit: 85000, desc: 'Being service & tuning charges against SSR/2026/001' },
+  { id: 'vch-2', no: 'SL/26-27/0045', type: 'F8 SALES', date: '2026-06-21', party: 'Ishaa Solution Industries', debit: 4602, credit: 4602, desc: 'Supply of ABB ACS560 VFD Drive' },
+  { id: 'vch-3', no: 'RCT/26-27/0018', type: 'F6 RECEIPT', date: '2026-06-25', party: 'Indian Bank / Ishaa Solution', debit: 4602, credit: 4602, desc: 'Advance payment received via NEFT UTR #88921' },
+  { id: 'vch-4', no: 'PUR/26-27/0014', type: 'F9 PURCHASE', date: '2026-06-02', party: 'Schneider Electric / Raw Stores', debit: 39648, credit: 39648, desc: 'Purchase of Switchgear & Breakers with Input ITC' },
+  { id: 'vch-5', no: 'PMT/26-27/0025', type: 'F5 PAYMENT', date: '2026-06-05', party: 'Schneider Electric / Indian Bank', debit: 39648, credit: 39648, desc: 'Vendor remittance via RTGS UTR #11428' },
+];
+
+
+// =============================================================
+// CONCEPTUAL FEATURE 3: SLIDE-OVER INSPECTION DRAWER CONTROLLER
+// =============================================================
+function openInspectionDrawer(type, id) {
+  inspectedDocument = { type, id };
+  renderInspectionDrawer();
+  if (typeof document !== 'undefined') {
+    const overlay = document.getElementById('drawerOverlay');
+    const drawer = document.getElementById('documentInspectionDrawer');
+    if (overlay && drawer) {
+      overlay.classList.remove('hidden');
+      setTimeout(() => {
+        overlay.classList.remove('opacity-0');
+        overlay.classList.add('opacity-100');
+        drawer.classList.remove('translate-x-full');
+      }, 10);
+    }
+  }
+}
+
+function closeInspectionDrawer() {
+  if (typeof document !== 'undefined') {
+    const overlay = document.getElementById('drawerOverlay');
+    const drawer = document.getElementById('documentInspectionDrawer');
+    if (overlay && drawer) {
+      overlay.classList.remove('opacity-100');
+      overlay.classList.add('opacity-0');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        inspectedDocument = null;
+      }, 300);
+    }
+  }
+}
+
+function renderInspectionDrawer() {
+  if (typeof document === 'undefined') return;
+  const drawer = document.getElementById('documentInspectionDrawer');
+  if (!drawer || !inspectedDocument) return;
+
+  const { type, id } = inspectedDocument;
+
+  if (type === 'quote') {
+    const q = salesQuotations.find(it => it.id === id) || salesQuotations[0];
+    drawer.innerHTML = `
+      <div class="h-full flex flex-col justify-between bg-white text-slate-800 font-sans">
+        <!-- Drawer Header -->
+        <div class="p-5 bg-slate-950 text-white flex items-center justify-between border-b border-slate-800">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-8 h-8 rounded-lg bg-rose-600/20 text-rose-500 flex items-center justify-center font-bold text-sm border border-rose-500/30">
+              <i class="fa-solid fa-file-invoice-dollar"></i>
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="font-mono font-black text-sm text-blue-300">${q.quotationNumber}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  (q.version || 1) > 1 ? 'bg-amber-500/30 text-amber-300 border border-amber-400/40' : 'bg-slate-800 text-slate-300'
+                }">V${q.version || 1}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">${q.customerName} • ${q.date}</p>
+            </div>
+          </div>
+          <button onclick="closeInspectionDrawer()" class="w-8 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+
+        <!-- Drawer Scrollable Body -->
+        <div class="flex-1 overflow-y-auto p-5 space-y-5 text-xs">
+          <!-- Status Banner -->
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+            <span class="text-slate-500 font-semibold">Workflow Status:</span>
+            <span class="px-3 py-1 rounded-full text-xs font-black ${
+              q.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' :
+              q.status === 'SHARED_WITH_CUSTOMER' ? 'bg-sky-100 text-sky-900 border border-sky-300' :
+              q.status === 'REVISION_REQUESTED' ? 'bg-amber-100 text-amber-900 border border-amber-300' :
+              q.status === 'CLIENT_PO_RECEIVED' ? 'bg-indigo-100 text-indigo-900 border border-indigo-300' :
+              q.status === 'SO_CREATED' ? 'bg-purple-100 text-purple-900 border border-purple-300' :
+              'bg-amber-50 text-amber-800 animate-pulse'
+            }">
+              ● ${q.status.replace(/_/g, ' ')}
+            </span>
+          </div>
+
+          <!-- Financial Snapshot -->
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl">
+              <span class="text-[10px] text-blue-800 font-bold uppercase tracking-wider block">Grand Total</span>
+              <span class="text-xl font-black font-mono text-blue-950 mt-1 block">₹${q.grandTotal.toLocaleString('en-IN')}.00</span>
+              <span class="text-[10px] text-blue-700">Taxable: ₹${q.subtotal.toLocaleString('en-IN')}</span>
+            </div>
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="text-[10px] text-slate-600 font-bold uppercase tracking-wider block">GST Breakdown</span>
+              <span class="text-xs font-bold font-mono text-slate-900 mt-1 block">18% Standard Rate</span>
+              <span class="text-[10px] text-slate-500">CGST ₹${(q.cgst || 0).toLocaleString('en-IN')} + SGST ₹${(q.sgst || 0).toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+
+          <!-- Customer & Works Location -->
+          <div class="p-4 bg-white border border-slate-200 rounded-xl space-y-2">
+            <h4 class="font-bold text-slate-900 text-xs border-b pb-1.5 flex items-center space-x-1.5">
+              <i class="fa-solid fa-building text-slate-500"></i>
+              <span>Customer & Delivery Details</span>
+            </h4>
+            <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-700">
+              <div><strong>Company:</strong> ${q.customerName}</div>
+              <div><strong>Contact:</strong> ${q.contactPerson}</div>
+              <div><strong>Phone:</strong> +91 ${q.phone}</div>
+              <div><strong>Email:</strong> ${q.email}</div>
+              <div><strong>GSTIN:</strong> <span class="font-mono font-bold">${q.gstin}</span></div>
+              <div><strong>Validity:</strong> ${q.validityDays || 30} Days</div>
+              <div class="col-span-2"><strong>Works Address:</strong> ${q.siteAddress}</div>
+            </div>
+          </div>
+
+          <!-- Bill of Materials (BOM) Items -->
+          <div class="space-y-2">
+            <h4 class="font-bold text-slate-900 text-xs flex items-center justify-between">
+              <span>BOM Specifications (${q.items.length} Modules)</span>
+              <span class="font-mono text-slate-500 font-bold">HSN: 85372000</span>
+            </h4>
+            <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white">
+              ${q.items.map(it => `
+                <div class="p-3 text-[11px] flex justify-between items-start">
+                  <div>
+                    <strong class="text-slate-900 block">${it.description}</strong>
+                    <span class="text-slate-500 text-[10px] font-mono">Qty: ${it.qty} ${it.uom} • Make: Schneider / L&T</span>
+                  </div>
+                  <div class="text-right font-mono font-bold text-slate-900">
+                    ₹${it.amount.toLocaleString('en-IN')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Client PO Details if present -->
+          ${q.clientPo ? `
+            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs space-y-1">
+              <span class="text-emerald-900 font-bold flex items-center space-x-1.5">
+                <i class="fa-solid fa-file-circle-check text-emerald-600"></i>
+                <span>Confirmed Client PO: ${q.clientPo.poNumber}</span>
+              </span>
+              <p class="text-[11px] text-emerald-800">Date: ${q.clientPo.poDate} • Value: ₹${(q.clientPo.poValue || q.grandTotal).toLocaleString('en-IN')}</p>
+              <span class="inline-flex items-center space-x-1 px-2 py-0.5 bg-white text-emerald-900 rounded border border-emerald-300 text-[10px] font-mono font-bold">
+                <i class="fa-solid fa-paperclip"></i>
+                <span>${q.clientPo.attachedFileName}</span>
+              </span>
+            </div>
+          ` : ''}
+
+          <!-- Lifecycle Audit Trail -->
+          <div class="space-y-2">
+            <h4 class="font-bold text-slate-900 text-xs flex items-center space-x-1.5">
+              <i class="fa-solid fa-clock-rotate-left text-slate-500"></i>
+              <span>Quotation Traceability Logs</span>
+            </h4>
+            <div class="space-y-1.5 max-h-48 overflow-y-auto">
+              ${(q.logs || []).map(l => `
+                <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg text-[10px] space-y-0.5">
+                  <div class="flex justify-between items-center text-slate-500 font-mono">
+                    <span>${l.timestamp}</span>
+                    <strong class="text-slate-700">${l.actor}</strong>
+                  </div>
+                  <strong class="text-slate-900 block font-medium">${l.stage}</strong>
+                  <p class="text-slate-600">${l.notes}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Drawer Action Footer -->
+        <div class="p-4 bg-slate-100 border-t border-slate-200 flex items-center justify-between gap-2">
+          <button onclick="openQuotePrintPreview('${q.id}'); closeInspectionDrawer();" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl text-xs flex items-center space-x-1.5 transition-colors">
+            <i class="fa-solid fa-print"></i>
+            <span>Print Preview</span>
+          </button>
+          
+          <div class="flex items-center space-x-2">
+            ${q.status === 'PENDING_SALES_MANAGER_APPROVAL' && (currentRole === 'SALES_MANAGER' || currentRole === 'MD') ? `
+              <button onclick="approveQuotationAsManager('${q.id}'); closeInspectionDrawer();" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-xs">
+                ✓ Approve
+              </button>
+            ` : ''}
+            ${q.status === 'APPROVED' && (currentRole === 'SALES_USER' || currentRole === 'MD') ? `
+              <button onclick="openShareEmailModal('${q.id}'); closeInspectionDrawer();" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs shadow-xs flex items-center space-x-1.5">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Share Mail</span>
+              </button>
+            ` : ''}
+            ${q.status === 'CLIENT_PO_RECEIVED' ? `
+              <button onclick="autoGenerateSalesOrder('${q.id}'); closeInspectionDrawer();" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs shadow-xs flex items-center space-x-1.5">
+                <i class="fa-solid fa-bolt"></i>
+                <span>Auto SO</span>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (type === 'so' || type === 'invoice' || type === 'po') {
+    let so = salesOrders.find(it => it.id === id || it.soNumber === id || it.quoteRef === id || it.poNumber === id);
+    if (!so && (type === 'po' || type === 'quote')) {
+      const q = salesQuotations.find(it => it.id === id || it.quotationNumber === id || (it.clientPo && it.clientPo.poNumber === id));
+      if (q) {
+        openInspectionDrawer('quote', q.id);
+        return;
+      }
+    }
+    if (!so) so = salesOrders[0];
+    if (!so) return;
+    drawer.innerHTML = `
+      <div class="h-full flex flex-col justify-between bg-white text-slate-800 font-sans">
+        <!-- Drawer Header -->
+        <div class="p-5 bg-slate-950 text-white flex items-center justify-between border-b border-slate-800">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-8 h-8 rounded-lg bg-purple-600/20 text-purple-400 flex items-center justify-center font-bold text-sm border border-purple-500/30">
+              <i class="fa-solid fa-file-contract"></i>
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="font-mono font-black text-sm text-purple-300">${so.soNumber}</span>
+                <span class="text-[10px] text-slate-400 font-mono">PO: ${so.poNumber}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">${so.customerName} • ${so.date}</p>
+            </div>
+          </div>
+          <button onclick="closeInspectionDrawer()" class="w-8 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+
+        <!-- Drawer Scrollable Body -->
+        <div class="flex-1 overflow-y-auto p-5 space-y-5 text-xs">
+          <!-- Status Banner -->
+          <div class="p-3 bg-purple-50/70 rounded-xl border border-purple-200 flex items-center justify-between">
+            <span class="text-purple-900 font-bold">Execution Stage:</span>
+            <span class="px-3 py-1 rounded-full text-xs font-black bg-purple-600 text-white shadow-xs">
+              ${so.status.replace(/_/g, ' ')}
+            </span>
+          </div>
+
+          <!-- Document Artifacts Cards -->
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl">
+              <span class="text-[10px] text-blue-800 font-bold uppercase tracking-wider block">Proforma Invoice</span>
+              ${so.proformaInvoice ? `
+                <span class="font-mono font-bold text-blue-900 block mt-1">${so.proformaInvoice.piNumber}</span>
+                <span class="text-[10px] text-blue-700">Date: ${so.proformaInvoice.piDate} • ₹${(so.proformaInvoice.grandTotal || so.grandTotal).toLocaleString('en-IN')}</span>
+              ` : '<span class="text-slate-400 text-[10px] mt-1 block">Awaiting Coordinator</span>'}
+            </div>
+            <div class="p-3 bg-teal-50 border border-teal-200 rounded-xl">
+              <span class="text-[10px] text-teal-800 font-bold uppercase tracking-wider block">Payment Remittance</span>
+              ${so.payment ? `
+                <span class="font-mono font-bold text-teal-900 block mt-1">₹${so.payment.amount.toLocaleString('en-IN')}</span>
+                <span class="text-[10px] text-teal-700 font-mono">UTR: ${so.payment.utrNumber}</span>
+              ` : '<span class="text-slate-400 text-[10px] mt-1 block">Awaiting Payment</span>'}
+            </div>
+            <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl">
+              <span class="text-[10px] text-purple-800 font-bold uppercase tracking-wider block">GST Tax Invoice</span>
+              ${so.taxInvoice ? `
+                <span class="font-mono font-bold text-purple-900 block mt-1">${so.taxInvoice.invoiceNumber}</span>
+                <span class="text-[10px] text-purple-700">Tally F8 Sales Posted (${so.taxInvoice.invoiceDate})</span>
+              ` : '<span class="text-slate-400 text-[10px] mt-1 block">Pending Tax Inv</span>'}
+            </div>
+            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl">
+              <span class="text-[10px] text-emerald-800 font-bold uppercase tracking-wider block">Logistics & LR</span>
+              ${so.logisticsDispatch ? `
+                <span class="font-mono font-bold text-emerald-900 block mt-1">LR #${so.logisticsDispatch.lrNumber}</span>
+                <span class="text-[10px] text-emerald-700">${so.logisticsDispatch.transporter}</span>
+              ` : '<span class="text-slate-400 text-[10px] mt-1 block">Pending Dispatch</span>'}
+            </div>
+          </div>
+
+          <!-- Attached Document Preview Card -->
+          <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm font-bold border border-rose-200">
+                <i class="fa-solid fa-file-pdf"></i>
+              </div>
+              <div>
+                <strong class="text-slate-900 block font-mono text-[11px]">${so.attachedFileName || 'PO_DOCUMENT.pdf'}</strong>
+                <span class="text-slate-500 text-[10px]">Attached Client Purchase Order</span>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 bg-white border border-slate-300 rounded text-[10px] font-bold text-slate-700 shadow-2xs">
+              ✓ Attached & Verified
+            </span>
+          </div>
+
+          <!-- Compliance Sign-off Details -->
+          <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+            <h4 class="font-bold text-slate-900 text-xs border-b pb-1.5 flex items-center space-x-1.5">
+              <i class="fa-solid fa-stamp text-emerald-600"></i>
+              <span>Finance Compliance Sign-off</span>
+            </h4>
+            <div class="space-y-1 text-[11px] text-slate-700">
+              <div class="flex items-center space-x-1.5">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                <span>Customer KYC: <strong>${so.customerName}</strong> (${so.shippingAddress})</span>
+              </div>
+              <div class="flex items-center space-x-1.5">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                <span>Bank: <strong>Indian Bank Barur (A/C: 6662833298, IFSC: IDIB000B012)</strong></span>
+              </div>
+              <div class="flex items-center space-x-1.5">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                <span>GSTIN: <span class="font-mono font-bold text-slate-900">${so.customerGstin}</span></span>
+              </div>
+              ${so.financeApprovedBy ? `
+                <div class="text-[10px] text-slate-500 pt-1 border-t mt-1 font-mono">
+                  Signed off by: ${so.financeApprovedBy} (${so.financeApprovedAt || ''})
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Lifecycle Logs -->
+          <div class="space-y-2">
+            <h4 class="font-bold text-slate-900 text-xs flex items-center space-x-1.5">
+              <i class="fa-solid fa-timeline text-slate-500"></i>
+              <span>Lifecycle History (${(so.logs || []).length} Events)</span>
+            </h4>
+            <div class="space-y-1.5 max-h-48 overflow-y-auto">
+              ${(so.logs || []).map(l => `
+                <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg text-[10px] space-y-0.5">
+                  <div class="flex justify-between items-center text-slate-500 font-mono">
+                    <span>${l.timestamp}</span>
+                    <strong class="text-slate-700">${l.actor}</strong>
+                  </div>
+                  <strong class="text-slate-900 block font-medium">${l.stage}</strong>
+                  <p class="text-slate-600">${l.notes}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Drawer Action Footer -->
+        <div class="p-4 bg-slate-100 border-t border-slate-200 flex items-center justify-end space-x-2">
+          <button onclick="closeInspectionDrawer()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl text-xs transition-colors">
+            Close
+          </button>
+        </div>
+      </div>
+    `;
+  } else if (type === 'lead') {
+    const l = crmLeads.find(it => it.id === id) || crmLeads[0];
+    drawer.innerHTML = `
+      <div class="h-full flex flex-col justify-between bg-white text-slate-800 font-sans">
+        <!-- Drawer Header -->
+        <div class="p-5 bg-slate-950 text-white flex items-center justify-between border-b border-slate-800">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-8 h-8 rounded-lg bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold text-sm border border-blue-500/30">
+              <i class="fa-solid fa-address-book"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-sm text-slate-100">${l.company}</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">${l.contact} • +91 ${l.phone}</p>
+            </div>
+          </div>
+          <button onclick="closeInspectionDrawer()" class="w-8 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+
+        <!-- Drawer Scrollable Body -->
+        <div class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+            <span class="text-slate-600 font-semibold">KYC Verification Status:</span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold ${
+              l.status === 'KYC Verified' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+            }">
+              ● ${l.status}
+            </span>
+          </div>
+
+          <div class="p-4 bg-white border border-slate-200 rounded-xl space-y-2 text-[11px]">
+            <div><strong>GSTIN:</strong> <span class="font-mono font-bold text-slate-900">${l.gstin}</span></div>
+            <div><strong>Derived PAN:</strong> <span class="font-mono text-slate-700">${l.pan}</span></div>
+            <div><strong>Enquiry Category:</strong> ${l.type}</div>
+            <div><strong>Mobile (10 Digits):</strong> +91 ${l.phone}</div>
+          </div>
+        </div>
+
+        <!-- Drawer Footer -->
+        <div class="p-4 bg-slate-100 border-t border-slate-200 flex items-center justify-between">
+          ${l.status === 'Pending KYC' ? `
+            <button onclick="verifyLeadKyc('${l.id}'); closeInspectionDrawer();" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs">
+              ✓ Verify KYC
+            </button>
+          ` : '<span class="text-emerald-700 font-bold text-xs">✓ KYC Verified</span>'}
+          <button onclick="openCreateQuoteForLead('${l.id}'); closeInspectionDrawer();" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs shadow-xs flex items-center space-x-1.5">
+            <i class="fa-solid fa-file-invoice-dollar"></i>
+            <span>Convert to Quotation</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+}
+
+// =============================================================
+// CONCEPTUAL FEATURE 5: UNIVERSAL COMMAND CENTER (Ctrl + K)
+// =============================================================
+function openCommandPalette() {
+  isCommandPaletteOpen = true;
+  commandPaletteQuery = '';
+  renderCommandPalette();
+  if (typeof document !== 'undefined') {
+    const modal = document.getElementById('commandPaletteModal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        modal.classList.remove('opacity-0');
+        modal.classList.add('opacity-100');
+        const input = document.getElementById('commandPaletteInput');
+        if (input) input.focus();
+      }, 10);
+    }
+  }
+}
+
+function closeCommandPalette() {
+  if (typeof document !== 'undefined') {
+    const modal = document.getElementById('commandPaletteModal');
+    if (modal) {
+      modal.classList.remove('opacity-100');
+      modal.classList.add('opacity-0');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        isCommandPaletteOpen = false;
+      }, 200);
+    }
+  }
+}
+
+function toggleCommandPalette() {
+  if (isCommandPaletteOpen) closeCommandPalette();
+  else openCommandPalette();
+}
+
+function setCommandPaletteQuery(q) {
+  commandPaletteQuery = q;
+  renderCommandPalette();
+}
+
+function renderCommandPalette() {
+  if (typeof document === 'undefined') return;
+  const container = document.getElementById('commandPaletteContent');
+  if (!container) return;
+
+  const query = (commandPaletteQuery || '').toLowerCase().trim();
+
+  // Search matches
+  const matchQuotes = salesQuotations.filter(q =>
+    !query || q.quotationNumber.toLowerCase().includes(query) || q.customerName.toLowerCase().includes(query) || q.contactPerson.toLowerCase().includes(query)
+  ).slice(0, 4);
+
+  const matchSOs = salesOrders.filter(so =>
+    !query || so.soNumber.toLowerCase().includes(query) || so.customerName.toLowerCase().includes(query) || so.poNumber.toLowerCase().includes(query)
+  ).slice(0, 4);
+
+  const matchLeads = crmLeads.filter(l =>
+    !query || l.company.toLowerCase().includes(query) || l.contact.toLowerCase().includes(query) || l.gstin.toLowerCase().includes(query)
+  ).slice(0, 3);
+
+  container.innerHTML = `
+    <!-- Top Search Input -->
+    <div class="p-4 border-b border-slate-800 flex items-center space-x-3 bg-slate-950">
+      <i class="fa-solid fa-magnifying-glass text-rose-500 text-sm"></i>
+      <input
+        type="text"
+        id="commandPaletteInput"
+        placeholder="Type a customer name, quote #, PO #, lead, or command..."
+        value="${commandPaletteQuery}"
+        oninput="setCommandPaletteQuery(this.value)"
+        class="w-full bg-transparent text-sm font-medium text-white placeholder-slate-500 focus:outline-hidden"
+      />
+      <button onclick="closeCommandPalette()" class="text-xs text-slate-500 hover:text-white px-2 py-1 rounded bg-slate-800 border border-slate-700">ESC</button>
+    </div>
+
+    <!-- Results Container -->
+    <div class="max-h-96 overflow-y-auto p-3 space-y-3 text-xs">
+      <!-- Quick Navigation Commands (When Query is Short) -->
+      ${!query ? `
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2 block mb-1.5">Direct Navigation</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="navigate('dashboard'); closeCommandPalette();" class="p-2 bg-slate-800/60 hover:bg-slate-800 text-left rounded-xl flex items-center space-x-2 text-slate-300 hover:text-white transition-colors">
+              <i class="fa-solid fa-gauge text-blue-400 w-4"></i>
+              <span>Dashboard & Cockpit</span>
+            </button>
+            <button onclick="navigate('crm'); closeCommandPalette();" class="p-2 bg-slate-800/60 hover:bg-slate-800 text-left rounded-xl flex items-center space-x-2 text-slate-300 hover:text-white transition-colors">
+              <i class="fa-solid fa-address-book text-emerald-400 w-4"></i>
+              <span>CRM & Qualified Leads</span>
+            </button>
+            <button onclick="navigate('sales'); setSalesSubTab('quotations'); closeCommandPalette();" class="p-2 bg-slate-800/60 hover:bg-slate-800 text-left rounded-xl flex items-center space-x-2 text-slate-300 hover:text-white transition-colors">
+              <i class="fa-solid fa-file-invoice-dollar text-sky-400 w-4"></i>
+              <span>Quotations Pipeline</span>
+            </button>
+            <button onclick="navigate('sales'); setSalesSubTab('orders'); closeCommandPalette();" class="p-2 bg-slate-800/60 hover:bg-slate-800 text-left rounded-xl flex items-center space-x-2 text-slate-300 hover:text-white transition-colors">
+              <i class="fa-solid fa-file-contract text-purple-400 w-4"></i>
+              <span>Sales Orders Register</span>
+            </button>
+            <button onclick="navigate('sales'); setSalesSubTab('pos'); closeCommandPalette();" class="p-2 bg-slate-800/60 hover:bg-slate-800 text-left rounded-xl flex items-center space-x-2 text-slate-300 hover:text-white transition-colors">
+              <i class="fa-solid fa-receipt text-amber-400 w-4"></i>
+              <span>Client POs Register</span>
+            </button>
+            <button onclick="navigate('sales'); setSalesSubTab('invoices'); closeCommandPalette();" class="p-2 bg-slate-800/60 hover:bg-slate-800 text-left rounded-xl flex items-center space-x-2 text-slate-300 hover:text-white transition-colors">
+              <i class="fa-solid fa-truck-fast text-cyan-400 w-4"></i>
+              <span>Invoices & Dispatches</span>
+            </button>
+          </div>
+        </div>
+      ` : ''}
+
+      <!-- Matching Quotations -->
+      ${matchQuotes.length > 0 ? `
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2 block mb-1">Quotations (${matchQuotes.length})</span>
+          <div class="space-y-1">
+            ${matchQuotes.map(q => `
+              <div onclick="navigate('sales'); setSalesSubTab('quotations'); openInspectionDrawer('quote', '${q.id}'); closeCommandPalette();" class="p-2.5 bg-slate-800/50 hover:bg-blue-900/40 rounded-xl cursor-pointer flex items-center justify-between border border-transparent hover:border-blue-700/60 transition-colors">
+                <div class="flex items-center space-x-2.5">
+                  <i class="fa-solid fa-file-lines text-blue-400"></i>
+                  <div>
+                    <span class="font-mono font-bold text-slate-200">${q.quotationNumber}</span>
+                    <span class="text-[11px] text-slate-400 block">${q.customerName} • ₹${q.grandTotal.toLocaleString('en-IN')}</span>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">${q.status.replace(/_/g, ' ')}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <!-- Matching Sales Orders -->
+      ${matchSOs.length > 0 ? `
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2 block mb-1">Sales Orders & POs (${matchSOs.length})</span>
+          <div class="space-y-1">
+            ${matchSOs.map(so => `
+              <div onclick="navigate('sales'); setSalesSubTab('orders'); openInspectionDrawer('so', '${so.id}'); closeCommandPalette();" class="p-2.5 bg-slate-800/50 hover:bg-purple-900/40 rounded-xl cursor-pointer flex items-center justify-between border border-transparent hover:border-purple-700/60 transition-colors">
+                <div class="flex items-center space-x-2.5">
+                  <i class="fa-solid fa-file-contract text-purple-400"></i>
+                  <div>
+                    <span class="font-mono font-bold text-slate-200">${so.soNumber}</span>
+                    <span class="text-[11px] text-slate-400 block">${so.customerName} • PO: ${so.poNumber}</span>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-900/50 text-purple-200 border border-purple-700/50">${so.status.replace(/_/g, ' ')}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <!-- Matching CRM Leads -->
+      ${matchLeads.length > 0 ? `
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2 block mb-1">Qualified Leads (${matchLeads.length})</span>
+          <div class="space-y-1">
+            ${matchLeads.map(l => `
+              <div onclick="navigate('crm'); openInspectionDrawer('lead', '${l.id}'); closeCommandPalette();" class="p-2.5 bg-slate-800/50 hover:bg-emerald-900/40 rounded-xl cursor-pointer flex items-center justify-between border border-transparent hover:border-emerald-700/60 transition-colors">
+                <div class="flex items-center space-x-2.5">
+                  <i class="fa-solid fa-building text-emerald-400"></i>
+                  <div>
+                    <span class="font-bold text-slate-200">${l.company}</span>
+                    <span class="text-[11px] text-slate-400 block">${l.contact} • +91 ${l.phone}</span>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-900/50 text-emerald-300 border border-emerald-700/50">${l.status}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      ${matchQuotes.length === 0 && matchSOs.length === 0 && matchLeads.length === 0 && query ? `
+        <div class="p-8 text-center text-slate-500">
+          <i class="fa-solid fa-magnifying-glass text-2xl text-slate-600 mb-2 block"></i>
+          <span>No documents or commands found matching "${query}".</span>
+        </div>
+      ` : ''}
+    </div>
+
+    <!-- Command Palette Footer -->
+    <div class="p-3 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+      <div class="flex items-center space-x-3">
+        <span><kbd class="px-1 py-0.5 bg-slate-800 text-slate-400 rounded">↑↓</kbd> Navigate</span>
+        <span><kbd class="px-1 py-0.5 bg-slate-800 text-slate-400 rounded">ESC</kbd> Close</span>
+      </div>
+      <span class="text-slate-400 font-mono">ElectCare Spotlight v2.0</span>
+    </div>
+  `;
+}
+
+// =============================================================
+// ROUTING & CONTROLLER LOGIC
+// =============================================================
+
+function switchPersona(role) {
+  currentRole = role;
+  const allowed = ROLE_PERMISSIONS[role];
+  if (!allowed.includes(currentModule)) {
+    currentModule = allowed[0];
+  }
+  renderNavigation();
+  renderContent();
+}
+
+function navigate(moduleId) {
+  const allowed = ROLE_PERMISSIONS[currentRole];
+  if (!allowed.includes(moduleId)) {
+    alert('Access Restricted: Your current role (' + currentRole + ') does not have permission to view ' + moduleId);
+    return;
+  }
+  currentModule = moduleId;
+  previewQuoteId = null;
+  renderNavigation();
+  renderContent();
+}
+
+function renderNavigation() {
+  const allowed = ROLE_PERMISSIONS[currentRole];
+  const navContainer = document.getElementById('moduleNav');
+  document.getElementById('navRoleBadge').innerText = currentRole.replace(/_/g, ' ');
+
+  const activeTodos = getPersonaTodoList(currentRole);
+  const totalTasks = activeTodos.length;
+
+  const headerBadge = document.getElementById('headerTodoCountBadge');
+  if (headerBadge) {
+    headerBadge.innerText = totalTasks;
+    headerBadge.className = totalTasks === 0 
+      ? 'absolute -top-1.5 -right-2 bg-slate-700 text-slate-300 font-bold text-[9px] px-1.5 py-0.2 rounded-full font-mono min-w-4 text-center'
+      : 'absolute -top-1.5 -right-2 bg-[#EF4444] text-white font-bold text-[9px] px-1.5 py-0.2 rounded-full font-mono min-w-4 text-center animate-pulse';
+  }
+
+  const userObj = DEMO_PERSONAS.find(p => p.role === currentRole) || { 
+    name: currentRole, 
+    initials: currentRole.substring(0, 2), 
+    avatarBg: 'bg-[#2563EB]' 
+  };
+  const headerUserNameEl = document.getElementById('headerUserName');
+  if (headerUserNameEl) {
+    headerUserNameEl.innerText = userObj.name;
+  }
+  const headerAvatarEl = document.getElementById('headerUserAvatar');
+  if (headerAvatarEl) {
+    headerAvatarEl.className = 'w-7 h-7 sm:w-8 sm:h-8 rounded-lg ' + (userObj.avatarBg || 'bg-[#2563EB]') + ' text-white flex items-center justify-center text-xs font-bold shadow-xs shrink-0';
+    headerAvatarEl.innerHTML = '<span>' + (userObj.initials || 'U') + '</span>';
+  }
+  const roleSelectorEl = document.getElementById('roleSelector');
+  if (roleSelectorEl && roleSelectorEl.value !== currentRole) {
+    roleSelectorEl.value = currentRole;
+  }
+
+  navContainer.innerHTML = MODULES
+    .filter(m => allowed.includes(m.id))
+    .map(m => {
+      const modulePending = (m.id === 'dashboard' || m.id === 'todos')
+        ? totalTasks 
+        : activeTodos.filter(t => t.module === m.id).length;
+
+      return `
+        <button onclick="navigate('${m.id}')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
+          currentModule === m.id ? 'bg-[#2563EB] text-white font-bold shadow-xs' : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+        }">
+          <div class="flex items-center space-x-2.5 truncate">
+            <i class="fa-solid ${m.icon} w-4 text-center"></i>
+            <span class="truncate">${m.name}</span>
+          </div>
+          ${modulePending > 0 ? `
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full ${
+              currentModule === m.id 
+                ? 'bg-white text-[#2563EB]' 
+                : (m.id === 'todos' ? 'bg-[#EF4444] text-white animate-pulse' : 'bg-blue-50 text-[#2563EB] border border-blue-200')
+            }">
+              ${modulePending}
+            </span>
+          ` : ''}
+        </button>
+      `;
+    }).join('');
+}
+
+// =============================================================
+// DYNAMIC PERSONA TO-DO & APPROVALS COMPILATION ENGINE
+// =============================================================
+
+let activeTodoPersonaFilter = 'ALL';
+
+function setDashboardTodoFilter(filter) {
+  currentDashboardTodoFilter = filter;
+  renderContent();
+}
+
+function setTodoPersonaFilter(role) {
+  activeTodoPersonaFilter = role;
+  renderContent();
+}
+
+function getAllPersonasTodoList() {
+  const allRoles = Object.keys(ROLE_PERMISSIONS);
+  const map = new Map();
+  allRoles.forEach(r => {
+    const list = getPersonaTodoList(r);
+    const user = DEMO_PERSONAS.find(p => p.role === r) || { name: r };
+    list.forEach(t => {
+      if (!map.has(t.id)) {
+        map.set(t.id, {
+          ...t,
+          assignedRole: r,
+          assignedUser: user.name,
+          assignedDesignation: user.designation || r,
+          avatarBg: user.avatarBg || 'bg-[#2563EB]'
+        });
+      }
+    });
+  });
+  return Array.from(map.values());
+}
+
+function dismissTodoItem(todoId) {
+  if (!dismissedTodoIds.includes(todoId)) {
+    dismissedTodoIds.push(todoId);
+  }
+  renderNavigation();
+  renderContent();
+}
+
+function getPersonaTodoList(role) {
+  const todos = [];
+
+  // =========================================================================
+  // 1. SALES & QUOTATIONS PIPELINE (STRICT ROLE TASK ISOLATION)
+  // =========================================================================
+  salesQuotations.forEach(q => {
+    // 1A. PENDING_SALES_MANAGER_APPROVAL:
+    // Strictly assigned to SALES_MANAGER (and MD for executive approval)
+    if (q.status === 'PENDING_SALES_MANAGER_APPROVAL') {
+      if (role === 'SALES_MANAGER' || role === 'MD') {
+        todos.push({
+          id: 'todo-q-appr-' + q.id,
+          module: 'sales',
+          moduleName: 'Sales & Quotations',
+          category: 'approvals',
+          icon: 'fa-file-invoice-dollar',
+          badge: 'APPROVAL REQUIRED',
+          badgeColor: 'bg-amber-100 text-amber-800 border-amber-300',
+          priority: 'HIGH',
+          title: (q.revisionCount > 0 ? 'Resubmitted Quotation (Rev ' + q.revisionCount + '): ' : 'Quotation Review & Approval: ') + q.quotationNumber,
+          subtitle: 'Customer: ' + q.customerName + ' • Scope: ' + q.subject,
+          meta: 'Grand Total: ₹' + q.grandTotal.toLocaleString('en-IN') + '.00 (Incl. 18% GST) • Evaluate margins and approve, revise or reject',
+          hasApprovalTripleActions: true,
+          quoteId: q.id,
+          actionLabel: '✓ Approve Quotation',
+          actionColor: 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold',
+          actionFn: "approveQuotationAsManager('" + q.id + "')",
+          viewFn: "openQuotePrintPreview('" + q.id + "')",
+        });
+      }
+      // Note: SALES_USER is not shown this task because approving quotations is the manager's task, not theirs.
+    }
+
+    // 1B. APPROVED -> SHARE WITH CUSTOMER IN MAIL:
+    // Strictly assigned to SALES_USER (Sales Executive)
+    if (q.status === 'APPROVED') {
+      if (role === 'SALES_USER') {
+        todos.push({
+          id: 'todo-q-mail-' + q.id,
+          module: 'sales',
+          moduleName: 'Sales Execution',
+          category: 'workflows',
+          icon: 'fa-paper-plane',
+          badge: 'EMAIL DISPATCH',
+          badgeColor: 'bg-blue-100 text-blue-800 border-blue-300',
+          priority: 'HIGH',
+          title: 'Share Approved Quotation with Customer in Mail: ' + q.quotationNumber,
+          subtitle: 'Customer: ' + q.customerName + ' (' + q.email + ')',
+          meta: 'Approved by ' + (q.approvedBy || 'Sales Manager') + ' • Dispatch official quotation PDF via email',
+          actionLabel: '📧 Share with Customer in Mail',
+          actionColor: 'bg-blue-600 hover:bg-blue-700 text-white font-bold',
+          actionFn: "openShareEmailModal('" + q.id + "')",
+          viewFn: "openQuotePrintPreview('" + q.id + "')",
+        });
+      }
+    }
+
+    // 1C. SHARED_WITH_CUSTOMER -> CLIENT PO INTAKE OR REVISION:
+    // Strictly assigned to SALES_USER (Sales Executive)
+    if (q.status === 'SHARED_WITH_CUSTOMER') {
+      if (role === 'SALES_USER') {
+        todos.push({
+          id: 'todo-q-client-po-' + q.id,
+          module: 'sales',
+          moduleName: 'Sales Execution',
+          category: 'workflows',
+          icon: 'fa-file-arrow-up',
+          badge: 'CLIENT PO INTAKE',
+          badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+          priority: 'HIGH',
+          title: 'Client Shared PO / Record PO & Attach File: ' + q.quotationNumber,
+          subtitle: 'Customer: ' + q.customerName + ' • Emailed: ' + (q.emailDispatchedAt || 'Today'),
+          meta: 'Customer confirmed? Record PO details & attach document • Or if client requested changes, record revision notes (becomes Version 2)',
+          actionLabel: '📥 Client Shared PO & Attach File',
+          actionColor: 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold',
+          actionFn: "openRecordPOModal('" + q.id + "')",
+          secondaryActionLabel: '🔄 Client Revision (V2)',
+          secondaryActionColor: 'bg-amber-600 hover:bg-amber-700 text-white font-bold',
+          secondaryActionFn: "openClientRevisionModal('" + q.id + "')",
+        });
+      }
+    }
+
+    // 1D. REVISION_REQUESTED -> EDIT & RESUBMIT:
+    // Strictly assigned to SALES_USER (Sales Executive)
+    if (q.status === 'REVISION_REQUESTED') {
+      if (role === 'SALES_USER') {
+        const isClientRev = (q.version && q.version > 1) || (q.revisionRequestedBy && q.revisionRequestedBy.includes('Client'));
+        todos.push({
+          id: 'todo-q-rev-' + q.id,
+          module: 'sales',
+          moduleName: 'Sales Execution',
+          category: 'alerts',
+          icon: 'fa-pen-to-square',
+          badge: isClientRev ? ('CLIENT REVISION (V' + q.version + ')') : 'MANAGER REVISION (V1 DRAFT)',
+          badgeColor: isClientRev ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-blue-100 text-blue-900 border-blue-300',
+          priority: 'CRITICAL',
+          title: 'Quotation Revision Needed: ' + q.quotationNumber + (isClientRev ? (' (Version ' + q.version + ')') : ''),
+          subtitle: 'Requested by ' + (q.revisionRequestedBy || 'Sales Manager') + ' • ' + q.customerName,
+          meta: 'Notes: "' + (q.revisionNotes || 'Please review rates and BOM specifications.') + '"',
+          actionLabel: isClientRev ? ('✏️ Edit & Resubmit Version ' + q.version) : '✏️ Edit & Resubmit to Manager',
+          actionColor: 'bg-blue-600 hover:bg-blue-700 text-white font-bold',
+          actionFn: "openEditResubmitQuote('" + q.id + "')",
+        });
+      }
+    }
+
+    // 1E. CLIENT_PO_RECEIVED -> AUTO SALES ORDER GENERATION:
+    // Strictly assigned to SALES_USER (Sales Executive)
+    if (q.status === 'CLIENT_PO_RECEIVED') {
+      if (role === 'SALES_USER') {
+        todos.push({
+          id: 'todo-q-auto-so-' + q.id,
+          module: 'sales',
+          moduleName: 'Sales Order Automation',
+          category: 'workflows',
+          icon: 'fa-bolt',
+          badge: 'AUTO SO CREATION',
+          badgeColor: 'bg-purple-100 text-purple-800 border-purple-300',
+          priority: 'CRITICAL',
+          title: '⚡ Auto-Generate Sales Order (Zero Manual Entry): ' + q.quotationNumber,
+          subtitle: 'Customer PO: ' + (q.clientPo ? q.clientPo.poNumber : '') + ' • Attached: ' + (q.clientPo ? q.clientPo.attachedFileName : 'PO.pdf'),
+          meta: 'Zero manual data entry! System auto-fetches customer info, Indian Bank Barur details, BOM items, and PO reference.',
+          actionLabel: '⚡ Auto-Generate Sales Order',
+          actionColor: 'bg-purple-600 hover:bg-purple-700 text-white font-bold',
+          actionFn: "autoGenerateSalesOrder('" + q.id + "')",
+        });
+      }
+    }
+  });
+
+  // =========================================================================
+  // 2. SALES ORDERS WORKFLOW PIPELINE (STRICT ROLE TASK ISOLATION)
+  // =========================================================================
+  salesOrders.forEach(so => {
+    // Stage 1 & 2: PENDING FINANCE VERIFICATION & APPROVAL -> Strictly for FINANCE_USER (and MD)
+    // NOTE: Verifying customer KYC, Indian Bank accounts, and GST compliance is strictly a Finance User task.
+    // SALES_USER does NOT see this task!
+    if (so.status === 'DRAFT_CHECKLIST_PENDING' || so.status === 'PENDING_FINANCE_APPROVAL') {
+      if (role === 'FINANCE_USER' || role === 'MD') {
+        todos.push({
+          id: 'todo-so-fin-' + so.id,
+          module: 'accounts',
+          moduleName: 'Finance Verification & Approval',
+          category: 'approvals',
+          icon: 'fa-stamp',
+          badge: 'FINANCE VERIFICATION & SIGN-OFF',
+          badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+          priority: 'CRITICAL',
+          title: 'Verify Customer, Bank & GST Details: ' + so.soNumber,
+          subtitle: 'Customer: ' + so.customerName + ' • Value: ₹' + so.grandTotal.toLocaleString('en-IN') + ' • PO: ' + so.poNumber,
+          meta: 'Verify Customer KYC, Indian Bank Barur (A/C: 6662833298), and 15-char GSTIN compliance before sign-off. Attached: ' + so.attachedFileName + '.',
+          actionLabel: '🔍 Check Acc & GST Details & Approve',
+          actionColor: 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold',
+          actionFn: "openSOChecklistModal('" + so.id + "')",
+        });
+      }
+    }
+
+    // Stage 3: ASSIGNED_TO_SALES_COORDINATOR -> Strictly for SERVICE_COORDINATOR to verify order & notify accounts
+    if (so.status === 'ASSIGNED_TO_SALES_COORDINATOR' && !so.coordinatorVerified) {
+      if (role === 'SALES_COORDINATOR' || role === 'SERVICE_COORDINATOR' || role === 'MD') {
+        todos.push({
+          id: 'todo-so-coord-verify-' + so.id,
+          module: 'sales',
+          moduleName: 'Coordinator Verification',
+          category: 'approvals',
+          icon: 'fa-clipboard-check',
+          badge: 'COORDINATOR VERIFICATION',
+          badgeColor: 'bg-blue-100 text-blue-800 border-blue-300',
+          priority: 'HIGH',
+          title: 'Verify Sales Order & Notify Accounts: ' + so.soNumber,
+          subtitle: 'Customer: ' + so.customerName + ' • PO Ref: ' + so.poNumber,
+          meta: 'Finance approved by ' + (so.financeApprovedBy || 'Finance User') + ' • Verify BOM & delivery specifications to notify Accounts for Proforma Invoice.',
+          actionLabel: '✓ Verify SO & Notify Accounts',
+          actionColor: 'bg-blue-600 hover:bg-blue-700 text-white font-bold',
+          actionFn: "coordinatorVerifySalesOrder('" + so.id + "')",
+        });
+      }
+    }
+
+    // Stage 4: SO_VERIFIED_BY_COORDINATOR -> Strictly for ACCOUNTS_USER to prepare Proforma Invoice (PI)
+    if (so.status === 'SO_VERIFIED_BY_COORDINATOR' && !so.proformaInvoice) {
+      if (role === 'ACCOUNTS_USER') {
+        todos.push({
+          id: 'todo-so-pi-prep-' + so.id,
+          module: 'accounts',
+          moduleName: 'Tally Accounts (PI)',
+          category: 'workflows',
+          icon: 'fa-file-invoice',
+          badge: 'PREPARE PROFORMA INVOICE',
+          badgeColor: 'bg-amber-100 text-amber-900 border-amber-300',
+          priority: 'HIGH',
+          title: 'Prepare Proforma Invoice: ' + so.soNumber + ' (' + so.customerName + ')',
+          subtitle: 'Verified by Sales Coordinator (' + (so.coordinatorVerifiedBy || 'Coordinator') + ') • Total Value: ₹' + so.grandTotal.toLocaleString('en-IN'),
+          meta: 'Prepare official PI with payment terms (30% advance) & Indian Bank Barur remittance details.',
+          actionLabel: '📄 Prepare Proforma Invoice',
+          actionColor: 'bg-amber-600 hover:bg-amber-700 text-white font-bold',
+          actionFn: "openCreatePIModal('" + so.id + "')",
+        });
+      }
+    }
+
+    // Stage 5: PROFORMA_INVOICE_GENERATED -> Strictly for SERVICE_COORDINATOR to share with customer via mail
+    if (so.status === 'PROFORMA_INVOICE_GENERATED' && !so.piSharedWithCustomer) {
+      if (role === 'SALES_COORDINATOR' || role === 'SERVICE_COORDINATOR') {
+        todos.push({
+          id: 'todo-so-pi-share-' + so.id,
+          module: 'sales',
+          moduleName: 'Coordinator Dispatch',
+          category: 'workflows',
+          icon: 'fa-paper-plane',
+          badge: 'SHARE PROFORMA INVOICE',
+          badgeColor: 'bg-sky-100 text-sky-900 border-sky-300',
+          priority: 'HIGH',
+          title: 'Share Proforma Invoice with Customer in Mail: ' + (so.proformaInvoice ? so.proformaInvoice.piNumber : so.soNumber),
+          subtitle: 'Customer: ' + so.customerName + ' (' + so.email + ') • Value: ₹' + so.grandTotal.toLocaleString('en-IN'),
+          meta: 'PI generated by Accounts. E-mail official PI document to customer with Indian Bank Barur remittance instructions.',
+          actionLabel: '📧 Share PI in Mail',
+          actionColor: 'bg-sky-600 hover:bg-sky-700 text-white font-bold',
+          actionFn: "openSharePIModal('" + so.id + "')",
+        });
+      }
+    }
+
+    // Stage 6: PI_SHARED_WITH_CUSTOMER -> For SERVICE_COORDINATOR & ACCOUNTS_USER to confirm payment received
+    if (so.status === 'PI_SHARED_WITH_CUSTOMER' && !so.payment) {
+      if (role === 'SALES_COORDINATOR' || role === 'SERVICE_COORDINATOR' || role === 'ACCOUNTS_USER') {
+        todos.push({
+          id: 'todo-so-pay-confirm-' + so.id,
+          module: 'accounts',
+          moduleName: 'Payment Intake',
+          category: 'workflows',
+          icon: 'fa-hand-holding-dollar',
+          badge: 'CONFIRM PAYMENT',
+          badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+          priority: 'HIGH',
+          title: 'Confirm Payment Received: ' + so.soNumber + ' (' + so.customerName + ')',
+          subtitle: 'Awaiting customer remittance against PI: ' + (so.proformaInvoice ? so.proformaInvoice.piNumber : ''),
+          meta: 'Client shared UTR reference? Enter UTR number and confirm remittance into Indian Bank Barur (A/C: 6662833298).',
+          actionLabel: '💳 Confirm Payment Received',
+          actionColor: 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold',
+          actionFn: "openConfirmPaymentModal('" + so.id + "')",
+        });
+      }
+    }
+
+    // Stage 7: PAYMENT_CONFIRMED -> Strictly for ACCOUNTS_USER to create GST Tax Invoice
+    if (so.status === 'PAYMENT_CONFIRMED' && !so.taxInvoice) {
+      if (role === 'ACCOUNTS_USER') {
+        todos.push({
+          id: 'todo-so-tax-inv-' + so.id,
+          module: 'accounts',
+          moduleName: 'Tally Invoicing (F8)',
+          category: 'approvals',
+          icon: 'fa-file-invoice-dollar',
+          badge: 'GENERATE TAX INVOICE',
+          badgeColor: 'bg-purple-100 text-purple-900 border-purple-300',
+          priority: 'CRITICAL',
+          title: 'Generate GST Tax Invoice: ' + so.soNumber + ' (' + so.customerName + ')',
+          subtitle: 'Payment Confirmed: ₹' + (so.payment ? so.payment.amount.toLocaleString('en-IN') : so.grandTotal.toLocaleString('en-IN')) + ' (UTR #' + (so.payment ? so.payment.utrNumber : '') + ')',
+          meta: 'Issue official GST Tax Invoice with 18% GST (CGST 9% + SGST 9%) and post F8 Sales Register Voucher in Tally.',
+          actionLabel: '🧾 Generate GST Tax Invoice',
+          actionColor: 'bg-purple-600 hover:bg-purple-700 text-white font-bold',
+          actionFn: "openCreateTaxInvoiceModal('" + so.id + "')",
+        });
+      }
+    }
+
+    // Stage 8: TAX_INVOICE_GENERATED -> Strictly for SERVICE_COORDINATOR to coordinate material check with Stores
+    if (so.status === 'TAX_INVOICE_GENERATED' && !so.materialAvailability) {
+      if (role === 'SALES_COORDINATOR' || role === 'SERVICE_COORDINATOR') {
+        todos.push({
+          id: 'todo-so-mat-check-' + so.id,
+          module: 'inventory',
+          moduleName: 'Stores Coordination',
+          category: 'workflows',
+          icon: 'fa-boxes-packing',
+          badge: 'CHECK MATERIAL AVAILABILITY',
+          badgeColor: 'bg-indigo-100 text-indigo-900 border-indigo-300',
+          priority: 'HIGH',
+          title: 'Coordinate Material Availability with Stores: ' + so.soNumber,
+          subtitle: 'Tax Invoice: ' + (so.taxInvoice ? so.taxInvoice.invoiceNumber : '') + ' • Customer: ' + so.customerName,
+          meta: 'Tax Invoice generated. Coordinate with Store In-charge to verify panel assembly completion, wiring and staging.',
+          actionLabel: '📦 Check Material Availability',
+          actionColor: 'bg-indigo-600 hover:bg-indigo-700 text-white font-bold',
+          actionFn: "coordinatorRequestMaterialCheck('" + so.id + "')",
+        });
+      }
+    }
+
+    // Stage 9A: MATERIAL_CHECK_PENDING -> Strictly for INVENTORY_USER to inspect & choose from 3 options
+    if (so.status === 'MATERIAL_CHECK_PENDING') {
+      if (role === 'INVENTORY_USER' || role === 'MD') {
+        todos.push({
+          id: 'todo-so-inv-verify-' + so.id,
+          module: 'inventory',
+          moduleName: 'Warehouse Inspection',
+          category: 'approvals',
+          icon: 'fa-dolly',
+          badge: 'STORES INSPECTION (3 OPTIONS)',
+          badgeColor: 'bg-amber-100 text-amber-900 border-amber-300',
+          priority: 'CRITICAL',
+          title: 'Verify BOM Material Availability & Staging: ' + so.soNumber,
+          subtitle: 'Item: ' + (so.items[0] ? so.items[0].description : '') + ' • Customer: ' + so.customerName,
+          meta: 'Select option: 1) Material Available in Bay 2, 2) In Transit (already purchased), or 3) Need to Purchase (raise indent).',
+          actionLabel: '📦 Material Check (3 Options)',
+          actionColor: 'bg-orange-600 hover:bg-orange-700 text-white font-bold',
+          actionFn: "openMaterialCheckModal('" + so.id + "')",
+        });
+      }
+    }
+
+    // Stage 9B: MATERIAL_IN_TRANSIT -> Strictly for INVENTORY_USER: Inward into stock upon arrival and notify coordinator
+    if (so.status === 'MATERIAL_IN_TRANSIT') {
+      if (role === 'INVENTORY_USER' || role === 'MD') {
+        todos.push({
+          id: 'todo-so-transit-' + so.id,
+          module: 'inventory',
+          moduleName: 'Stores Goods Inward',
+          category: 'approvals',
+          icon: 'fa-truck-fast',
+          badge: 'IN-TRANSIT STOCK RECEIPT',
+          badgeColor: 'bg-sky-100 text-sky-900 border-sky-300',
+          priority: 'CRITICAL',
+          title: '📦 In-Transit Consignment Awaiting Stores Inward: ' + so.soNumber,
+          subtitle: 'Carrier: ' + (so.materialAvailability ? so.materialAvailability.carrier : 'VRL Logistics') + ' • Tracking Ref: ' + (so.materialAvailability ? so.materialAvailability.trackingRef : '') + ' • Expected: ' + (so.materialAvailability ? so.materialAvailability.expectedDate : ''),
+          meta: 'Material already purchased and in transit. Once shipment arrives at Hosur Works stores, inward stock and notify Sales Coordinator.',
+          actionLabel: '📥 Inward Stock & Notify Coordinator',
+          actionColor: 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold',
+          actionFn: "inventoryReceiveTransitStock('" + so.id + "')",
+        });
+      }
+    }
+
+    // Stage 9C: MATERIAL_PURCHASE_INDENT_RAISED -> Strictly for PURCHASE_USER: Procure required items
+    if (so.status === 'MATERIAL_PURCHASE_INDENT_RAISED') {
+      if (role === 'PURCHASE_USER' || role === 'MD') {
+        todos.push({
+          id: 'todo-so-indent-' + so.id,
+          module: 'purchase',
+          moduleName: 'Purchase Indent Fulfillment',
+          category: 'approvals',
+          icon: 'fa-cart-shopping',
+          badge: 'PURCHASE INDENT',
+          badgeColor: 'bg-purple-100 text-purple-900 border-purple-300',
+          priority: 'CRITICAL',
+          title: '⚡ Purchase Indent ' + (so.materialAvailability ? so.materialAvailability.indentNo : '') + ' for ' + so.soNumber,
+          subtitle: 'Customer: ' + so.customerName + ' • Required: ' + (so.materialAvailability ? so.materialAvailability.item : 'Components'),
+          meta: 'Stores created indent for missing components. Float RFQ, sanction PO, and arrange delivery to Stores.',
+          actionLabel: '✓ Sanction PO & Order to Stores',
+          actionColor: 'bg-purple-600 hover:bg-purple-700 text-white font-bold',
+          actionFn: "purchaseUserFulfillIndent('" + so.id + "')",
+        });
+      }
+    }
+
+    // Stage 10: MATERIAL_AVAILABLE_FOR_DISPATCH -> Strictly for SALES_COORDINATOR to create Dispatch Request
+    if (so.status === 'MATERIAL_AVAILABLE_FOR_DISPATCH' && !so.dispatchRequest) {
+      if (role === 'SALES_COORDINATOR' || role === 'SERVICE_COORDINATOR' || role === 'MD') {
+        todos.push({
+          id: 'todo-so-dr-create-' + so.id,
+          module: 'sales',
+          moduleName: 'Dispatch Coordination',
+          category: 'workflows',
+          icon: 'fa-truck-fast',
+          badge: 'CREATE DISPATCH REQUEST',
+          badgeColor: 'bg-purple-100 text-purple-900 border-purple-300',
+          priority: 'CRITICAL',
+          title: 'Create Dispatch Request & Route to Logistics: ' + so.soNumber,
+          subtitle: 'Staged at ' + (so.materialAvailability ? so.materialAvailability.location : 'Finished Goods Bay') + ' • Destination: ' + so.shippingAddress,
+          meta: 'Materials verified by Stores. Generate Dispatch Request (DR) with package dimensions & route to Logistics Desk.',
+          actionLabel: '🚚 Create Dispatch Request',
+          actionColor: 'bg-purple-600 hover:bg-purple-700 text-white font-bold',
+          actionFn: "openCreateDRModal('" + so.id + "')",
+        });
+      }
+    }
+
+    // Stage 11: DISPATCH_REQUESTED -> Strictly for LOGISTICS_USER to arrange transporter & submit LR document
+    if (so.status === 'DISPATCH_REQUESTED' && !so.logisticsDispatch) {
+      if (role === 'LOGISTICS_USER' || role === 'MD') {
+        todos.push({
+          id: 'todo-so-logistics-' + so.id,
+          module: 'inventory',
+          moduleName: 'Logistics & Transport Desk',
+          category: 'workflows',
+          icon: 'fa-truck-front',
+          badge: 'LOGISTICS & LR DOCUMENT',
+          badgeColor: 'bg-blue-100 text-blue-900 border-blue-300',
+          priority: 'CRITICAL',
+          title: 'Arrange Transporter & Upload LR Document: ' + (so.dispatchRequest ? so.dispatchRequest.drNumber : so.soNumber),
+          subtitle: 'Customer: ' + so.customerName + ' • Packages: ' + (so.dispatchRequest ? so.dispatchRequest.packages : '1 Crate'),
+          meta: 'Book truck/transporter, generate Lorry Receipt (LR) & E-Way Bill, attach scanned LR PDF, and hand over to Sales Coordinator.',
+          actionLabel: '🚛 Submit Dispatch Details & LR',
+          actionColor: 'bg-blue-600 hover:bg-blue-700 text-white font-bold',
+          actionFn: "openLogisticsDispatchModal('" + so.id + "')",
+        });
+      }
+    }
+
+    // Stage 12: DISPATCHED_PENDING_CLIENT_INTIMATION -> Strictly for SERVICE_COORDINATOR to email tracking details to customer
+    if (so.status === 'DISPATCHED_PENDING_CLIENT_INTIMATION' && !so.dispatchSharedWithCustomer) {
+      if (role === 'SALES_COORDINATOR' || role === 'SERVICE_COORDINATOR') {
+        todos.push({
+          id: 'todo-so-disp-mail-' + so.id,
+          module: 'sales',
+          moduleName: 'Customer Tracking Intimation',
+          category: 'workflows',
+          icon: 'fa-paper-plane',
+          badge: 'SHARE DISPATCH WITH CLIENT',
+          badgeColor: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+          priority: 'CRITICAL',
+          title: 'Share Dispatch Details & LR with Customer in Mail: ' + so.soNumber,
+          subtitle: 'Transporter: ' + (so.logisticsDispatch ? so.logisticsDispatch.transporter : '') + ' (Truck: ' + (so.logisticsDispatch ? so.logisticsDispatch.vehicleNo : '') + ')',
+          meta: 'LR document & Tax Invoice attached. Dispatch email to customer (' + so.email + ') with driver mobile & delivery window.',
+          actionLabel: '📧 Share Dispatch & LR in Mail',
+          actionColor: 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold',
+          actionFn: "openShareDispatchModal('" + so.id + "')",
+        });
+      }
+    }
+  });
+
+  // =========================================================================
+  // 3. CRM & KYC COMPLIANCE (STRICT ROLE TASK ISOLATION)
+  // =========================================================================
+  // Strictly assigned to FINANCE_USER & ACCOUNTS_USER
+  crmLeads.forEach(lead => {
+    if (lead.status === 'Pending KYC') {
+      if (role === 'FINANCE_USER' || role === 'ACCOUNTS_USER') {
+        todos.push({
+          id: 'todo-kyc-' + lead.id,
+          module: 'crm',
+          moduleName: 'CRM & KYC Accounts',
+          category: 'approvals',
+          icon: 'fa-address-card',
+          badge: 'KYC VERIFICATION',
+          badgeColor: 'bg-rose-100 text-rose-800 border-rose-300',
+          priority: 'HIGH',
+          title: 'Verify Customer GSTIN & PAN KYC: ' + lead.company,
+          subtitle: 'Contact: ' + lead.contact + ' • Mobile: +91 ' + lead.phone,
+          meta: 'GSTIN: ' + lead.gstin + ' • PAN: ' + lead.pan + ' • Check 15-char structure & credit terms',
+          actionLabel: '✓ Verify & Approve KYC',
+          actionColor: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+          actionFn: "verifyLeadKyc('" + lead.id + "')",
+        });
+      }
+    }
+  });
+
+  // =========================================================================
+  // 4. INVENTORY & PURCHASING PIPELINE (STRICT ROLE TASK ISOLATION)
+  // =========================================================================
+  // 4A. Component low stock alert -> Strictly assigned to PURCHASE_USER to float RFQ
+  inventoryItems.forEach(item => {
+    if (item.qty <= item.reorder) {
+      if (role === 'PURCHASE_USER') {
+        todos.push({
+          id: 'todo-inv-rfq-' + item.code,
+          module: 'purchase',
+          moduleName: 'Purchase & RFQs',
+          category: 'alerts',
+          icon: 'fa-triangle-exclamation',
+          badge: 'LOW STOCK REORDER',
+          badgeColor: 'bg-amber-100 text-amber-900 border-amber-300',
+          priority: 'CRITICAL',
+          title: 'Float Purchase RFQ for Low Stock: ' + item.name,
+          subtitle: 'Make: ' + item.make + ' • Model: ' + item.model + ' • SKU: ' + item.code,
+          meta: 'Stock: ' + item.qty + ' ' + item.uom + ' (Min Reorder Level: ' + item.reorder + ' ' + item.uom + ') • Standard Rate: ₹' + item.rate.toLocaleString('en-IN'),
+          actionLabel: '+ Float Purchase RFQ',
+          actionColor: 'bg-blue-600 hover:bg-blue-700 text-white',
+          actionFn: "openCreatePRModal('" + item.code + "')",
+        });
+      }
+    }
+  });
+
+  // 4B. Purchase Requisitions in RFQ_FLOATED -> Strictly assigned to PURCHASE_USER to sanction L1 PO
+  purchaseRequisitions.forEach(pr => {
+    if (pr.status === 'RFQ_FLOATED') {
+      if (role === 'PURCHASE_USER' || role === 'MD') {
+        todos.push({
+          id: 'todo-pur-l1-' + pr.id,
+          module: 'purchase',
+          moduleName: 'Purchase & RFQs',
+          category: 'approvals',
+          icon: 'fa-scale-balanced',
+          badge: 'L1 VENDOR SANCTION',
+          badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+          priority: 'HIGH',
+          title: 'Sanction L1 Purchase Order for ' + pr.description,
+          subtitle: 'L1 Vendor: ' + pr.l1Vendor + ' (₹' + pr.l1Rate.toLocaleString('en-IN') + ') vs L2: ' + pr.l2Vendor,
+          meta: 'Requisition: ' + pr.prNo + ' • Qty: ' + pr.qty + ' ' + pr.uom + ' • Purpose: ' + pr.purpose,
+          actionLabel: '✓ Sanction PO to L1 Vendor',
+          actionColor: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+          actionFn: "sanctionL1PO('" + pr.id + "')",
+        });
+      }
+    }
+
+    // 4C. Purchase Requisition in PO_SANCTIONED -> Strictly assigned to INVENTORY_USER (Stores In-charge) to inward goods (GRN)
+    if (pr.status === 'PO_SANCTIONED') {
+      if (role === 'INVENTORY_USER') {
+        todos.push({
+          id: 'todo-grn-' + pr.id,
+          module: 'inventory',
+          moduleName: 'Stores & Inward GRN',
+          category: 'workflows',
+          icon: 'fa-truck-ramp-box',
+          badge: 'GOODS INWARD (GRN)',
+          badgeColor: 'bg-blue-100 text-blue-800 border-blue-300',
+          priority: 'HIGH',
+          title: 'Inward Delivery Challan & Quality GRN: ' + pr.sanctionedPO,
+          subtitle: 'Supplier: ' + pr.l1Vendor + ' • ' + pr.description,
+          meta: 'Quantity: ' + pr.qty + ' ' + pr.uom + ' • Verify DC and increment Component Master Stock',
+          actionLabel: '📦 Inward Goods (GRN)',
+          actionColor: 'bg-blue-600 hover:bg-blue-700 text-white',
+          actionFn: "inwardPRGoods('" + pr.id + "')",
+        });
+      }
+    }
+  });
+
+  // =========================================================================
+  // 5. FIELD SERVICE SOP: TRAVEL, SAFETY, EXPENSES & BILLING (STRICT ROLE TASK ISOLATION)
+  // =========================================================================
+  // 5A. Travel & Stay Sanction:
+  // - Domestic Travel -> Strictly assigned to SERVICE_COORDINATOR
+  // - International Travel -> Strictly assigned to MD
+  travelRequests.forEach(trv => {
+    if (trv.status !== 'TICKETS_ISSUED') {
+      if (trv.scope === 'INTERNATIONAL') {
+        if (role === 'MD') {
+          todos.push({
+            id: 'todo-trv-' + trv.id,
+            module: 'service',
+            moduleName: 'Field Service SOP',
+            category: 'approvals',
+            icon: 'fa-plane-departure',
+            badge: 'EXECUTIVE TRAVEL SANCTION',
+            badgeColor: 'bg-rose-100 text-rose-800 border-rose-300',
+            priority: 'CRITICAL',
+            title: 'Executive International Travel Sanction: ' + trv.reqNo + ' (' + trv.city + ')',
+            subtitle: 'Customer: ' + trv.customer + ' • Scope: ' + trv.scope + ' • Mode: ' + trv.mode,
+            meta: 'Window: ' + trv.dates + ' • Engineers: ' + trv.passengers + ' • Status: ' + trv.status,
+            actionLabel: '✓ Sanction & Issue Tickets',
+            actionColor: 'bg-rose-600 hover:bg-rose-700 text-white font-bold',
+            actionFn: "issueTravelTickets('" + trv.id + "')",
+          });
+        }
+      } else {
+        if (role === 'SALES_COORDINATOR' || role === 'SERVICE_COORDINATOR') {
+          todos.push({
+            id: 'todo-trv-' + trv.id,
+            module: 'service',
+            moduleName: 'Field Service SOP',
+            category: 'approvals',
+            icon: 'fa-plane-departure',
+            badge: 'TRAVEL & STAY APPROVAL',
+            badgeColor: 'bg-blue-100 text-blue-800 border-blue-300',
+            priority: 'HIGH',
+            title: 'Travel & Stay Sanction: ' + trv.reqNo + ' (' + trv.customer + ')',
+            subtitle: 'Destination: ' + trv.city + ' • Mode: ' + trv.mode + ' • Hotel: ' + trv.hotel,
+            meta: 'Window: ' + trv.dates + ' • Engineers: ' + trv.passengers + ' • Status: ' + trv.status,
+            actionLabel: '✓ Sanction & Issue Tickets',
+            actionColor: 'bg-blue-600 hover:bg-blue-700 text-white font-bold',
+            actionFn: "issueTravelTickets('" + trv.id + "')",
+          });
+        }
+      }
+    }
+  });
+
+  // 5B. Confirmed Travel Manifest -> Strictly assigned to MAINTENANCE_USER (Field Engineer)
+  travelRequests.forEach(trv => {
+    if (trv.status === 'TICKETS_ISSUED' && role === 'MAINTENANCE_USER') {
+      todos.push({
+        id: 'todo-trv-eng-' + trv.id,
+        module: 'service',
+        moduleName: 'Field Engineer Travel',
+        category: 'workflows',
+        icon: 'fa-ticket',
+        badge: 'CONFIRMED ITINERARY',
+        badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        priority: 'NORMAL',
+        title: 'Confirmed Site Travel Itinerary: ' + trv.city + ' (' + trv.customer + ')',
+        subtitle: 'Mode: ' + trv.mode + ' • Hotel: ' + trv.hotel,
+        meta: 'Travel Window: ' + trv.dates + ' • Team: ' + trv.passengers + ' • Carry PPE Safety Kit',
+        actionLabel: 'View Site Schedule',
+        actionColor: 'bg-slate-700 hover:bg-slate-800 text-white',
+        actionFn: "navigate('service')",
+      });
+    }
+  });
+
+  // 5C. Field Service Expenses Tiered Approvals:
+  expenseClaims.forEach(exp => {
+    // Tier-2: Coordinator Audit -> Strictly assigned to SERVICE_COORDINATOR
+    if (exp.status === 'SUBMITTED' && role === 'SERVICE_COORDINATOR') {
+      todos.push({
+        id: 'todo-exp-coord-' + exp.id,
+        module: 'service',
+        moduleName: 'Field Service SOP',
+        category: 'approvals',
+        icon: 'fa-receipt',
+        badge: 'TIER-2 COORDINATOR AUDIT',
+        badgeColor: 'bg-blue-100 text-blue-800 border-blue-300',
+        priority: 'HIGH',
+        title: 'Audit Field Service Expense Claim: ' + exp.claimNo,
+        subtitle: 'Payee: ' + exp.engineer + ' • Ticket: ' + exp.ticket,
+        meta: 'Total Claimed: ₹' + exp.grandTotal.toLocaleString('en-IN') + '.00 (DA ₹' + exp.daTotal + ' + Bills ₹' + exp.billsTotal + ') • Verify against bills & SOP ceiling',
+        actionLabel: '✓ Coordinator Audit & Pass',
+        actionColor: 'bg-blue-600 hover:bg-blue-700 text-white',
+        actionFn: "approveExpenseTierFromTodo('" + exp.id + "', 'COORDINATOR_APPROVED')",
+      });
+    }
+
+    // Tier-3: MD Executive Sanction (> ₹15,000 ceiling) -> Strictly assigned to MD
+    if (exp.status === 'COORDINATOR_APPROVED' && exp.grandTotal > 15000 && role === 'MD') {
+      todos.push({
+        id: 'todo-exp-md-' + exp.id,
+        module: 'service',
+        moduleName: 'Field Service SOP',
+        category: 'approvals',
+        icon: 'fa-stamp',
+        badge: 'TIER-3 MD SANCTION (> ₹15k)',
+        badgeColor: 'bg-purple-100 text-purple-800 border-purple-300',
+        priority: 'CRITICAL',
+        title: 'Executive Sanction: High-Value Expense ' + exp.claimNo,
+        subtitle: 'Payee: ' + exp.engineer + ' • Ticket: ' + exp.ticket,
+        meta: 'Sanction Amount: ₹' + exp.grandTotal.toLocaleString('en-IN') + '.00 (Exceeds ₹15,000 SOP budget ceiling) • Coordinator Approved',
+        actionLabel: '✓ MD Sanction & Release',
+        actionColor: 'bg-purple-600 hover:bg-purple-700 text-white font-bold',
+        actionFn: "approveExpenseTierFromTodo('" + exp.id + "', 'MD_SANCTIONED')",
+      });
+    }
+
+    // Tier-4: Finance / Accounts Disbursement -> Strictly assigned to FINANCE_USER & ACCOUNTS_USER
+    const readyForDisbursement = exp.status === 'MD_SANCTIONED' || (exp.status === 'COORDINATOR_APPROVED' && exp.grandTotal <= 15000);
+    if (readyForDisbursement && (role === 'FINANCE_USER' || role === 'ACCOUNTS_USER')) {
+      todos.push({
+        id: 'todo-exp-fin-' + exp.id,
+        module: 'accounts',
+        moduleName: 'Finance & Accounts',
+        category: 'approvals',
+        icon: 'fa-money-bill-transfer',
+        badge: 'TIER-4 DISBURSEMENT',
+        badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        priority: 'HIGH',
+        title: 'Disburse DA & Travel Reimbursement: ' + exp.claimNo,
+        subtitle: 'Payee: ' + exp.engineer + ' • Ticket: ' + exp.ticket,
+        meta: 'Approved: ₹' + exp.grandTotal.toLocaleString('en-IN') + '.00 • Release payment via Indian Bank Barur (A/C: 6662833298)',
+        actionLabel: '💳 Disburse Payment (Release UTR)',
+        actionColor: 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold',
+        actionFn: "disburseExpenseFromTodo('" + exp.id + "')",
+      });
+    }
+  });
+
+  // 5D. Site Arrival Protocol & Safety Check-in -> Strictly assigned to MAINTENANCE_USER (Field Engineer on-site)
+  if (role === 'MAINTENANCE_USER') {
+    todos.push({
+      id: 'todo-safety-chk-1',
+      module: 'service',
+      moduleName: 'Site Protocol & Safety',
+      category: 'alerts',
+      icon: 'fa-shield-halved',
+      badge: 'SOP MANDATORY CHECK',
+      badgeColor: 'bg-amber-100 text-amber-900 border-amber-300',
+      priority: 'CRITICAL',
+      title: 'Site Arrival Safety Protocol: Davangere Sugar Substation Site',
+      subtitle: 'Ticket: SVG-SRV-2026-0001 • Engineer: Mr. T. Shanmugam',
+      meta: '7-Step SOP Protocol + GPS Stamp (14.4644° N, 75.9218° E) + 6-Item PPE Photo Check (Helmet, Boots, Vest, Glasses, Gloves, Earplugs)',
+      actionLabel: '📸 Upload Site Safety & Photo',
+      actionColor: 'bg-amber-600 hover:bg-amber-700 text-white font-bold',
+      actionFn: "openCreateSafetyModal()",
+    });
+  }
+
+  // 5E. Completed Service Tickets Ready for Invoicing -> Strictly assigned to ACCOUNTS_USER (Tally Invoicing)
+  serviceTickets.forEach(t => {
+    if (t.status === 'SERVICE_COMPLETED_SSR_APPROVED' && !t.invoiceGenerated) {
+      if (role === 'ACCOUNTS_USER') {
+        todos.push({
+          id: 'todo-srv-inv-' + t.id,
+          module: 'accounts',
+          moduleName: 'Tally Accounts (F8)',
+          category: 'workflows',
+          icon: 'fa-file-invoice',
+          badge: 'GENERATE TAX INVOICE',
+          badgeColor: 'bg-purple-100 text-purple-800 border-purple-300',
+          priority: 'HIGH',
+          title: 'Generate GST Tax Invoice (F8) for Completed Visit: ' + t.ticketNo,
+          subtitle: 'Customer: ' + t.customer + ' • ' + t.scope,
+          meta: 'Service: ₹' + t.serviceCharge.toLocaleString('en-IN') + ' + Spares: ₹' + t.sparePartCost.toLocaleString('en-IN') + ' = Total: ₹' + t.totalBilling.toLocaleString('en-IN') + ' (Incl. GST)',
+          actionLabel: '💳 Generate F8 Invoice in Accounts',
+          actionColor: 'bg-purple-600 hover:bg-purple-700 text-white font-bold',
+          actionFn: "generateF8InvoiceFromTicket('" + t.id + "')",
+        });
+      }
+    }
+  });
+
+  return todos.filter(t => !dismissedTodoIds.includes(t.id));
+}
+
+// =============================================================
+// QUOTATION APPROVAL MATRIX: APPROVE, REVISE, REJECT, RESUBMIT
+// =============================================================
+
+function approveQuotationAsManager(qId) {
+  if (currentRole !== 'SALES_MANAGER' && currentRole !== 'MD') {
+    alert('Access Denied: Quotation approvals can only be performed by the Sales Manager (Anandhan P). Current user: ' + currentRole);
+    return;
+  }
+  const q = salesQuotations.find(item => item.id === qId);
+  if (q) {
+    q.status = 'APPROVED';
+    q.approvedBy = currentRole === 'MD' ? 'Venugopal S (MD)' : 'Anandhan P (Sales Manager)';
+    q.revisionNotes = null;
+    const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+    const logItem = {
+      timestamp: nowStr,
+      docRef: q.quotationNumber,
+      stage: 'Quotation Approved',
+      actor: q.approvedBy,
+      notes: 'Quotation signed off by ' + q.approvedBy + '. Ready to share with customer via mail.',
+      attachment: null,
+    };
+    q.logs = q.logs || [];
+    q.logs.unshift(logItem);
+    systemAuditLogs.unshift(logItem);
+
+    alert('✓ Quotation ' + q.quotationNumber + ' Approved!\nSigned off by ' + q.approvedBy + '.\nNext Step: Click "📧 Share with Customer in Mail" to dispatch official quotation.');
+    renderNavigation();
+    renderContent();
+  }
+}
+
+function openRevisionModal(qId) {
+  if (currentRole !== 'SALES_MANAGER' && currentRole !== 'MD') {
+    alert('Access Denied: Requesting quotation revisions can only be performed by the Sales Manager (Anandhan P).');
+    return;
+  }
+  revisionTargetQuoteId = qId;
+  isRevisionModalOpen = true;
+  renderModals();
+}
+
+function closeRevisionModal() {
+  revisionTargetQuoteId = null;
+  isRevisionModalOpen = false;
+  renderModals();
+}
+
+function submitRevisionRequest(event) {
+  if (event) event.preventDefault();
+  const notes = document.getElementById('revNotes').value.trim();
+  if (!notes) {
+    alert('Please enter revision notes describing the changes required.');
+    return;
+  }
+  const q = salesQuotations.find(item => item.id === revisionTargetQuoteId);
+  if (q) {
+    q.status = 'REVISION_REQUESTED';
+    q.revisionNotes = notes;
+    q.revisionRequestedBy = currentRole === 'MD' ? 'Venugopal S (MD)' : 'Anandhan P (Sales Manager)';
+    // RULE: Manager internal revision does NOT increment version (stays Version 1 or current version)
+    q.internalRevisionCount = (q.internalRevisionCount || 0) + 1;
+    const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+    const logItem = {
+      timestamp: nowStr,
+      docRef: q.quotationNumber,
+      stage: 'Internal Manager Revision Requested',
+      actor: q.revisionRequestedBy,
+      notes: 'Sales Manager requested internal revisions: "' + notes + '". Intimated to Sales Executive for editing without changing customer version (V' + (q.version || 1) + ').',
+      attachment: null,
+    };
+    q.logs = q.logs || [];
+    q.logs.unshift(logItem);
+    systemAuditLogs.unshift(logItem);
+
+    alert('✓ Internal revision requested for ' + q.quotationNumber + '!\nNotes: "' + notes + '".\nSales Executive can now edit and resubmit to manager without changing Version 1.');
+    closeRevisionModal();
+    renderNavigation();
+    renderContent();
+  }
+}
+
+function openRejectModal(qId) {
+  if (currentRole !== 'SALES_MANAGER' && currentRole !== 'MD') {
+    alert('Access Denied: Rejecting quotations can only be performed by the Sales Manager (Anandhan P).');
+    return;
+  }
+  rejectTargetQuoteId = qId;
+  isRejectModalOpen = true;
+  renderModals();
+}
+
+function closeRejectModal() {
+  rejectTargetQuoteId = null;
+  isRejectModalOpen = false;
+  renderModals();
+}
+
+function submitRejectRequest(event) {
+  if (event) event.preventDefault();
+  const reason = document.getElementById('rejReason').value.trim();
+  if (!reason) {
+    alert('Mandatory Rejection Reason required! Please state why this quotation is rejected.');
+    return;
+  }
+  const q = salesQuotations.find(item => item.id === rejectTargetQuoteId);
+  if (q) {
+    q.status = 'REJECTED';
+    q.rejectionReason = reason;
+    q.rejectedBy = currentRole === 'MD' ? 'Venugopal S (MD)' : 'Anandhan P (Sales Manager)';
+    const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+    const logItem = {
+      timestamp: nowStr,
+      docRef: q.quotationNumber,
+      stage: 'Quotation Rejected',
+      actor: q.rejectedBy,
+      notes: 'Quotation rejected. Reason: "' + reason + '".',
+      attachment: null,
+    };
+    q.logs = q.logs || [];
+    q.logs.unshift(logItem);
+    systemAuditLogs.unshift(logItem);
+
+    alert('✕ Quotation ' + q.quotationNumber + ' Rejected!\nReason logged: "' + reason + '".\nNotified to Sales Team.');
+    closeRejectModal();
+    renderNavigation();
+    renderContent();
+  }
+}
+
+function openEditResubmitQuote(qId) {
+  const q = salesQuotations.find(item => item.id === qId);
+  if (!q) return;
+  editingQuoteId = qId;
+  quoteModalBOM = JSON.parse(JSON.stringify(q.items));
+  isCreateQuoteModalOpen = true;
+  renderModals();
+}
+
+// -------------------------------------------------------------
+// INDUSTRIAL WORKFLOW 1: SHARE QUOTATION WITH CUSTOMER IN MAIL
+// -------------------------------------------------------------
+function openShareEmailModal(qId) {
+  shareEmailTargetQuoteId = qId;
+  isShareEmailModalOpen = true;
+  renderModals();
+}
+
+function closeShareEmailModal() {
+  shareEmailTargetQuoteId = null;
+  isShareEmailModalOpen = false;
+  renderModals();
+}
+
+function submitShareEmail(event) {
+  if (event) event.preventDefault();
+  const q = salesQuotations.find(item => item.id === shareEmailTargetQuoteId);
+  if (!q) return;
+
+  const toEmail = document.getElementById('mailTo').value.trim();
+  const subject = document.getElementById('mailSubject').value.trim();
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+
+  q.status = 'SHARED_WITH_CUSTOMER';
+  q.emailDispatchedAt = nowStr;
+  q.emailRecipient = toEmail;
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: q.quotationNumber,
+    stage: 'Shared with Customer in Mail',
+    actor: currentRole === 'MD' ? 'Venugopal S (MD)' : 'Suresh Kumar (Sales Executive)',
+    notes: 'Quotation official PDF shared with customer (' + toEmail + '). Subject: ' + subject,
+    attachment: q.quotationNumber.replace(/\//g, '-') + '.pdf',
+  };
+  q.logs = q.logs || [];
+  q.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('📧 Quotation Sent to Customer Successfully!\nRecipient: ' + toEmail + '\nAttached: ' + logItem.attachment + '\nLogged in Lifecycle Audit Trail.');
+  closeShareEmailModal();
+  renderNavigation();
+  renderContent();
+}
+
+// -------------------------------------------------------------
+// INDUSTRIAL WORKFLOW 2: CLIENT REVISION REQUEST (BECOMES VERSION 2)
+// -------------------------------------------------------------
+function openClientRevisionModal(qId) {
+  clientRevisionTargetQuoteId = qId;
+  isClientRevisionModalOpen = true;
+  renderModals();
+}
+
+function closeClientRevisionModal() {
+  clientRevisionTargetQuoteId = null;
+  isClientRevisionModalOpen = false;
+  renderModals();
+}
+
+function submitClientRevision(event) {
+  if (event) event.preventDefault();
+  const notes = document.getElementById('clientRevNotes').value.trim();
+  if (!notes) {
+    alert('Please enter client revision notes.');
+    return;
+  }
+  const q = salesQuotations.find(item => item.id === clientRevisionTargetQuoteId);
+  if (!q) return;
+
+  // RULE: Customer revision after sharing advances quotation to Version 2, Version 3, Version 4, etc.
+  q.baseQuotationNumber = q.baseQuotationNumber || q.quotationNumber.split('-V')[0].split('-R')[0];
+  q.version = (q.version || 1) + 1;
+  q.quotationNumber = q.baseQuotationNumber + '-V' + q.version;
+  q.status = 'REVISION_REQUESTED';
+  q.revisionNotes = notes;
+  q.revisionRequestedBy = 'Client (' + q.customerName + ' via Mail)';
+
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const logItem = {
+    timestamp: nowStr,
+    docRef: q.quotationNumber,
+    stage: 'Client Revision Requested (V' + q.version + ')',
+    actor: 'Client (' + q.customerName + ')',
+    notes: 'Client requested commercial/technical revision after review: "' + notes + '". Quotation ID advanced to Version ' + q.version + ' (' + q.quotationNumber + ').',
+    attachment: null,
+  };
+  q.logs = q.logs || [];
+  q.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('🔄 Client Revision Recorded!\nQuotation ID is now: ' + q.quotationNumber + ' (Version ' + q.version + ').\nAppears in Sales User To-Do list for editing & resubmission for approval.');
+  closeClientRevisionModal();
+  renderNavigation();
+  renderContent();
+}
+
+// -------------------------------------------------------------
+// INDUSTRIAL WORKFLOW 3: CLIENT SHARED PO & ATTACH PO FILE
+// -------------------------------------------------------------
+function openRecordPOModal(qId) {
+  recordPOTargetQuoteId = qId;
+  attachedPOFileName = 'PO_SALEM_STEEL_8941.pdf';
+  attachedPOFileSize = '245 KB';
+  isRecordPOModalOpen = true;
+  renderModals();
+}
+
+function closeRecordPOModal() {
+  recordPOTargetQuoteId = null;
+  isRecordPOModalOpen = false;
+  renderModals();
+}
+
+function handlePOFileUpload(event) {
+  const file = event.target.files[0];
+  if (file) {
+    attachedPOFileName = file.name;
+    attachedPOFileSize = (file.size / 1024).toFixed(1) + ' KB';
+    const tag = document.getElementById('poFileAttachmentTag');
+    if (tag) {
+      tag.innerHTML = `
+        <span class="px-3 py-1 bg-emerald-100 text-emerald-900 rounded-lg font-bold border border-emerald-300 flex items-center space-x-1.5">
+          <i class="fa-solid fa-paperclip text-emerald-600"></i>
+          <span>${attachedPOFileName} (${attachedPOFileSize})</span>
+          <span class="text-emerald-600 ml-1">✓ Attached</span>
+        </span>
+      `;
+    }
+  }
+}
+
+function attachSamplePOFile(name, size) {
+  attachedPOFileName = name;
+  attachedPOFileSize = size;
+  const tag = document.getElementById('poFileAttachmentTag');
+  if (tag) {
+    tag.innerHTML = `
+      <span class="px-3 py-1 bg-emerald-100 text-emerald-900 rounded-lg font-bold border border-emerald-300 flex items-center space-x-1.5">
+        <i class="fa-solid fa-paperclip text-emerald-600"></i>
+        <span>${attachedPOFileName} (${attachedPOFileSize})</span>
+        <span class="text-emerald-600 ml-1">✓ Attached</span>
+      </span>
+    `;
+  }
+}
+
+function submitCustomerPO(event) {
+  if (event) event.preventDefault();
+  const q = salesQuotations.find(item => item.id === recordPOTargetQuoteId);
+  if (!q) return;
+
+  const poNumber = document.getElementById('custPoNumber').value.trim();
+  const poDate = document.getElementById('custPoDate').value;
+  const poValue = parseFloat(document.getElementById('custPoValue').value) || q.grandTotal;
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+
+  if (!poNumber) {
+    alert('Please enter Customer PO Number.');
+    return;
+  }
+
+  q.clientPo = {
+    poNumber: poNumber,
+    poDate: poDate,
+    poValue: poValue,
+    attachedFileName: attachedPOFileName || ('PO_' + q.customerName.replace(/[^A-Za-z0-9]/g, '_').slice(0, 12).toUpperCase() + '.pdf'),
+    attachedFileSize: attachedPOFileSize || '245 KB',
+    attachedAt: nowStr,
+  };
+  q.status = 'CLIENT_PO_RECEIVED';
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: q.quotationNumber,
+    stage: 'Client Shared PO & Attached File',
+    actor: 'Customer (' + q.customerName + ')',
+    notes: 'Customer approved & shared PO #' + poNumber + ' dated ' + poDate + ' for ₹' + poValue.toLocaleString('en-IN') + '. File attached: ' + q.clientPo.attachedFileName,
+    attachment: q.clientPo.attachedFileName,
+  };
+  q.logs = q.logs || [];
+  q.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('📥 Client PO Recorded & File Attached!\nPO Number: ' + poNumber + '\nDocument: ' + q.clientPo.attachedFileName + '\nReady to generate Sales Order with ZERO manual data entry.');
+  closeRecordPOModal();
+  renderNavigation();
+  renderContent();
+}
+
+// -------------------------------------------------------------
+// INDUSTRIAL WORKFLOW 4: ZERO MANUAL ENTRY AUTO SALES ORDER GENERATOR
+// -------------------------------------------------------------
+function autoGenerateSalesOrder(qId) {
+  const q = salesQuotations.find(item => item.id === qId);
+  if (!q) return;
+  if (!q.clientPo) {
+    alert('Cannot generate Sales Order: Client PO details and attachment have not been recorded yet.');
+    return;
+  }
+
+  const baseNum = (q.baseQuotationNumber || q.quotationNumber).split('/').pop().replace(/-V\d+/, '');
+  const soNumber = 'ELC/SO/2026-27/' + baseNum;
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+
+  // ZERO DATA ENTRY: EVERYTHING FETCHED FROM QUOTATION AND PO
+  const newSO = {
+    id: 'so-' + Date.now().toString().slice(-4),
+    soNumber: soNumber,
+    date: new Date().toISOString().split('T')[0],
+    quoteRef: q.quotationNumber,
+    quoteId: q.id,
+    poNumber: q.clientPo.poNumber,
+    poDate: q.clientPo.poDate,
+    poValue: q.clientPo.poValue,
+    attachedFileName: q.clientPo.attachedFileName,
+    attachedFileSize: q.clientPo.attachedFileSize,
+    customerName: q.customerName,
+    contactPerson: q.contactPerson,
+    phone: q.phone,
+    email: q.email,
+    billingAddress: q.siteAddress,
+    shippingAddress: q.siteAddress,
+    customerGstin: q.gstin,
+    customerPan: q.gstin ? q.gstin.slice(2, 12) : 'AABCS8891J',
+    companyGstin: COMPANY.gstin,
+    companyBank: 'Indian Bank, Barur Branch, A/C: 6662833298, IFSC: IDIB000B012',
+    items: JSON.parse(JSON.stringify(q.items)),
+    subtotal: q.subtotal,
+    cgst: q.cgst,
+    sgst: q.sgst,
+    igst: q.igst,
+    grandTotal: q.grandTotal,
+    paymentTerms: q.paymentTerms,
+    deliveryPeriod: q.deliveryPeriod,
+    checklist: {
+      customerDetailsVerified: false,
+      bankDetailsVerified: false,
+      gstDetailsVerified: false,
+      verifiedBy: null,
+      verifiedAt: null,
+    },
+    status: 'PENDING_FINANCE_APPROVAL',
+    financeApprovedBy: null,
+    financeApprovedAt: null,
+    assignedCoordinator: 'Karthikeyan M (Sales Coordinator)',
+    coordinatorActions: {
+      materialRequisitionRaised: false,
+      productionScheduled: false,
+      serviceScheduled: false,
+    },
+    logs: [
+      {
+        timestamp: nowStr,
+        stage: 'Sales Order Auto-Generated',
+        actor: 'System Auto-Engine',
+        notes: 'Sales Order auto-generated with ZERO manual entry from Quotation ' + q.quotationNumber + ' and Client PO ' + q.clientPo.poNumber + '.',
+        attachment: q.clientPo.attachedFileName,
+      }
+    ],
+  };
+
+  q.status = 'SO_CREATED';
+  salesOrders.unshift(newSO);
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: newSO.soNumber,
+    stage: 'Sales Order Auto-Generated (Zero Entry)',
+    actor: 'System Auto-Engine',
+    notes: 'Zero manual data entry: customer details, Indian Bank Barur info, BOM items, and PO #' + newSO.poNumber + ' (' + newSO.attachedFileName + ') automatically populated.',
+    attachment: newSO.attachedFileName,
+  };
+  systemAuditLogs.unshift(logItem);
+
+  activeSalesSubTab = 'orders';
+  alert('⚡ Sales Order ' + newSO.soNumber + ' Created Automatically!\nZero manual data entry: Customer, BOM line items, Indian Bank details, and Client PO (' + newSO.poNumber + ') automatically fetched.\nOrder forwarded to Finance User (Srinivasan R) for customer, bank, and GST compliance verification and sign-off.');
+  renderNavigation();
+  renderContent();
+}
+
+// -------------------------------------------------------------
+// INDUSTRIAL WORKFLOW 5: CHECK CUSTOMER, BANK & GST DETAILS
+// -------------------------------------------------------------
+function openSOChecklistModal(soId) {
+  if (currentRole !== 'FINANCE_USER' && currentRole !== 'MD') {
+    alert('Access Denied: Verifying customer KYC, Indian Bank accounts, and GST compliance is reserved strictly for Finance User (Srinivasan R).');
+    return;
+  }
+  soChecklistTargetSOId = soId;
+  isSOChecklistModalOpen = true;
+  renderModals();
+}
+
+function closeSOChecklistModal() {
+  soChecklistTargetSOId = null;
+  isSOChecklistModalOpen = false;
+  renderModals();
+}
+
+function submitSOChecklist(event) {
+  if (event) event.preventDefault();
+  const so = salesOrders.find(item => item.id === soChecklistTargetSOId);
+  if (!so) return;
+
+  if (currentRole !== 'FINANCE_USER' && currentRole !== 'MD') {
+    alert('Access Denied: Only Finance User (Srinivasan R) can verify and sign off Sales Orders.');
+    return;
+  }
+
+  const chkCust = document.getElementById('chkCustomerDetails').checked;
+  const chkBank = document.getElementById('chkBankDetails').checked;
+  const chkGst = document.getElementById('chkGstDetails').checked;
+
+  if (!chkCust || !chkBank || !chkGst) {
+    alert('Please verify all 3 mandatory compliance checks (Customer KYC, Indian Bank Barur A/C 6662833298, and 15-character GSTIN) before sign-off.');
+    return;
+  }
+
+  // Save all Finance-edited fields back to Sales Order data model
+  const editCust = document.getElementById('soEditCustomerName');
+  if (editCust) so.customerName = editCust.value.trim();
+  const editContact = document.getElementById('soEditContactPerson');
+  if (editContact) so.contactPerson = editContact.value.trim();
+  const editPhone = document.getElementById('soEditPhone');
+  if (editPhone) so.phone = editPhone.value.trim();
+  const editEmail = document.getElementById('soEditEmail');
+  if (editEmail) so.email = editEmail.value.trim();
+  const editShipping = document.getElementById('soEditShippingAddress');
+  if (editShipping) so.shippingAddress = editShipping.value.trim();
+  const editBilling = document.getElementById('soEditBillingAddress');
+  if (editBilling) so.billingAddress = editBilling.value.trim();
+  const editPoNum = document.getElementById('soEditPoNumber');
+  if (editPoNum) so.poNumber = editPoNum.value.trim();
+  const editPoDate = document.getElementById('soEditPoDate');
+  if (editPoDate) so.poDate = editPoDate.value;
+  const editCustGstin = document.getElementById('soEditCustomerGstin');
+  if (editCustGstin) so.customerGstin = editCustGstin.value.trim().toUpperCase();
+  const editCompGstin = document.getElementById('soEditCompanyGstin');
+  if (editCompGstin) so.companyGstin = editCompGstin.value.trim().toUpperCase();
+  const editBankName = document.getElementById('soEditBankName');
+  const editBankBranch = document.getElementById('soEditBankBranch');
+  const editBankAcct = document.getElementById('soEditBankAccount');
+  const editBankIfsc = document.getElementById('soEditBankIfsc');
+  if (editBankName && editBankAcct && editBankIfsc) {
+    so.companyBank = editBankName.value.trim() + ', ' + (editBankBranch ? editBankBranch.value.trim() : '') + ' (A/C: ' + editBankAcct.value.trim() + ', IFSC: ' + editBankIfsc.value.trim() + ')';
+  }
+  const editDoc = document.getElementById('soEditAttachedDoc');
+  if (editDoc) so.attachedFileName = editDoc.value.trim();
+
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const financeUser = currentRole === 'MD' ? 'Venugopal S (MD)' : 'Srinivasan R (Finance User)';
+
+  so.checklist.customerDetailsVerified = true;
+  so.checklist.bankDetailsVerified = true;
+  so.checklist.gstDetailsVerified = true;
+  so.checklist.verifiedBy = financeUser;
+  so.checklist.verifiedAt = nowStr;
+  so.financeApprovedBy = financeUser;
+  so.financeApprovedAt = nowStr;
+  so.status = 'ASSIGNED_TO_SALES_COORDINATOR';
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: so.soNumber,
+    stage: 'Finance Verified, Edited & Approved',
+    actor: financeUser,
+    notes: 'Finance User verified & confirmed Customer KYC (' + so.customerName + '), Indian Bank Barur (A/C: 6662833298), and GSTIN (' + (so.customerGstin || '') + '). Details updated & Sales Order assigned to Sales Coordinator (Karthikeyan M).',
+    attachment: so.attachedFileName,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('✓ Sales Order ' + so.soNumber + ' Details Verified, Updated & Approved by Finance User!\nSigned off by ' + financeUser + '.\nSales Order is now received by Sales Coordinator (Karthikeyan M) for stores coordination & PI preparation.');
+  closeSOChecklistModal();
+  renderNavigation();
+  renderContent();
+}
+
+// -------------------------------------------------------------
+// INDUSTRIAL WORKFLOW 6: FINANCE USER VERIFICATION & APPROVAL
+// -------------------------------------------------------------
+function approveSalesOrderByFinance(soId) {
+  const so = salesOrders.find(item => item.id === soId);
+  if (!so) return;
+
+  if (currentRole !== 'FINANCE_USER' && currentRole !== 'MD' && currentRole !== 'ACCOUNTS_USER') {
+    alert('Restricted: Only Finance User (Srinivasan R) or Managing Director (Venugopal S) can approve Sales Orders for commercial execution.');
+    return;
+  }
+
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const financeUser = currentRole === 'MD' ? 'Venugopal S (MD)' : 'Srinivasan R (Finance User)';
+
+  so.status = 'ASSIGNED_TO_SALES_COORDINATOR';
+  so.financeApprovedBy = financeUser;
+  so.financeApprovedAt = nowStr;
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: so.soNumber,
+    stage: 'Finance User Approved',
+    actor: financeUser,
+    notes: 'Finance verification signed off. Verified Customer KYC, Indian Bank Barur A/C 6662833298, GST 18%, and PO attachment (' + so.attachedFileName + '). Sales Order received by Sales Coordinator (Karthikeyan M).',
+    attachment: null,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('✓ Sales Order ' + so.soNumber + ' Approved by Finance User!\nSigned off by ' + financeUser + '.\nSales Order is now received by Sales Coordinator (Karthikeyan M) for stores requisition & production scheduling.');
+  renderNavigation();
+  renderContent();
+}
+
+// -------------------------------------------------------------
+// INDUSTRIAL WORKFLOW 7: SALES COORDINATOR DOWNSTREAM ACTIONS
+// -------------------------------------------------------------
+function salesCoordinatorTriggerRequisition(soId) {
+  const so = salesOrders.find(item => item.id === soId);
+  if (!so) return;
+
+  so.coordinatorActions.materialRequisitionRaised = true;
+  const prNo = 'ELC-MREQ-2026-' + String(purchaseRequisitions.length + 15).padStart(4, '0');
+  
+  // Auto-create material requisition for stores
+  purchaseRequisitions.unshift({
+    id: 'pr-' + Date.now().toString().slice(-4),
+    prNo: prNo,
+    date: new Date().toISOString().split('T')[0],
+    itemCode: so.items[0] ? so.items[0].description.slice(0, 16) : 'BOM Components',
+    description: 'Material Requisition for ' + so.soNumber + ' (' + so.customerName + ')',
+    qty: so.items[0] ? so.items[0].qty : 1,
+    uom: 'Set',
+    purpose: 'Shop-Floor Assembly for ' + so.soNumber + ' against PO #' + so.poNumber,
+    requestedBy: 'Karthikeyan M (Sales Coordinator)',
+    status: 'RFQ_FLOATED',
+    l1Vendor: 'Schneider Electric Direct',
+    l1Rate: so.subtotal * 0.7,
+    l2Vendor: 'L&T Switchgear Distributor',
+    l2Rate: so.subtotal * 0.73,
+    l3Vendor: 'ABB Channel Partner',
+    l3Rate: so.subtotal * 0.76,
+    sanctionedPO: null,
+  });
+
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const logItem = {
+    timestamp: nowStr,
+    docRef: so.soNumber,
+    stage: 'Sales Coordinator: Stores Requisition Raised',
+    actor: 'Karthikeyan M (Sales Coordinator)',
+    notes: 'Stores Material Requisition ' + prNo + ' raised for BOM components. Requisition routed to Stores & Inventory.',
+    attachment: null,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('📦 Stores BOM Requisition ' + prNo + ' Raised!\nDispatched to Stores & Inventory for component allocation & purchase RFQs.');
+  renderNavigation();
+  renderContent();
+}
+
+function salesCoordinatorScheduleProduction(soId) {
+  const so = salesOrders.find(item => item.id === soId);
+  if (!so) return;
+
+  so.coordinatorActions.productionScheduled = true;
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const logItem = {
+    timestamp: nowStr,
+    docRef: so.soNumber,
+    stage: 'Sales Coordinator: Production Scheduled',
+    actor: 'Karthikeyan M (Sales Coordinator)',
+    notes: 'Manufacturing Job Card scheduled for panel fabrication, wiring, and busbar assembly at Hosur Works.',
+    attachment: null,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('🏭 Manufacturing Job Card Scheduled!\nAssembly and wiring line scheduled at Hosur Works for ' + so.soNumber + '.');
+  renderNavigation();
+  renderContent();
+}
+
+function salesCoordinatorScheduleService(soId) {
+  const so = salesOrders.find(item => item.id === soId);
+  if (!so) return;
+
+  so.coordinatorActions.serviceScheduled = true;
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const logItem = {
+    timestamp: nowStr,
+    docRef: so.soNumber,
+    stage: 'Sales Coordinator: Field Service Scheduled',
+    actor: 'Karthikeyan M (Sales Coordinator)',
+    notes: 'Site commissioning visit scheduled for customer ' + so.customerName + ' (' + so.shippingAddress + ').',
+    attachment: null,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('🛠️ Site Commissioning Visit Scheduled!\nField engineering team notified for site arrival at ' + so.customerName + '.');
+  renderNavigation();
+  renderContent();
+}
+
+
+// =========================================================================
+// INDUSTRIAL DISPATCH, INVOICING & LOGISTICS HANDLERS
+// =========================================================================
+
+// 1. Coordinator verifies sales order & notifies accounts
+function coordinatorVerifySalesOrder(soId) {
+  const so = salesOrders.find(item => item.id === soId);
+  if (!so) return;
+
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  so.coordinatorVerified = true;
+  so.coordinatorVerifiedAt = nowStr;
+  so.coordinatorVerifiedBy = currentRole === 'MD' ? 'Venugopal S (MD)' : 'Karthikeyan M (Sales Coordinator)';
+  so.status = 'SO_VERIFIED_BY_COORDINATOR';
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: so.soNumber,
+    stage: 'SO Verified by Coordinator',
+    actor: so.coordinatorVerifiedBy,
+    notes: 'Sales Order verified by Sales Coordinator. BOM, delivery schedule and customer PO validated. Notification dispatched to Accounts User (Deepa Sundaram) to prepare Proforma Invoice (PI).',
+    attachment: null,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('✓ Sales Order ' + so.soNumber + ' Verified by Sales Coordinator!\nNotification sent to Accounts User (Deepa Sundaram) to prepare Proforma Invoice (PI).');
+  renderNavigation();
+  renderContent();
+}
+
+// 2. Accounts user prepares Proforma Invoice (PI)
+function openCreatePIModal(soId) {
+  piTargetSOId = soId;
+  isPIModalOpen = true;
+  renderModals();
+}
+
+function closeCreatePIModal() {
+  piTargetSOId = null;
+  isPIModalOpen = false;
+  renderModals();
+}
+
+function submitCreatePI(event) {
+  if (event) event.preventDefault();
+  const so = salesOrders.find(item => item.id === piTargetSOId);
+  if (!so) return;
+
+  const piNumber = document.getElementById('piNumberInput').value.trim();
+  const piDate = document.getElementById('piDateInput').value;
+  const advanceRequired = parseFloat(document.getElementById('piAdvanceInput').value) || (so.grandTotal * 0.3);
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const accountsUser = currentRole === 'MD' ? 'Venugopal S (MD)' : 'Deepa Sundaram (Accounts User)';
+
+  const attachPdf = 'ELC-PI-2026-27-' + so.soNumber.split('/').pop() + '.pdf';
+  so.proformaInvoice = {
+    piNumber: piNumber,
+    piDate: piDate,
+    amount: so.grandTotal,
+    advanceRequired: advanceRequired,
+    generatedBy: accountsUser,
+    generatedAt: nowStr,
+    attachedPdf: attachPdf,
+  };
+  so.status = 'PROFORMA_INVOICE_GENERATED';
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: piNumber,
+    stage: 'Proforma Invoice Generated',
+    actor: accountsUser,
+    notes: 'Proforma Invoice ' + piNumber + ' prepared by Accounts for ₹' + so.grandTotal.toLocaleString('en-IN') + ' (Advance Required: ₹' + advanceRequired.toLocaleString('en-IN') + '). Forwarded to Sales Coordinator to share with customer.',
+    attachment: attachPdf,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('📄 Proforma Invoice ' + piNumber + ' Generated Successfully!\nAssigned to Sales Coordinator (Karthikeyan M) to share with customer via mail.');
+  closeCreatePIModal();
+  renderNavigation();
+  renderContent();
+}
+
+// 3. Sales Coordinator shares Proforma Invoice with Customer
+function openSharePIModal(soId) {
+  sharePITargetSOId = soId;
+  isSharePIModalOpen = true;
+  renderModals();
+}
+
+function closeSharePIModal() {
+  sharePITargetSOId = null;
+  isSharePIModalOpen = false;
+  renderModals();
+}
+
+function submitSharePI(event) {
+  if (event) event.preventDefault();
+  const so = salesOrders.find(item => item.id === sharePITargetSOId);
+  if (!so || !so.proformaInvoice) return;
+
+  const toEmail = document.getElementById('piMailTo').value.trim();
+  const subject = document.getElementById('piMailSubject').value.trim();
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const coordinator = currentRole === 'MD' ? 'Venugopal S (MD)' : 'Karthikeyan M (Sales Coordinator)';
+
+  so.piSharedWithCustomer = true;
+  so.piSharedAt = nowStr;
+  so.status = 'PI_SHARED_WITH_CUSTOMER';
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: so.proformaInvoice.piNumber,
+    stage: 'PI Shared with Customer in Mail',
+    actor: coordinator,
+    notes: 'Proforma Invoice PDF emailed to customer (' + toEmail + '). Bank details provided: Indian Bank Barur (A/C: 6662833298). Awaiting remittance confirmation.',
+    attachment: so.proformaInvoice.attachedPdf,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('📧 Proforma Invoice ' + so.proformaInvoice.piNumber + ' Emailed to Customer!\nRecipient: ' + toEmail + '\nNext Step: Confirm payment receipt with Accounts once customer remits.');
+  closeSharePIModal();
+  renderNavigation();
+  renderContent();
+}
+
+// 4. Confirm Payment Received with Accounts User
+function openConfirmPaymentModal(soId) {
+  paymentTargetSOId = soId;
+  isPaymentModalOpen = true;
+  renderModals();
+}
+
+function closeConfirmPaymentModal() {
+  paymentTargetSOId = null;
+  isPaymentModalOpen = false;
+  renderModals();
+}
+
+function submitConfirmPayment(event) {
+  if (event) event.preventDefault();
+  const so = salesOrders.find(item => item.id === paymentTargetSOId);
+  if (!so) return;
+
+  const utrNumber = document.getElementById('payUtrInput').value.trim();
+  const amount = parseFloat(document.getElementById('payAmountInput').value) || so.grandTotal;
+  const payDate = document.getElementById('payDateInput').value;
+  const mode = document.getElementById('payModeInput').value;
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const confirmedBy = currentRole === 'MD' ? 'Venugopal S (MD)' : (currentRole === 'ACCOUNTS_USER' ? 'Deepa Sundaram (Accounts)' : 'Karthikeyan M (Sales Coordinator)');
+
+  so.payment = {
+    utrNumber: utrNumber,
+    mode: mode,
+    amount: amount,
+    date: payDate,
+    bank: 'Indian Bank, Barur Branch (A/C: 6662833298)',
+    confirmedBy: confirmedBy,
+    confirmedAt: nowStr,
+  };
+  so.status = 'PAYMENT_CONFIRMED';
+
+  // Automatically record Receipt Voucher (F6) in Tally Accounts
+  const rctNo = 'RCT/26-27/' + so.soNumber.split('/').pop();
+  tallyVouchers.unshift({
+    id: 'vch-' + Date.now().toString().slice(-4),
+    no: rctNo,
+    type: 'F6 RECEIPT',
+    date: payDate,
+    party: 'Indian Bank / ' + so.customerName,
+    debit: amount,
+    credit: amount,
+    desc: 'Customer payment received against ' + so.soNumber + ' via ' + mode + ' UTR #' + utrNumber,
+  });
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: so.soNumber,
+    stage: 'Payment Received & Confirmed',
+    actor: confirmedBy,
+    notes: 'Payment of ₹' + amount.toLocaleString('en-IN') + '.00 confirmed received in Indian Bank Barur (A/C: 6662833298) via UTR #' + utrNumber + '. Receipt Voucher ' + rctNo + ' posted. Forwarded to Accounts for GST Tax Invoice.',
+    attachment: null,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('💳 Payment of ₹' + amount.toLocaleString('en-IN') + ' Confirmed!\nReceipt Voucher ' + rctNo + ' posted in Tally Accounts.\nNotification sent to Accounts User to generate GST Tax Invoice.');
+  closeConfirmPaymentModal();
+  renderNavigation();
+  renderContent();
+}
+
+// 5. Accounts User Creates Official GST Tax Invoice
+function openCreateTaxInvoiceModal(soId) {
+  taxInvoiceTargetSOId = soId;
+  isTaxInvoiceModalOpen = true;
+  renderModals();
+}
+
+function closeCreateTaxInvoiceModal() {
+  taxInvoiceTargetSOId = null;
+  isTaxInvoiceModalOpen = false;
+  renderModals();
+}
+
+function submitCreateTaxInvoice(event) {
+  if (event) event.preventDefault();
+  const so = salesOrders.find(item => item.id === taxInvoiceTargetSOId);
+  if (!so) return;
+
+  const invNumber = document.getElementById('taxInvNumberInput').value.trim();
+  const invDate = document.getElementById('taxInvDateInput').value;
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const accountsUser = currentRole === 'MD' ? 'Venugopal S (MD)' : 'Deepa Sundaram (Accounts User)';
+  const attachPdf = 'ELC-INV-2026-27-' + so.soNumber.split('/').pop() + '.pdf';
+
+  so.taxInvoice = {
+    invoiceNumber: invNumber,
+    invoiceDate: invDate,
+    taxable: so.subtotal,
+    cgst: so.cgst,
+    sgst: so.sgst,
+    total: so.grandTotal,
+    generatedBy: accountsUser,
+    generatedAt: nowStr,
+    attachedPdf: attachPdf,
+  };
+  so.status = 'TAX_INVOICE_GENERATED';
+
+  // Automatically record Sales Voucher (F8) in Tally Accounts
+  const slNo = 'SL/26-27/' + so.soNumber.split('/').pop();
+  tallyVouchers.unshift({
+    id: 'vch-' + Date.now().toString().slice(-4),
+    no: slNo,
+    type: 'F8 SALES',
+    date: invDate,
+    party: so.customerName,
+    debit: so.grandTotal,
+    credit: so.grandTotal,
+    desc: 'GST Tax Invoice ' + invNumber + ' against Sales Order ' + so.soNumber + ' (PO #' + so.poNumber + ')',
+  });
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: invNumber,
+    stage: 'GST Tax Invoice Issued (F8)',
+    actor: accountsUser,
+    notes: 'Official GST Tax Invoice ' + invNumber + ' generated for ₹' + so.grandTotal.toLocaleString('en-IN') + ' (Taxable: ₹' + so.subtotal.toLocaleString('en-IN') + ' + 18% GST). Posted to Tally F8 Sales Register. Notified Sales Coordinator to coordinate material availability with Stores.',
+    attachment: attachPdf,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('🧾 GST Tax Invoice ' + invNumber + ' Generated Successfully!\nSales Voucher ' + slNo + ' posted in Tally Accounts.\nNotification sent to Sales Coordinator to coordinate material availability with Stores.');
+  closeCreateTaxInvoiceModal();
+  renderNavigation();
+  renderContent();
+}
+
+// 6. Coordinator Coordinates with Inventory User for Material Availability
+function coordinatorRequestMaterialCheck(soId) {
+  const so = salesOrders.find(item => item.id === soId);
+  if (!so) return;
+
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const coordinator = currentRole === 'MD' ? 'Venugopal S (MD)' : 'Karthikeyan M (Sales Coordinator)';
+  so.status = 'MATERIAL_CHECK_PENDING';
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: so.soNumber,
+    stage: 'Stores Material Check Requested',
+    actor: coordinator,
+    notes: 'Sales Coordinator requested component staging, assembly completion & packaging inspection from Stores & Inventory.',
+    attachment: null,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('📦 Material Check Requested!\nNotification dispatched to Store In-charge (Inventory User) to verify component availability & staging in warehouse.');
+  renderNavigation();
+  renderContent();
+}
+
+// 6B. Inventory User Material Check Modal (3 Options: Material Available, In Transit, Need to Purchase)
+function openMaterialCheckModal(soId) {
+  materialCheckTargetSOId = soId;
+  isMaterialCheckModalOpen = true;
+  renderModals();
+}
+
+function closeMaterialCheckModal() {
+  materialCheckTargetSOId = null;
+  isMaterialCheckModalOpen = false;
+  renderModals();
+}
+
+// Option A: Material Available -> Move to next dispatch process
+function inventoryConfirmMaterialAvailable(soId) {
+  const so = salesOrders.find(item => item.id === (soId || materialCheckTargetSOId));
+  if (!so) return;
+
+  const locElem = document.getElementById('matAvailLocation');
+  const stagingLoc = (locElem && locElem.value.trim()) ? locElem.value.trim() : 'Finished Goods Bay 2, Hosur Works';
+  const packElem = document.getElementById('matAvailPackaging');
+  const packType = (packElem && packElem.value.trim()) ? packElem.value.trim() : 'Heavy Seaworthy Wooden Crate';
+
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const storeUser = currentRole === 'MD' ? 'Venugopal S (MD)' : 'Store In-charge (Inventory User)';
+
+  so.materialAvailability = {
+    status: 'AVAILABLE',
+    available: true,
+    location: stagingLoc,
+    packaging: packType,
+    confirmedBy: storeUser,
+    confirmedAt: nowStr,
+  };
+  so.status = 'MATERIAL_AVAILABLE_FOR_DISPATCH';
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: so.soNumber,
+    stage: 'Materials Confirmed Available (Option A)',
+    actor: storeUser,
+    notes: 'Components verified in stores and staged at ' + stagingLoc + ' (' + packType + '). Sales Coordinator notified to create Dispatch Request.',
+    attachment: null,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('✓ Material Available & Staged!\nLocation: ' + stagingLoc + '\nSales Coordinator (Karthikeyan M) notified in To-Do list to create Dispatch Request.');
+  closeMaterialCheckModal();
+  renderNavigation();
+  renderContent();
+}
+
+// Option B: Material In-Transit -> Already purchased, notify coordinator once received in stock
+function submitMaterialInTransit(soId) {
+  const so = salesOrders.find(item => item.id === (soId || materialCheckTargetSOId));
+  if (!so) return;
+
+  const carrierElem = document.getElementById('matTransitCarrier');
+  const carrier = (carrierElem && carrierElem.value.trim()) ? carrierElem.value.trim() : 'VRL Logistics Limited';
+  const lrElem = document.getElementById('matTransitLr');
+  const lrRef = (lrElem && lrElem.value.trim()) ? lrElem.value.trim() : 'TRK-IN-88910';
+  const dateElem = document.getElementById('matTransitDate');
+  const expDate = (dateElem && dateElem.value) ? dateElem.value : new Date().toISOString().slice(0, 10);
+
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const storeUser = currentRole === 'MD' ? 'Venugopal S (MD)' : 'Store In-charge (Inventory User)';
+
+  so.materialAvailability = {
+    status: 'IN_TRANSIT',
+    carrier: carrier,
+    trackingRef: lrRef,
+    expectedDate: expDate,
+    markedBy: storeUser,
+    markedAt: nowStr,
+  };
+  so.status = 'MATERIAL_IN_TRANSIT';
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: so.soNumber,
+    stage: 'Material In-Transit (Option B)',
+    actor: storeUser,
+    notes: 'Material already purchased, currently in transit via ' + carrier + ' (Ref/LR: ' + lrRef + '). Expected delivery: ' + expDate + '. Awaiting arrival at Hosur Works stores.',
+    attachment: null,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('🚚 Material Marked In-Transit!\nCarrier: ' + carrier + ' (Ref: ' + lrRef + ')\nInventory User To-Do list will prompt to inward into stock and notify Sales Coordinator once delivery arrives.');
+  closeMaterialCheckModal();
+  renderNavigation();
+  renderContent();
+}
+
+// Inward in-transit stock when received
+function inventoryReceiveTransitStock(soId) {
+  const so = salesOrders.find(item => item.id === soId);
+  if (!so) return;
+
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const storeUser = currentRole === 'MD' ? 'Venugopal S (MD)' : 'Store In-charge (Inventory User)';
+
+  so.materialAvailability = so.materialAvailability || {};
+  so.materialAvailability.status = 'AVAILABLE';
+  so.materialAvailability.available = true;
+  so.materialAvailability.receivedAt = nowStr;
+  so.materialAvailability.location = 'Finished Goods Bay 2, Hosur Works';
+  so.status = 'MATERIAL_AVAILABLE_FOR_DISPATCH';
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: so.soNumber,
+    stage: 'In-Transit Material Inwarded & Stock Added',
+    actor: storeUser,
+    notes: 'In-transit shipment received at Hosur Works stores, inspection passed, and stock staged in Bay 2. Sales Coordinator notified to create Dispatch Request.',
+    attachment: null,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('✓ In-Transit Material Received & Inwarded!\nAdded to Hosur Works finished stock in Bay 2.\nSales Coordinator (Karthikeyan M) notified in To-Do list to proceed with Dispatch Request.');
+  renderNavigation();
+  renderContent();
+}
+
+// Option C: Need to Purchase -> Create Purchase Indent and notify Purchase User
+function submitMaterialPurchaseIndent(soId) {
+  const so = salesOrders.find(item => item.id === (soId || materialCheckTargetSOId));
+  if (!so) return;
+
+  const noElem = document.getElementById('matIndentNo');
+  const indentNo = (noElem && noElem.value.trim()) ? noElem.value.trim() : ('IND-2026-' + so.soNumber.split('/').pop());
+  const itemElem = document.getElementById('matIndentItem');
+  const reqItem = (itemElem && itemElem.value.trim()) ? itemElem.value.trim() : (so.items[0] ? so.items[0].description : 'BOM Switchgear');
+  const qtyElem = document.getElementById('matIndentQty');
+  const reqQty = (qtyElem && parseInt(qtyElem.value)) ? parseInt(qtyElem.value) : 1;
+  const priElem = document.getElementById('matIndentPriority');
+  const priority = (priElem && priElem.value) ? priElem.value : 'CRITICAL';
+
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const storeUser = currentRole === 'MD' ? 'Venugopal S (MD)' : 'Store In-charge (Inventory User)';
+
+  // Auto-inject indent into purchaseRequisitions
+  purchaseRequisitions.unshift({
+    id: 'pr-' + Date.now().toString().slice(-4),
+    prNo: indentNo,
+    date: nowStr.slice(0, 10),
+    itemCode: (so.items[0] ? so.items[0].description.slice(0, 16) : 'BOM'),
+    description: 'Procurement Indent for ' + so.soNumber + ' (' + so.customerName + '): ' + reqItem,
+    qty: reqQty,
+    uom: (so.items[0] ? so.items[0].uom : 'Set'),
+    purpose: 'Urgent Stores Indent for SO ' + so.soNumber + ' against PO #' + so.poNumber,
+    requestedBy: storeUser,
+    status: 'RFQ_FLOATED',
+    priority: priority,
+    l1Vendor: 'Schneider Electric Direct',
+    l1Rate: (so.subtotal * 0.7),
+    l2Vendor: 'L&T Switchgear Distributor',
+    l2Rate: (so.subtotal * 0.73),
+    l3Vendor: 'ABB Channel Partner',
+    l3Rate: (so.subtotal * 0.76),
+    linkedSoId: so.id,
+    linkedSoNumber: so.soNumber,
+  });
+
+  so.materialAvailability = {
+    status: 'INDENT_RAISED',
+    indentNo: indentNo,
+    item: reqItem,
+    qty: reqQty,
+    priority: priority,
+    notifiedTo: 'Prakash S (Purchase Executive)',
+    raisedAt: nowStr,
+  };
+  so.status = 'MATERIAL_PURCHASE_INDENT_RAISED';
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: so.soNumber,
+    stage: 'Purchase Indent Raised (Option C)',
+    actor: storeUser,
+    notes: 'Stores created Purchase Indent ' + indentNo + ' for ' + reqQty + 'x ' + reqItem + '. Notification dispatched to Purchase Executive (Prakash S) in his To-Do list.',
+    attachment: null,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('🛒 Purchase Indent ' + indentNo + ' Created!\nNotification dispatched to Purchase Executive (Prakash S) in his To-Do list to procure required products.');
+  closeMaterialCheckModal();
+  renderNavigation();
+  renderContent();
+}
+
+// Purchase User fulfills the indent and marks items in-transit
+function purchaseUserFulfillIndent(soId) {
+  const so = salesOrders.find(item => item.id === soId);
+  if (!so) return;
+
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const purchUser = currentRole === 'MD' ? 'Venugopal S (MD)' : 'Prakash S (Purchase Executive)';
+  const poNum = 'FQPO2526-' + String(purchaseRequisitions.length + 1).padStart(2, '0');
+
+  // Mark linked PR sanctioned
+  const pr = purchaseRequisitions.find(p => p.linkedSoId === soId || p.prNo === (so.materialAvailability && so.materialAvailability.indentNo));
+  if (pr) {
+    pr.status = 'PO_SANCTIONED';
+    pr.sanctionedPO = poNum;
+  }
+
+  so.status = 'MATERIAL_IN_TRANSIT';
+  so.materialAvailability = {
+    status: 'IN_TRANSIT',
+    carrier: 'Supplier Express Transport',
+    trackingRef: poNum + '-TRK',
+    expectedDate: new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10),
+    sanctionedBy: purchUser,
+    sanctionedAt: nowStr,
+  };
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: so.soNumber,
+    stage: 'PO Sanctioned against Indent',
+    actor: purchUser,
+    notes: 'Purchase Executive sanctioned PO ' + poNum + ' against Indent. Components ordered from L1 supplier and dispatched in transit to Hosur Works stores.',
+    attachment: null,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('✓ Purchase Order ' + poNum + ' Sanctioned!\nMaterials ordered and now in transit to Hosur Works stores.\nStore In-charge notified in To-Do list to inward upon arrival.');
+  renderNavigation();
+  renderContent();
+}
+
+// Compatibility wrapper: executes Option A (Material Available)
+function inventoryConfirmMaterialAvailability(soId) {
+  inventoryConfirmMaterialAvailable(soId);
+}
+
+// 7. Sales Coordinator Creates Dispatch Request -> Shared to Logistics User
+function openCreateDRModal(soId) {
+  drTargetSOId = soId;
+  isDRModalOpen = true;
+  renderModals();
+}
+
+function closeCreateDRModal() {
+  drTargetSOId = null;
+  isDRModalOpen = false;
+  renderModals();
+}
+
+function submitCreateDR(event) {
+  if (event) event.preventDefault();
+  const so = salesOrders.find(item => item.id === drTargetSOId);
+  if (!so) return;
+
+  const drNumber = document.getElementById('drNumberInput').value.trim();
+  const packages = document.getElementById('drPackagesInput').value.trim();
+  const weight = document.getElementById('drWeightInput').value.trim();
+  const instructions = document.getElementById('drInstructionsInput').value.trim();
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const coordinator = currentRole === 'MD' ? 'Venugopal S (MD)' : 'Karthikeyan M (Sales Coordinator)';
+
+  so.dispatchRequest = {
+    drNumber: drNumber,
+    packages: packages,
+    weight: weight,
+    instructions: instructions,
+    requestedBy: coordinator,
+    requestedAt: nowStr,
+  };
+  so.status = 'DISPATCH_REQUESTED';
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: drNumber,
+    stage: 'Dispatch Request Created',
+    actor: coordinator,
+    notes: 'Dispatch Request ' + drNumber + ' created (' + packages + ', ' + weight + '). Routed to Logistics Desk (Murugan V) to book transport & arrange Lorry Receipt (LR).',
+    attachment: null,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('🚚 Dispatch Request ' + drNumber + ' Created!\nRouted to Logistics Desk (Murugan V) to arrange transporter & submit LR document.');
+  closeCreateDRModal();
+  renderNavigation();
+  renderContent();
+}
+
+// 8. Logistics User Submits Dispatch Details & Uploads LR Document -> Shared to Sales Coordinator
+function openLogisticsDispatchModal(soId) {
+  logisticsTargetSOId = soId;
+  attachedLRFileName = 'LR_VRL_LOGISTICS_88410.pdf';
+  attachedLRFileSize = '185 KB';
+  isLogisticsModalOpen = true;
+  renderModals();
+}
+
+function closeLogisticsDispatchModal() {
+  logisticsTargetSOId = null;
+  isLogisticsModalOpen = false;
+  renderModals();
+}
+
+function handleLRFileUpload(event) {
+  const file = event.target.files[0];
+  if (file) {
+    attachedLRFileName = file.name;
+    attachedLRFileSize = (file.size / 1024).toFixed(1) + ' KB';
+    const tag = document.getElementById('lrFileAttachmentTag');
+    if (tag) {
+      tag.innerHTML = `
+        <span class="px-3 py-1 bg-emerald-100 text-emerald-900 rounded-lg font-bold border border-emerald-300 flex items-center space-x-1.5">
+          <i class="fa-solid fa-paperclip text-emerald-600"></i>
+          <span>${attachedLRFileName} (${attachedLRFileSize})</span>
+          <span class="text-emerald-600 ml-1">✓ Attached</span>
+        </span>
+      `;
+    }
+  }
+}
+
+function attachSampleLRFile(name, size) {
+  attachedLRFileName = name;
+  attachedLRFileSize = size;
+  const tag = document.getElementById('lrFileAttachmentTag');
+  if (tag) {
+    tag.innerHTML = `
+      <span class="px-3 py-1 bg-emerald-100 text-emerald-900 rounded-lg font-bold border border-emerald-300 flex items-center space-x-1.5">
+        <i class="fa-solid fa-paperclip text-emerald-600"></i>
+        <span>${attachedLRFileName} (${attachedLRFileSize})</span>
+        <span class="text-emerald-600 ml-1">✓ Attached</span>
+      </span>
+    `;
+  }
+}
+
+function submitLogisticsDispatch(event) {
+  if (event) event.preventDefault();
+  const so = salesOrders.find(item => item.id === logisticsTargetSOId);
+  if (!so) return;
+
+  const transporter = document.getElementById('logTransporterInput').value.trim();
+  const vehicleNo = document.getElementById('logVehicleInput').value.trim();
+  const lrNumber = document.getElementById('logLrNumberInput').value.trim();
+  const lrDate = document.getElementById('logLrDateInput').value;
+  const driverName = document.getElementById('logDriverNameInput').value.trim();
+  const driverPhone = document.getElementById('logDriverPhoneInput').value.trim();
+  const ewayBill = document.getElementById('logEwayBillInput').value.trim();
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const logisticsUser = currentRole === 'MD' ? 'Venugopal S (MD)' : 'Murugan V (Logistics Desk)';
+
+  so.logisticsDispatch = {
+    transporter: transporter,
+    vehicleNo: vehicleNo,
+    lrNumber: lrNumber,
+    lrDate: lrDate,
+    driverName: driverName,
+    driverPhone: driverPhone,
+    ewayBill: ewayBill,
+    attachedDoc: attachedLRFileName || 'LR_DOCUMENT.pdf',
+    submittedBy: logisticsUser,
+    submittedAt: nowStr,
+  };
+  so.status = 'DISPATCHED_PENDING_CLIENT_INTIMATION';
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: lrNumber,
+    stage: 'Consignment Dispatched (LR Generated)',
+    actor: logisticsUser,
+    notes: 'Transport arranged via ' + transporter + ' (Vehicle: ' + vehicleNo + ', Driver: ' + driverName + ' ' + driverPhone + '). LR #' + lrNumber + ' and E-way bill #' + ewayBill + ' generated. LR document attached. Handed over to Sales Coordinator.',
+    attachment: so.logisticsDispatch.attachedDoc,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('🚛 Dispatch Details & LR Document Submitted!\nConsignment handed over to Sales Coordinator (Karthikeyan M) to share with customer via mail.');
+  closeLogisticsDispatchModal();
+  renderNavigation();
+  renderContent();
+}
+
+// 9. Sales Coordinator Shares Dispatch Details & LR with Customer in Mail
+function openShareDispatchModal(soId) {
+  shareDispatchTargetSOId = soId;
+  isShareDispatchModalOpen = true;
+  renderModals();
+}
+
+function closeShareDispatchModal() {
+  shareDispatchTargetSOId = null;
+  isShareDispatchModalOpen = false;
+  renderModals();
+}
+
+function submitShareDispatch(event) {
+  if (event) event.preventDefault();
+  const so = salesOrders.find(item => item.id === shareDispatchTargetSOId);
+  if (!so || !so.logisticsDispatch) return;
+
+  const toEmail = document.getElementById('dispMailTo').value.trim();
+  const subject = document.getElementById('dispMailSubject').value.trim();
+  const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const coordinator = currentRole === 'MD' ? 'Venugopal S (MD)' : 'Karthikeyan M (Sales Coordinator)';
+
+  so.dispatchSharedWithCustomer = true;
+  so.dispatchNotifiedAt = nowStr;
+  so.status = 'COMPLETED_DISPATCHED';
+
+  const logItem = {
+    timestamp: nowStr,
+    docRef: so.soNumber,
+    stage: 'Dispatch & LR Shared with Customer',
+    actor: coordinator,
+    notes: 'Dispatch intimation, Lorry Receipt (LR #' + so.logisticsDispatch.lrNumber + '), driver contact (+91 ' + so.logisticsDispatch.driverPhone + '), and Tax Invoice emailed to customer (' + toEmail + '). Consignment in transit.',
+    attachment: so.logisticsDispatch.attachedDoc,
+  };
+  so.logs = so.logs || [];
+  so.logs.unshift(logItem);
+  systemAuditLogs.unshift(logItem);
+
+  alert('📧 Dispatch Details & LR Document Emailed to Customer (' + toEmail + ') Successfully!\nEntire order & logistics lifecycle complete!');
+  closeShareDispatchModal();
+  renderNavigation();
+  renderContent();
+}
+
+function setSalesSubTab(tab) {
+  activeSalesSubTab = tab;
+  renderContent();
+}
+
+function setCrmLeadSearch(query) {
+  crmLeadSearchQuery = query;
+  renderContent();
+}
+
+function setCrmLeadStatusFilter(status) {
+  crmLeadStatusFilter = status;
+  renderContent();
+}
+
+function setSalesQuoteSearch(query) {
+  salesQuoteSearchQuery = query;
+  renderContent();
+}
+
+function setSalesQuoteStatusFilter(status) {
+  salesQuoteStatusFilter = status;
+  renderContent();
+}
+
+function setSalesOrderSearch(query) {
+  salesOrderSearchQuery = query;
+  renderContent();
+}
+
+// Backward Compatibility Wrappers for Older Workflows
+function markQuotationClientApproved(qId) {
+  const q = salesQuotations.find(item => item.id === qId);
+  if (q) {
+    if (!q.clientPo) {
+      q.clientPo = {
+        poNumber: 'PO/CLIENT/' + q.id.slice(-4),
+        poDate: new Date().toISOString().split('T')[0],
+        poValue: q.grandTotal,
+        attachedFileName: 'PO_' + q.customerName.replace(/[^A-Za-z0-9]/g, '_').slice(0, 10) + '.pdf',
+        attachedFileSize: '210 KB',
+        attachedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
+      };
+    }
+    q.status = 'CLIENT_PO_RECEIVED';
+    alert('✓ Client PO confirmed for ' + q.quotationNumber + '!\nReady to auto-generate Sales Order.');
+    renderNavigation();
+    renderContent();
+  }
+}
+
+function createIWOFromQuote(qId) {
+  autoGenerateSalesOrder(qId);
+}
+
+function openQuotePrintPreview(qId) {
+  currentModule = 'sales';
+  previewQuoteId = qId;
+  renderNavigation();
+  renderContent();
+}
+
+function closeQuotePrintPreview() {
+  previewQuoteId = null;
+  renderContent();
+}
+
+// =============================================================
+// QUOTATION BUILDER BOM FUNCTIONS
+// =============================================================
+
+function openCreateQuoteModal() {
+  editingQuoteId = null;
+  quoteModalBOM = [
+    { itemNo: 1, description: 'Main Incomer ACB Panel 1600A 50kA Drawout', hsnCode: '85372000', qty: 1, uom: 'Set', rate: 195000, amount: 195000 },
+    { itemNo: 2, description: 'Outgoing Feeder MCCB 400A 4P 50kA Module', hsnCode: '85372000', qty: 2, uom: 'Nos', rate: 33600, amount: 67200 },
+  ];
+  isCreateQuoteModalOpen = true;
+  renderModals();
+}
+
+function openCreateQuoteForCustomer(name, contact, phone, email, gstin, address) {
+  editingQuoteId = null;
+  quoteModalBOM = [
+    { itemNo: 1, description: 'Industrial Control Switchboard Panel Scope', hsnCode: '85372000', qty: 1, uom: 'Set', rate: 150000, amount: 150000 },
+  ];
+  isCreateQuoteModalOpen = true;
+  currentModule = 'sales';
+  renderNavigation();
+  renderContent();
+  renderModals();
+
+  setTimeout(() => {
+    if (document.getElementById('qCustName')) document.getElementById('qCustName').value = name || '';
+    if (document.getElementById('qContact')) document.getElementById('qContact').value = contact || '';
+    if (document.getElementById('qPhone')) document.getElementById('qPhone').value = phone || '';
+    if (document.getElementById('qEmail')) document.getElementById('qEmail').value = email || '';
+    if (document.getElementById('qGstin')) document.getElementById('qGstin').value = gstin || '';
+    if (document.getElementById('qAddress')) document.getElementById('qAddress').value = address || '';
+  }, 50);
+}
+
+function closeCreateQuoteModal() {
+  isCreateQuoteModalOpen = false;
+  editingQuoteId = null;
+  renderModals();
+}
+
+function addQuoteBOMRow() {
+  const nextNo = quoteModalBOM.length + 1;
+  quoteModalBOM.push({
+    itemNo: nextNo,
+    description: 'Electrical Control Component / Spares',
+    hsnCode: '85372000',
+    qty: 1,
+    uom: 'Nos',
+    rate: 5000,
+    amount: 5000,
+  });
+  renderModals();
+}
+
+function removeQuoteBOMRow(idx) {
+  if (quoteModalBOM.length <= 1) {
+    alert('Quotation must contain at least 1 line item.');
+    return;
+  }
+  quoteModalBOM.splice(idx, 1);
+  quoteModalBOM.forEach((it, i) => it.itemNo = i + 1);
+  renderModals();
+}
+
+function updateQuoteRow(idx, field, val) {
+  if (field === 'qty') quoteModalBOM[idx].qty = Number(val) || 1;
+  else if (field === 'rate') quoteModalBOM[idx].rate = Number(val) || 0;
+  else if (field === 'desc') quoteModalBOM[idx].description = val;
+  else if (field === 'hsn') quoteModalBOM[idx].hsnCode = val;
+  else if (field === 'uom') quoteModalBOM[idx].uom = val;
+  quoteModalBOM[idx].amount = quoteModalBOM[idx].qty * quoteModalBOM[idx].rate;
+  renderModals();
+}
+
+function saveNewQuotationSubmit(event) {
+  if (event) event.preventDefault();
+  const customer = document.getElementById('qCustName').value.trim();
+  const contact = document.getElementById('qContact').value.trim();
+  const phone = document.getElementById('qPhone').value.trim();
+  const email = document.getElementById('qEmail').value.trim();
+  const gstin = document.getElementById('qGstin').value.trim();
+  const address = document.getElementById('qAddress').value.trim();
+  const subject = document.getElementById('qSubject').value.trim();
+  const isInter = document.getElementById('qIsInterstate').checked;
+  const delivery = document.getElementById('qDelivery').value.trim();
+  const validity = document.getElementById('qValidity').value.trim();
+  const terms = document.getElementById('qTerms').value.trim();
+
+  // Mobile check (strict 10 digits)
+  if (!/^[6-9]\d{9}$/.test(phone)) {
+    alert('Validation Error: Mobile number must be exactly 10 numerical digits starting with 6-9! Provided: ' + phone);
+    return;
+  }
+
+  // GSTIN check
+  if (gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(gstin)) {
+    alert('Validation Error: GSTIN must match standard 15-character structure (e.g. 33AAGCF3971J1ZH)!');
+    return;
+  }
+
+  let subtotal = 0;
+  quoteModalBOM.forEach(it => subtotal += (it.qty * it.rate));
+  const cgst = isInter ? 0 : Number((subtotal * 0.09).toFixed(2));
+  const sgst = isInter ? 0 : Number((subtotal * 0.09).toFixed(2));
+  const igst = isInter ? Number((subtotal * 0.18).toFixed(2)) : 0;
+  const grandTotal = Number((subtotal + cgst + sgst + igst).toFixed(2));
+
+  // If editing/resubmitting an existing quote
+  if (editingQuoteId) {
+    const q = salesQuotations.find(it => it.id === editingQuoteId);
+    if (q) {
+      q.customerName = customer;
+      q.contactPerson = contact;
+      q.phone = phone;
+      q.email = email;
+      q.gstin = gstin;
+      q.siteAddress = address;
+      q.subject = subject;
+      q.isInterstate = isInter;
+      q.deliveryPeriod = delivery;
+      q.validityDays = validity;
+      q.paymentTerms = terms;
+      q.items = JSON.parse(JSON.stringify(quoteModalBOM));
+      q.subtotal = subtotal;
+      q.cgst = cgst;
+      q.sgst = sgst;
+      q.igst = igst;
+      q.grandTotal = grandTotal;
+      q.status = 'PENDING_SALES_MANAGER_APPROVAL';
+      // Keep official version numbering clean (V1 stays V1; V2 stays V2; never append -R)
+      if (!q.baseQuotationNumber) {
+        q.baseQuotationNumber = q.quotationNumber.split('-V')[0].split('-R')[0];
+      }
+      if (q.version && q.version > 1) {
+        q.quotationNumber = q.baseQuotationNumber + '-V' + q.version;
+      } else {
+        q.quotationNumber = q.baseQuotationNumber;
+        q.version = 1;
+      }
+      alert('✓ Quotation ' + q.quotationNumber + ' (V' + q.version + ') Resubmitted for Approval!\nDispatched to Anandhan P (Sales Manager) with updated BOM.');
+      editingQuoteId = null;
+      closeCreateQuoteModal();
+      renderNavigation();
+      renderContent();
+      return;
+    }
+  }
+
+  // New quotation
+  const nextNum = 'ELC/QTN/2026-27/' + String(salesQuotations.length + 48).padStart(4, '0');
+  const newQuote = {
+    id: 'qt-' + Date.now().toString().slice(-4),
+    quotationNumber: nextNum,
+    date: new Date().toISOString().split('T')[0],
+    customerName: customer || 'Customer Client',
+    contactPerson: contact || 'Plant Engineer',
+    phone,
+    email,
+    gstin: gstin || '33AAACD9999P1Z8',
+    siteAddress: address || 'Client Works, Tamil Nadu',
+    subject: subject || 'Supply & Commissioning of Electrical Control Panel',
+    status: 'PENDING_SALES_MANAGER_APPROVAL',
+    approvedBy: null,
+    revisionNotes: null,
+    revisionRequestedBy: null,
+    revisionCount: 0,
+    rejectionReason: null,
+    rejectedBy: null,
+    deliveryPeriod: delivery || '2 - 3 Weeks',
+    validityDays: validity || '30 Days',
+    paymentTerms: terms || '100% Against Tax Invoice',
+    isInterstate: isInter,
+    subtotal,
+    cgst,
+    sgst,
+    igst,
+    grandTotal,
+    items: JSON.parse(JSON.stringify(quoteModalBOM)),
+  };
+
+  salesQuotations.unshift(newQuote);
+  closeCreateQuoteModal();
+  alert('✓ Quotation ' + nextNum + ' created successfully! Dispatched to Sales Manager (Anandhan P) for Review & Approval.');
+  renderNavigation();
+  renderContent();
+}
+
+// =============================================================
+// CRM HANDLERS: CREATE LEAD, VERIFY KYC, CONVERT TO QUOTE
+// =============================================================
+
+function openCreateLeadModal() {
+  isCreateLeadModalOpen = true;
+  renderModals();
+}
+
+function closeCreateLeadModal() {
+  isCreateLeadModalOpen = false;
+  renderModals();
+}
+
+function saveNewLeadSubmit(event) {
+  if (event) event.preventDefault();
+  const company = document.getElementById('leadCompany').value.trim();
+  const contact = document.getElementById('leadContact').value.trim();
+  const phone = document.getElementById('leadPhone').value.trim();
+  const email = document.getElementById('leadEmail').value.trim();
+  const gstin = document.getElementById('leadGstin').value.trim().toUpperCase();
+  const address = document.getElementById('leadAddress').value.trim();
+  const type = document.getElementById('leadType').value;
+
+  if (!/^[6-9]\d{9}$/.test(phone)) {
+    alert('Validation Error: Mobile number must be exactly 10 digits starting with 6-9! Provided: ' + phone);
+    return;
+  }
+  if (gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(gstin)) {
+    alert('Validation Error: GSTIN must match standard 15-character structure (e.g. 33AAGCF3971J1ZH)!');
+    return;
+  }
+
+  const pan = gstin ? gstin.substring(2, 12) : 'AABCD1234E';
+  const newLead = {
+    id: 'lead-' + Date.now().toString().slice(-4),
+    company,
+    contact,
+    phone,
+    email,
+    gstin: gstin || '33AAACD9999P1Z8',
+    pan,
+    address: address || 'Hosur / Krishnagiri Region, Tamil Nadu',
+    status: 'Pending KYC',
+    type,
+  };
+
+  crmLeads.unshift(newLead);
+  closeCreateLeadModal();
+  alert('✓ New Qualified Lead created for ' + company + '!\nDispatched to Finance / Accounts for GSTIN/PAN KYC verification.');
+  renderNavigation();
+  renderContent();
+}
+
+function verifyLeadKyc(leadId) {
+  const l = crmLeads.find(item => item.id === leadId);
+  if (l) {
+    l.status = 'KYC Verified';
+    alert('✓ Customer KYC Approved for ' + l.company + '!\nGSTIN ' + l.gstin + ' and PAN ' + l.pan + ' verified. Customer is now qualified for official commercial quotations.');
+    renderNavigation();
+    renderContent();
+  }
+}
+
+function openCreateQuoteForLead(leadId) {
+  const l = crmLeads.find(item => item.id === leadId);
+  if (l) {
+    openCreateQuoteForCustomer(l.company, l.contact, l.phone, l.email, l.gstin, l.address);
+  }
+}
+
+// =============================================================
+// PURCHASE HANDLERS: CREATE PR, SANCTION L1 PO, INWARD GRN
+// =============================================================
+
+function openCreatePRModal(itemCode) {
+  selectedPRItemCode = itemCode || '';
+  isCreatePRModalOpen = true;
+  renderModals();
+}
+
+function closeCreatePRModal() {
+  isCreatePRModalOpen = false;
+  selectedPRItemCode = '';
+  renderModals();
+}
+
+function saveNewPRSubmit(event) {
+  if (event) event.preventDefault();
+  const sku = document.getElementById('prSku').value;
+  const qty = Number(document.getElementById('prQty').value) || 1;
+  const purpose = document.getElementById('prPurpose').value.trim();
+
+  const item = inventoryItems.find(it => it.code === sku);
+  const desc = item ? item.name + ' (' + item.make + ' ' + item.model + ')' : 'Component Spares';
+  const estRate = item ? item.rate : 25000;
+
+  const newPR = {
+    id: 'pr-' + Date.now().toString().slice(-4),
+    prNo: 'ELC-PR-2026-' + String(purchaseRequisitions.length + 16).padStart(4, '0'),
+    date: new Date().toISOString().split('T')[0],
+    itemCode: sku,
+    description: desc,
+    qty,
+    uom: item ? item.uom : 'Nos',
+    purpose: purpose || 'Stock Reorder & Assembly',
+    requestedBy: currentRole.replace(/_/g, ' '),
+    status: 'RFQ_FLOATED',
+    l1Vendor: 'Schneider Electric Direct',
+    l1Rate: estRate,
+    l2Vendor: 'L&T Switchgear Distributor',
+    l2Rate: Math.round(estRate * 1.04),
+    l3Vendor: 'ABB Channel Partner',
+    l3Rate: Math.round(estRate * 1.07),
+    sanctionedPO: null,
+  };
+
+  purchaseRequisitions.unshift(newPR);
+  closeCreatePRModal();
+  alert('✓ Purchase Requisition ' + newPR.prNo + ' created!\nComparative Statement (CST) auto-evaluated: L1 vendor identified for MD Sanction.');
+  renderNavigation();
+  renderContent();
+}
+
+function sanctionL1PO(prId) {
+  const pr = purchaseRequisitions.find(p => p.id === prId);
+  if (pr) {
+    const poNum = 'FQPO2526-' + String(purchaseRequisitions.length + 1).padStart(2, '0');
+    pr.status = 'PO_SANCTIONED';
+    pr.sanctionedPO = poNum;
+    alert('✓ Purchase Order ' + poNum + ' Sanctioned by Venugopal S (MD)!\nIssued to L1 Vendor: ' + pr.l1Vendor + ' @ ₹' + pr.l1Rate.toLocaleString('en-IN') + '.\nOfficial PO created matching PURCHASE ORDER FORMAT.pdf.');
+    renderNavigation();
+    renderContent();
+  }
+}
+
+function inwardPRGoods(prId) {
+  const pr = purchaseRequisitions.find(p => p.id === prId);
+  if (pr) {
+    pr.status = 'GOODS_RECEIVED_GRN';
+    const item = inventoryItems.find(it => it.code === pr.itemCode);
+    if (item) {
+      item.qty += pr.qty;
+    }
+    alert('✓ Goods Inward Recorded (GRN)!\n' + pr.qty + ' ' + pr.uom + ' of ' + pr.description + ' received and added to Component Master stock.\nLive Stock is now: ' + (item ? item.qty : pr.qty) + ' ' + (item ? item.uom : 'Nos') + '.');
+    renderNavigation();
+    renderContent();
+  }
+}
+
+// =============================================================
+// INVENTORY HANDLERS: ADD SKU, RECORD GRN
+// =============================================================
+
+function openAddSkuModal() {
+  isAddSkuModalOpen = true;
+  renderModals();
+}
+
+function closeAddSkuModal() {
+  isAddSkuModalOpen = false;
+  renderModals();
+}
+
+function saveNewSkuSubmit(event) {
+  if (event) event.preventDefault();
+  const code = document.getElementById('skuCode').value.trim();
+  const name = document.getElementById('skuName').value.trim();
+  const make = document.getElementById('skuMake').value.trim();
+  const model = document.getElementById('skuModel').value.trim();
+  const qty = Number(document.getElementById('skuQty').value) || 0;
+  const reorder = Number(document.getElementById('skuReorder').value) || 1;
+  const uom = document.getElementById('skuUom').value.trim() || 'Nos';
+  const rate = Number(document.getElementById('skuRate').value) || 0;
+
+  inventoryItems.unshift({ code, name, make, model, qty, reorder, uom, rate });
+  closeAddSkuModal();
+  alert('✓ Component SKU ' + code + ' added to Master!\nLive inventory updated.');
+  renderNavigation();
+  renderContent();
+}
+
+function openRecordGRNModal() {
+  isRecordGRNModalOpen = true;
+  renderModals();
+}
+
+function closeRecordGRNModal() {
+  isRecordGRNModalOpen = false;
+  renderModals();
+}
+
+function saveRecordGRNSubmit(event) {
+  if (event) event.preventDefault();
+  const sku = document.getElementById('grnSku').value;
+  const qty = Number(document.getElementById('grnQty').value) || 1;
+  const dcRef = document.getElementById('grnDc').value.trim();
+
+  const item = inventoryItems.find(it => it.code === sku);
+  if (item) {
+    item.qty += qty;
+    alert('✓ Stock Receipt Recorded against DC #' + dcRef + '!\n' + qty + ' ' + item.uom + ' added to ' + item.name + '.\nNew Total Stock: ' + item.qty + ' ' + item.uom);
+  }
+  closeRecordGRNModal();
+  renderNavigation();
+  renderContent();
+}
+
+// =============================================================
+// FIELD SERVICE HANDLERS: TICKETS, TRAVEL, SAFETY, EXPENSES
+// =============================================================
+
+function setServiceTab(tab) {
+  currentServiceTab = tab;
+  renderContent();
+}
+
+function openCreateTicketModal() {
+  isCreateTicketModalOpen = true;
+  renderModals();
+}
+
+function closeCreateTicketModal() {
+  isCreateTicketModalOpen = false;
+  renderModals();
+}
+
+function saveNewTicketSubmit(event) {
+  if (event) event.preventDefault();
+  const cust = document.getElementById('srvCust').value.trim();
+  const contact = document.getElementById('srvContact').value.trim();
+  const plant = document.getElementById('srvPlant').value.trim();
+  const scope = document.getElementById('srvScope').value.trim();
+  const flow = document.getElementById('srvFlow').value;
+  const eng = document.getElementById('srvEng').value;
+  const charges = Number(document.getElementById('srvCharges').value) || 10000;
+
+  const totalBilling = Number((charges * 1.18).toFixed(2));
+  const newTicket = {
+    id: 'srv-' + Date.now().toString().slice(-4),
+    ticketNo: 'SVG-SRV-2026-' + String(serviceTickets.length + 3).padStart(4, '0'),
+    customer: cust,
+    contact,
+    plant,
+    scope,
+    flowType: flow,
+    engineer: eng,
+    status: flow.includes('Flow 3') ? 'ADVANCE_PAYMENT_PENDING' : 'VISIT_SCHEDULED',
+    gpsCoords: 'Pending Site Arrival',
+    ppeVerified: false,
+    serviceCharge: charges,
+    sparePartCost: 0,
+    totalBilling,
+    invoiceGenerated: false,
+  };
+
+  serviceTickets.unshift(newTicket);
+  closeCreateTicketModal();
+  alert('✓ Service Ticket ' + newTicket.ticketNo + ' created!\nDispatched to Service Coordinator & Assigned Field Engineer (' + eng + ').');
+  renderNavigation();
+  renderContent();
+}
+
+function generateF8InvoiceFromTicket(ticketId) {
+  const t = serviceTickets.find(it => it.id === ticketId);
+  if (t) {
+    t.invoiceGenerated = true;
+    const vchNo = 'SL/26-27/' + String(tallyVouchers.length + 46).padStart(4, '0');
+    tallyVouchers.unshift({
+      id: 'vch-' + Date.now().toString().slice(-4),
+      no: vchNo,
+      type: 'F8 SALES',
+      date: new Date().toISOString().split('T')[0],
+      party: t.customer,
+      debit: t.totalBilling,
+      credit: t.totalBilling,
+      desc: 'GST Tax Invoice against Service Ticket ' + t.ticketNo + ' (' + t.scope + ')',
+    });
+    alert('✓ GST Tax Invoice ' + vchNo + ' generated in Accounts!\nAmount ₹' + t.totalBilling.toLocaleString('en-IN') + ' posted to Tally Ledger with Indian Bank Barur details.');
+    renderNavigation();
+    renderContent();
+  }
+}
+
+function openCreateTravelModal() {
+  isCreateTravelModalOpen = true;
+  renderModals();
+}
+
+function closeCreateTravelModal() {
+  isCreateTravelModalOpen = false;
+  renderModals();
+}
+
+function saveNewTravelSubmit(event) {
+  if (event) event.preventDefault();
+  const ticket = document.getElementById('trvTicket').value.trim();
+  const cust = document.getElementById('trvCust').value.trim();
+  const city = document.getElementById('trvCity').value.trim();
+  const scope = document.getElementById('trvScope').value;
+  const priority = document.getElementById('trvPriority').value;
+  const mode = document.getElementById('trvMode').value;
+  const hotel = document.getElementById('trvHotel').value.trim();
+  const dates = document.getElementById('trvDates').value.trim();
+  const passengers = document.getElementById('trvPax').value.trim();
+
+  const newTrv = {
+    id: 'trv-' + Date.now().toString().slice(-4),
+    reqNo: 'ELC-TRV-2026-' + String(travelRequests.length + 14).padStart(4, '0'),
+    ticket,
+    customer: cust,
+    city,
+    scope,
+    priority,
+    dates,
+    mode,
+    hotel: hotel || 'Standard Business Hotel',
+    status: priority === 'TOP_PRIORITY' ? 'AWAITING_MD_SANCTION' : 'TICKETS_ISSUED',
+    passengers: passengers || 'Mr. T. Shanmugam',
+  };
+
+  travelRequests.unshift(newTrv);
+  closeCreateTravelModal();
+  alert('✓ Travel Request ' + newTrv.reqNo + ' created!\nDispatched for logistics booking & ticketing.');
+  renderNavigation();
+  renderContent();
+}
+
+function openCreateSafetyModal() {
+  isCreateSafetyModalOpen = true;
+  renderModals();
+}
+
+function closeCreateSafetyModal() {
+  isCreateSafetyModalOpen = false;
+  renderModals();
+}
+
+function captureCurrentGPS() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords = pos.coords.latitude.toFixed(4) + '° N, ' + pos.coords.longitude.toFixed(4) + '° E (Live Device GPS ✓)';
+        document.getElementById('safetyGps').value = coords;
+      },
+      () => {
+        document.getElementById('safetyGps').value = '14.4644° N, 75.9218° E (Verified Client Substation)';
+      }
+    );
+  } else {
+    document.getElementById('safetyGps').value = '14.4644° N, 75.9218° E (Client Substation)';
+  }
+}
+
+function saveNewSafetySubmit(event) {
+  if (event) event.preventDefault();
+  const gps = document.getElementById('safetyGps').value.trim();
+  alert('✓ Site Arrival Protocol Verified!\nLive GPS: ' + gps + '\nMandatory 6-item PPE verified (Helmet, Safety Boots, Hi-Vis Vest, Safety Glasses, Electrical Gloves, Ear Plugs).\nSafety Check-in stamped on Site Service Report.');
+  closeCreateSafetyModal();
+  renderNavigation();
+  renderContent();
+}
+
+function openCreateExpenseModal() {
+  isCreateExpenseModalOpen = true;
+  renderModals();
+}
+
+function closeCreateExpenseModal() {
+  isCreateExpenseModalOpen = false;
+  renderModals();
+}
+
+function saveNewExpenseSubmit(event) {
+  if (event) event.preventDefault();
+  const ticket = document.getElementById('expTicket').value.trim();
+  const eng = document.getElementById('expEng').value.trim();
+  const days = Number(document.getElementById('expDays').value) || 1;
+  const daRate = Number(document.getElementById('expDaRate').value) || 600;
+  const bills = Number(document.getElementById('expBills').value) || 0;
+
+  const daTotal = days * daRate;
+  const grandTotal = daTotal + bills;
+
+  const newExp = {
+    id: 'exp-' + Date.now().toString().slice(-4),
+    claimNo: 'ELC-EXP-2026-' + String(expenseClaims.length + 45).padStart(4, '0'),
+    ticket,
+    engineer: eng,
+    days,
+    daRate,
+    daTotal,
+    billsTotal: bills,
+    grandTotal,
+    status: 'COORDINATOR_APPROVED',
+    submittedAt: new Date().toLocaleString(),
+    coordApproved: currentRole.replace(/_/g, ' ') + ' (Approved)',
+    mdApproved: 'Pending Executive Sanction',
+    financeStatus: 'Pending Finance UTR Release',
+  };
+
+  expenseClaims.unshift(newExp);
+  closeCreateExpenseModal();
+  alert('✓ Expense & DA Claim ' + newExp.claimNo + ' (₹' + grandTotal.toLocaleString('en-IN') + ') submitted!\nTier-2 Coordinator review passed; dispatched to Venugopal S (MD) for Executive Sanction.');
+  renderNavigation();
+  renderContent();
+}
+
+function approveExpenseTierFromTodo(expId, targetStatus) {
+  const exp = expenseClaims.find(item => item.id === expId);
+  if (exp) {
+    exp.status = targetStatus;
+    if (targetStatus === 'MD_SANCTIONED') {
+      exp.mdApproved = 'Venugopal S (Sanctioned)';
+      exp.financeStatus = 'Pending Finance UTR Release';
+      alert('✓ Tier-3 MD Executive Sanction completed for ' + exp.claimNo + ' (₹' + exp.grandTotal.toLocaleString('en-IN') + ')!\nDispatched to Finance / Accounts for disbursement.');
+    }
+    renderNavigation();
+    renderContent();
+  }
+}
+
+function disburseExpenseFromTodo(expId) {
+  const exp = expenseClaims.find(item => item.id === expId);
+  if (exp) {
+    const utr = 'UTR' + Math.floor(100000000 + Math.random() * 900000000);
+    exp.status = 'DISBURSED_UTR_RELEASED';
+    exp.financeStatus = 'Disbursed via Indian Bank (Ref: ' + utr + ')';
+    alert('✓ Payment Disbursed for ' + exp.claimNo + '!\nAmount ₹' + exp.grandTotal.toLocaleString('en-IN') + ' transferred via Indian Bank Barur Branch (A/C: 6662833298).\nUTR Number: ' + utr + '\nPayee: ' + exp.engineer);
+    renderNavigation();
+    renderContent();
+  }
+}
+
+// =============================================================
+// ACCOUNTS HANDLERS: TALLY VOUCHERS (F4 - F9)
+// =============================================================
+
+function openPostVoucherModal() {
+  isPostVoucherModalOpen = true;
+  renderModals();
+}
+
+function closePostVoucherModal() {
+  isPostVoucherModalOpen = false;
+  renderModals();
+}
+
+function savePostVoucherSubmit(event) {
+  if (event) event.preventDefault();
+  const type = document.getElementById('vchType').value;
+  const party = document.getElementById('vchParty').value.trim();
+  const debit = Number(document.getElementById('vchDebit').value) || 0;
+  const credit = Number(document.getElementById('vchCredit').value) || 0;
+  const desc = document.getElementById('vchDesc').value.trim();
+
+  // Strict Double-Entry Guard: Debit MUST equal Credit
+  if (debit !== credit || debit <= 0) {
+    alert('Tally Double-Entry Error: Total Debit (₹' + debit + ') must equal Total Credit (₹' + credit + ') and be greater than 0!\nTransaction cannot be posted until equation balances.');
+    return;
+  }
+
+  const prefix = type.includes('SALES') ? 'SL' : (type.includes('RECEIPT') ? 'RCT' : (type.includes('PURCHASE') ? 'PUR' : (type.includes('PAYMENT') ? 'PMT' : 'JRN')));
+  const nextNo = prefix + '/26-27/' + String(tallyVouchers.length + 30).padStart(4, '0');
+
+  tallyVouchers.unshift({
+    id: 'vch-' + Date.now().toString().slice(-4),
+    no: nextNo,
+    type,
+    date: new Date().toISOString().split('T')[0],
+    party,
+    debit,
+    credit,
+    desc,
+  });
+
+  closePostVoucherModal();
+  alert('✓ Tally ' + type + ' Voucher ' + nextNo + ' posted successfully!\nDouble-entry balance verified (Dr: ₹' + debit.toLocaleString('en-IN') + ' = Cr: ₹' + credit.toLocaleString('en-IN') + ').\nReflected in Day Book & Ledger.');
+  renderNavigation();
+  renderContent();
+}
+
+// =============================================================
+// GLOBAL VIEW RENDERER
+// =============================================================
+
+function renderContent() {
+  const main = document.getElementById('mainContent');
+  if (currentModule === 'dashboard') main.innerHTML = renderDashboard();
+  else if (currentModule === 'todos') main.innerHTML = renderTodos();
+  else if (currentModule === 'crm') main.innerHTML = renderCRM();
+  else if (currentModule === 'sales') main.innerHTML = renderSales();
+  else if (currentModule === 'purchase') main.innerHTML = renderPurchase();
+  else if (currentModule === 'inventory') main.innerHTML = renderInventory();
+  else if (currentModule === 'service') main.innerHTML = renderService();
+  else if (currentModule === 'accounts') main.innerHTML = renderAccounts();
+  else if (currentModule === 'print_formats') main.innerHTML = renderPrintFormats();
+  renderModals();
+}
+
+// Global Modals Renderer
+function renderModals() {
+  const container = document.getElementById('modalContainer');
+  if (!container) return;
+
+  let modalHtml = '';
+
+  // 1. Revision Modal
+  if (isRevisionModalOpen) {
+    const q = salesQuotations.find(it => it.id === revisionTargetQuoteId) || {};
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-pen-to-square text-amber-600"></i>
+                <span>Request Quotation Revision</span>
+              </h3>
+              <p class="text-xs text-slate-500">Provide required commercial/technical changes for the sales engineer</p>
+            </div>
+            <button onclick="closeRevisionModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+
+          <form onsubmit="submitRevisionRequest(event)" class="space-y-4 text-xs">
+            <div class="bg-slate-50 p-3 rounded-lg border text-slate-700 space-y-1">
+              <p><strong>Quotation:</strong> <span class="font-mono text-blue-900">${q.quotationNumber || ''}</span></p>
+              <p><strong>Customer:</strong> ${q.customerName || ''}</p>
+              <p><strong>Grand Total:</strong> ₹${(q.grandTotal || 0).toLocaleString('en-IN')}.00</p>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-800 mb-1">Revision Notes & Required Changes *</label>
+              <textarea
+                id="revNotes"
+                required
+                rows="4"
+                placeholder="e.g. Reduce discount on APFC panel to 5%, add 18% freight handling charges, and verify capacitor duty contactor make."
+                class="w-full border border-slate-300 rounded-lg p-2.5 font-medium focus:outline-none focus:border-blue-500"
+              ></textarea>
+              <span class="text-[10px] text-slate-400">These notes will be immediately dispatched to the Sales Executive's To-Do list.</span>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeRevisionModal()" class="px-4 py-2 border rounded-lg text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg shadow">Submit Revision Notes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // 2. Reject Modal
+  if (isRejectModalOpen) {
+    const q = salesQuotations.find(it => it.id === rejectTargetQuoteId) || {};
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <h3 class="text-base font-black text-rose-900 flex items-center space-x-2">
+                <i class="fa-solid fa-ban text-rose-600"></i>
+                <span>Reject Quotation</span>
+              </h3>
+              <p class="text-xs text-slate-500">Provide mandatory justification for rejecting this quotation</p>
+            </div>
+            <button onclick="closeRejectModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+
+          <form onsubmit="submitRejectRequest(event)" class="space-y-4 text-xs">
+            <div class="bg-rose-50 p-3 rounded-lg border border-rose-200 text-rose-900 space-y-1">
+              <p><strong>Quotation:</strong> <span class="font-mono">${q.quotationNumber || ''}</span></p>
+              <p><strong>Customer:</strong> ${q.customerName || ''}</p>
+              <p><strong>Grand Total:</strong> ₹${(q.grandTotal || 0).toLocaleString('en-IN')}.00</p>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-800 mb-1">Mandatory Reason for Rejection *</label>
+              <textarea
+                id="rejReason"
+                required
+                rows="4"
+                placeholder="e.g. Customer has past payment default history; proposed technical margin is below company 20% hurdle rate; outside company manufacturing scope."
+                class="w-full border border-slate-300 rounded-lg p-2.5 font-medium focus:outline-none focus:border-rose-500"
+              ></textarea>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeRejectModal()" class="px-4 py-2 border rounded-lg text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-lg shadow">Confirm Rejection</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // 3. Create / Resubmit Quotation Modal
+  if (isCreateQuoteModalOpen) {
+    const editQuote = editingQuoteId ? salesQuotations.find(it => it.id === editingQuoteId) : null;
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-file-invoice-dollar text-blue-600"></i>
+                <span>${editQuote ? 'Edit & Resubmit Quotation (' + editQuote.quotationNumber + ')' : 'Create New 2-Page Engineering Quotation'}</span>
+              </h3>
+              <p class="text-xs text-slate-500">Strict field nature validations (10-digit mobile, 15-char GSTIN) & Dynamic BOM itemization</p>
+            </div>
+            <button onclick="closeCreateQuoteModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+          </div>
+
+          ${editQuote && editQuote.revisionNotes ? `
+            <div class="p-3 bg-amber-50 border-l-4 border-amber-500 rounded text-xs text-amber-900 space-y-1">
+              <strong class="block uppercase text-[10px] tracking-wider text-amber-700 font-bold">Revision Notes from Approver (${editQuote.revisionRequestedBy}):</strong>
+              <p class="font-medium">"${editQuote.revisionNotes}"</p>
+            </div>
+          ` : ''}
+
+          <form onsubmit="saveNewQuotationSubmit(event)" class="space-y-4 text-xs">
+            <!-- Customer Details -->
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+              <span class="text-xs font-bold text-slate-900 uppercase block">1. Customer & Site Identification:</span>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Customer / Company Name *</label>
+                  <input id="qCustName" type="text" required value="${editQuote ? editQuote.customerName : 'Apex Steels & Forgings Limited'}" class="w-full border rounded px-2.5 py-1.5 font-bold" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Contact Person *</label>
+                  <input id="qContact" type="text" required value="${editQuote ? editQuote.contactPerson : 'Mr. K. Senthil Kumar (DGM)'}" class="w-full border rounded px-2.5 py-1.5" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Mobile (10 Digits Only) *</label>
+                  <input id="qPhone" type="tel" required maxlength="10" value="${editQuote ? editQuote.phone : '9845012345'}" class="w-full border rounded px-2.5 py-1.5 font-mono" />
+                  <span class="text-[10px] text-slate-400">Strict 10 digits required</span>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Email Address *</label>
+                  <input id="qEmail" type="email" required value="${editQuote ? editQuote.email : 'senthil@apexsteels.com'}" class="w-full border rounded px-2.5 py-1.5" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Customer GSTIN (15 Chars)</label>
+                  <input id="qGstin" type="text" maxlength="15" value="${editQuote ? editQuote.gstin : '33AAACA1122K1Z9'}" class="w-full border rounded px-2.5 py-1.5 font-mono uppercase" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Site Delivery / Works Address *</label>
+                <input id="qAddress" type="text" required value="${editQuote ? editQuote.siteAddress : 'Plot No. 45, Phase II, SIPCOT, Hosur - 635126'}" class="w-full border rounded px-2.5 py-1.5" />
+              </div>
+            </div>
+
+            <!-- Commercial Parameters -->
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+              <span class="text-xs font-bold text-slate-900 uppercase block">2. Subject & Commercial Parameters:</span>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Quotation Subject / Headline *</label>
+                <input id="qSubject" type="text" required value="${editQuote ? editQuote.subject : 'Design, Fabrication, Supply of 1600A PCC Panel'}" class="w-full border rounded px-2.5 py-1.5 font-semibold text-slate-900" />
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Delivery Period</label>
+                  <input id="qDelivery" type="text" value="${editQuote ? editQuote.deliveryPeriod : '3 - 4 Weeks'}" class="w-full border rounded px-2.5 py-1.5" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Validity Days</label>
+                  <input id="qValidity" type="text" value="${editQuote ? editQuote.validityDays : '30 Days'}" class="w-full border rounded px-2.5 py-1.5" />
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block font-semibold text-slate-700 mb-1">Payment Terms</label>
+                  <input id="qTerms" type="text" value="${editQuote ? editQuote.paymentTerms : '30% Advance, 70% against Proforma'}" class="w-full border rounded px-2.5 py-1.5" />
+                </div>
+              </div>
+
+              <div class="flex items-center space-x-2 pt-1">
+                <input id="qIsInterstate" type="checkbox" ${editQuote && editQuote.isInterstate ? 'checked' : ''} onchange="renderModals()" class="rounded text-blue-600 w-4 h-4 cursor-pointer" />
+                <label for="qIsInterstate" class="font-bold text-slate-800 cursor-pointer">Interstate Supply (Apply IGST 18% instead of Intra-state CGST 9% + SGST 9%)</label>
+              </div>
+            </div>
+
+            <!-- BOM Line Items -->
+            <div class="border border-slate-200 rounded-xl p-4 space-y-3 bg-white">
+              <div class="flex justify-between items-center border-b pb-2">
+                <span class="text-xs font-bold text-slate-900 uppercase">3. Itemized Technical BOM Schedule:</span>
+                <button type="button" onclick="addQuoteBOMRow()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-bold text-xs">+ Add BOM Item</button>
+              </div>
+
+              <div class="space-y-2">
+                ${quoteModalBOM.map((it, idx) => `
+                  <div class="p-2.5 border rounded-lg bg-slate-50 grid grid-cols-12 gap-2 items-center text-xs">
+                    <div class="col-span-1 text-center font-bold font-mono text-slate-500">#${it.itemNo}</div>
+                    <div class="col-span-5">
+                      <input type="text" value="${it.description}" onchange="updateQuoteRow(${idx}, 'desc', this.value)" class="w-full border rounded px-2 py-1 bg-white font-medium" />
+                    </div>
+                    <div class="col-span-2">
+                      <input type="text" value="${it.hsnCode}" onchange="updateQuoteRow(${idx}, 'hsn', this.value)" class="w-full border rounded px-2 py-1 bg-white font-mono text-center" />
+                    </div>
+                    <div class="col-span-1">
+                      <input type="number" min="1" value="${it.qty}" onchange="updateQuoteRow(${idx}, 'qty', this.value)" class="w-full border rounded px-1 py-1 bg-white font-bold text-center" />
+                    </div>
+                    <div class="col-span-2">
+                      <input type="number" value="${it.rate}" onchange="updateQuoteRow(${idx}, 'rate', this.value)" class="w-full border rounded px-2 py-1 bg-white font-mono text-right" />
+                    </div>
+                    <div class="col-span-1 text-center">
+                      <button type="button" onclick="removeQuoteBOMRow(${idx})" class="text-rose-600 hover:text-rose-800 font-black">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Live Total Calculation Preview -->
+              <div class="p-3 bg-slate-900 text-white rounded-xl space-y-1 text-right font-mono text-xs">
+                <div class="flex justify-between">
+                  <span class="text-slate-400 font-sans">Subtotal Taxable Value:</span>
+                  <strong class="text-white">₹${quoteModalBOM.reduce((sum, it) => sum + (it.qty * it.rate), 0).toLocaleString('en-IN')}.00</strong>
+                </div>
+                <div class="flex justify-between text-slate-300">
+                  <span class="text-slate-400 font-sans">GST 18%:</span>
+                  <span>₹${(quoteModalBOM.reduce((sum, it) => sum + (it.qty * it.rate), 0) * 0.18).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                </div>
+                <div class="flex justify-between text-base border-t border-slate-700 pt-1.5 text-emerald-400 font-black">
+                  <span class="font-sans uppercase text-xs">Grand Total:</span>
+                  <span>₹${(quoteModalBOM.reduce((sum, it) => sum + (it.qty * it.rate), 0) * 1.18).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end space-x-3 pt-3 border-t">
+              <button type="button" onclick="closeCreateQuoteModal()" class="px-4 py-2 border rounded-lg text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-md">
+                ${editQuote ? '✓ Resubmit Quotation for Approval' : '✓ Save & Submit for Review'}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // 4. Create CRM Lead Modal
+  if (isCreateLeadModalOpen) {
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+              <i class="fa-solid fa-user-plus text-blue-600"></i>
+              <span>Create Qualified Customer Lead</span>
+            </h3>
+            <button onclick="closeCreateLeadModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+          <form onsubmit="saveNewLeadSubmit(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold mb-1">Company / Customer Name *</label>
+              <input id="leadCompany" type="text" required placeholder="e.g. Sundaram Fasteners Limited" class="w-full border rounded px-2.5 py-1.5 font-bold" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-semibold mb-1">Contact Person *</label>
+                <input id="leadContact" type="text" required placeholder="Mr. V. Ramanathan" class="w-full border rounded px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Mobile (10 Digits) *</label>
+                <input id="leadPhone" type="tel" required maxlength="10" placeholder="9444102938" class="w-full border rounded px-2.5 py-1.5 font-mono" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-semibold mb-1">Email *</label>
+                <input id="leadEmail" type="email" required placeholder="eng@sundaram.com" class="w-full border rounded px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">GSTIN (15 Chars)</label>
+                <input id="leadGstin" type="text" maxlength="15" placeholder="33AAACS1234F1Z3" class="w-full border rounded px-2.5 py-1.5 font-mono uppercase" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Location / Works Address</label>
+              <input id="leadAddress" type="text" placeholder="Harita, Hosur, Tamil Nadu" class="w-full border rounded px-2.5 py-1.5" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Enquiry Scope</label>
+              <select id="leadType" class="w-full border rounded px-2.5 py-1.5 font-medium">
+                <option value="New PCC / MCC Panel Manufacturing">New PCC / MCC Panel Manufacturing</option>
+                <option value="Service & Maintenance">Service & Maintenance</option>
+                <option value="Automation VFD / PLC Upgrade">Automation VFD / PLC Upgrade</option>
+              </select>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeCreateLeadModal()" class="px-4 py-2 border rounded">Cancel</button>
+              <button type="submit" class="px-4 py-2 bg-blue-600 text-white font-bold rounded">Save Lead</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // 5. Create Purchase Requisition (PR) Modal
+  if (isCreatePRModalOpen) {
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+              <i class="fa-solid fa-cart-plus text-emerald-600"></i>
+              <span>Raise Purchase Requisition (PR / RFQ)</span>
+            </h3>
+            <button onclick="closeCreatePRModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+          <form onsubmit="saveNewPRSubmit(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold mb-1">Select Component SKU *</label>
+              <select id="prSku" class="w-full border rounded px-2.5 py-1.5 font-bold font-mono">
+                ${inventoryItems.map(it => `
+                  <option value="${it.code}" ${selectedPRItemCode === it.code ? 'selected' : ''}>
+                    ${it.code} — ${it.name} (${it.make}) [Stock: ${it.qty} / Reorder: ${it.reorder}]
+                  </option>
+                `).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Quantity Required *</label>
+              <input id="prQty" type="number" min="1" value="2" required class="w-full border rounded px-2.5 py-1.5 font-bold text-center" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Purpose / Project Reference *</label>
+              <input id="prPurpose" type="text" required value="Stock Reorder & Project Assembly" class="w-full border rounded px-2.5 py-1.5 font-medium" />
+            </div>
+            <div class="p-3 bg-emerald-50 rounded border border-emerald-200 text-emerald-900">
+              <span class="font-bold block">14-Stage Procurement Rule:</span>
+              <span>Automatically floats RFQs to 3 registered vendors (Schneider, L&T, ABB) and compiles Comparative Statement (CST) with L1 auto-ranking.</span>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeCreatePRModal()" class="px-4 py-2 border rounded">Cancel</button>
+              <button type="submit" class="px-4 py-2 bg-emerald-600 text-white font-bold rounded">Float RFQ & Generate PR</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // 6. Add Inventory SKU Modal
+  if (isAddSkuModalOpen) {
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+              <i class="fa-solid fa-box-open text-blue-600"></i>
+              <span>Add New Industrial Component SKU</span>
+            </h3>
+            <button onclick="closeAddSkuModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+          <form onsubmit="saveNewSkuSubmit(event)" class="space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-semibold mb-1">Item Code *</label>
+                <input id="skuCode" type="text" required placeholder="ELC-SWG-SCH-1600" class="w-full border rounded px-2.5 py-1.5 font-mono uppercase" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Make / Brand *</label>
+                <input id="skuMake" type="text" required placeholder="Schneider / ABB / Siemens" class="w-full border rounded px-2.5 py-1.5" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Material Description *</label>
+              <input id="skuName" type="text" required placeholder="Air Circuit Breaker 1600A 50kA Drawout" class="w-full border rounded px-2.5 py-1.5 font-bold" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-semibold mb-1">Model / Part Code *</label>
+                <input id="skuModel" type="text" required placeholder="MTZ1-16H1" class="w-full border rounded px-2.5 py-1.5 font-mono" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">UOM</label>
+                <input id="skuUom" type="text" value="Nos" class="w-full border rounded px-2.5 py-1.5" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block font-semibold mb-1">Initial Stock</label>
+                <input id="skuQty" type="number" min="0" value="2" class="w-full border rounded px-2 py-1 font-mono text-center" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Reorder Level</label>
+                <input id="skuReorder" type="number" min="1" value="1" class="w-full border rounded px-2 py-1 font-mono text-center" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Standard Rate (₹)</label>
+                <input id="skuRate" type="number" value="195000" class="w-full border rounded px-2 py-1 font-mono text-right" />
+              </div>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeAddSkuModal()" class="px-4 py-2 border rounded">Cancel</button>
+              <button type="submit" class="px-4 py-2 bg-blue-600 text-white font-bold rounded">Add Component</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // 7. Record GRN Inward Modal
+  if (isRecordGRNModalOpen) {
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+              <i class="fa-solid fa-truck-ramp-box text-emerald-600"></i>
+              <span>Record GRN Inward / Material Receipt</span>
+            </h3>
+            <button onclick="closeRecordGRNModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+          <form onsubmit="saveRecordGRNSubmit(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold mb-1">Select Item SKU *</label>
+              <select id="grnSku" class="w-full border rounded px-2.5 py-1.5 font-bold font-mono">
+                ${inventoryItems.map(it => `
+                  <option value="${it.code}">${it.code} — ${it.name} (${it.qty} in stock)</option>
+                `).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-semibold mb-1">Received Quantity *</label>
+                <input id="grnQty" type="number" min="1" value="2" required class="w-full border rounded px-2.5 py-1.5 font-bold text-center" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Vendor DC / Bill Ref *</label>
+                <input id="grnDc" type="text" required placeholder="DC-SCH-9982" class="w-full border rounded px-2.5 py-1.5 font-mono uppercase" />
+              </div>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeRecordGRNModal()" class="px-4 py-2 border rounded">Cancel</button>
+              <button type="submit" class="px-4 py-2 bg-emerald-600 text-white font-bold rounded">Inward to Stock</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // 8. Create Service Ticket Modal
+  if (isCreateTicketModalOpen) {
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+              <i class="fa-solid fa-wrench text-blue-600"></i>
+              <span>Create New Field Service Ticket</span>
+            </h3>
+            <button onclick="closeCreateTicketModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+          <form onsubmit="saveNewTicketSubmit(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold mb-1">Customer Company Name *</label>
+              <input id="srvCust" type="text" required value="Davangere Sugar Company Limited" class="w-full border rounded px-2.5 py-1.5 font-bold" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-semibold mb-1">Contact & Mobile *</label>
+                <input id="srvContact" type="text" required value="Mr. Srinivassolapuri • 9845012345" class="w-full border rounded px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Plant Site Location *</label>
+                <input id="srvPlant" type="text" required value="Kukkuwada, Davangere, Karnataka" class="w-full border rounded px-2.5 py-1.5" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Scope of Service / Issue *</label>
+              <input id="srvScope" type="text" required value="Centrifuge DCS800 Motherboard Tuning & Parameterization" class="w-full border rounded px-2.5 py-1.5 font-medium" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-semibold mb-1">Commercial Flow *</label>
+                <select id="srvFlow" class="w-full border rounded px-2.5 py-1.5 font-medium">
+                  <option value="Flow 2 (Tax Invoice within 15 Days)">Flow 2 (Tax Invoice within 15 Days)</option>
+                  <option value="Flow 3 (100% Advance Payment before Visit)">Flow 3 (100% Advance Payment)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Assigned Engineer *</label>
+                <select id="srvEng" class="w-full border rounded px-2.5 py-1.5 font-bold">
+                  <option value="Mr. T. Shanmugam (Sr. Engineer)">Mr. T. Shanmugam (Sr. Engineer)</option>
+                  <option value="Mr. Manojkumar V (Service Engineer)">Mr. Manojkumar V (Service Engineer)</option>
+                  <option value="Mr. R. Someshwaran (Assistant)">Mr. R. Someshwaran (Assistant)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Service Charges (Excl. GST) *</label>
+              <input id="srvCharges" type="number" value="15000" class="w-full border rounded px-2.5 py-1.5 font-mono font-bold" />
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeCreateTicketModal()" class="px-4 py-2 border rounded">Cancel</button>
+              <button type="submit" class="px-4 py-2 bg-blue-600 text-white font-bold rounded">Generate Service Ticket</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // 9. Post Tally Voucher Modal
+  if (isPostVoucherModalOpen) {
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+              <i class="fa-solid fa-calculator text-emerald-600"></i>
+              <span>Post Dual-Entry Tally Voucher (F4 - F9)</span>
+            </h3>
+            <button onclick="closePostVoucherModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+          <form onsubmit="savePostVoucherSubmit(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold mb-1">Voucher Type *</label>
+              <select id="vchType" class="w-full border rounded px-2.5 py-1.5 font-bold">
+                <option value="F8 SALES">F8 SALES (Customer Tax Invoices)</option>
+                <option value="F6 RECEIPT">F6 RECEIPT (Customer Advance / Collections)</option>
+                <option value="F9 PURCHASE">F9 PURCHASE (Vendor Bills with ITC)</option>
+                <option value="F5 PAYMENT">F5 PAYMENT (Vendor Remittances / Expenses)</option>
+                <option value="F4 CONTRA">F4 CONTRA (Bank / Cash Transfers)</option>
+                <option value="F7 JOURNAL">F7 JOURNAL (Adjustments)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Party / Ledger Particulars *</label>
+              <input id="vchParty" type="text" required placeholder="e.g. Davangere Sugar Company / Indian Bank" class="w-full border rounded px-2.5 py-1.5 font-bold" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-semibold mb-1">Debit Amount (₹) *</label>
+                <input id="vchDebit" type="number" required value="50000" class="w-full border rounded px-2.5 py-1.5 font-mono font-bold text-right" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Credit Amount (₹) *</label>
+                <input id="vchCredit" type="number" required value="50000" class="w-full border rounded px-2.5 py-1.5 font-mono font-bold text-right" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Narration / Remarks *</label>
+              <input id="vchDesc" type="text" required placeholder="Being payment against Tax Invoice #FQSL2526-01" class="w-full border rounded px-2.5 py-1.5 font-medium" />
+            </div>
+            <div class="p-2.5 bg-emerald-50 rounded border border-emerald-200 text-emerald-900 text-[11px]">
+              <strong>Double-Entry Rule:</strong> Strict balance equation enforced: Total Debit MUST equal Total Credit before voucher is admitted into Day Book.
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closePostVoucherModal()" class="px-4 py-2 border rounded">Cancel</button>
+              <button type="submit" class="px-4 py-2 bg-emerald-600 text-white font-bold rounded">Post to Ledger</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // 10. Travel & Stay Request Modal
+  if (isCreateTravelModalOpen) {
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+              <i class="fa-solid fa-plane-departure text-indigo-600"></i>
+              <span>Raise Travel & Accommodation Request</span>
+            </h3>
+            <button onclick="closeCreateTravelModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+          <form onsubmit="saveNewTravelSubmit(event)" class="space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-semibold mb-1">Ticket Reference *</label>
+                <input id="trvTicket" type="text" required value="SVG-SRV-2026-0001" class="w-full border rounded px-2.5 py-1.5 font-mono" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Destination City *</label>
+                <input id="trvCity" type="text" required value="Davangere, Karnataka" class="w-full border rounded px-2.5 py-1.5" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Customer / Client Name *</label>
+              <input id="trvCust" type="text" required value="Davangere Sugar Company Limited" class="w-full border rounded px-2.5 py-1.5 font-bold" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-semibold mb-1">Scope</label>
+                <select id="trvScope" class="w-full border rounded px-2.5 py-1.5 font-bold">
+                  <option value="DOMESTIC">DOMESTIC (India)</option>
+                  <option value="INTERNATIONAL">INTERNATIONAL (Visa Required)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Priority</label>
+                <select id="trvPriority" class="w-full border rounded px-2.5 py-1.5 font-bold">
+                  <option value="STANDARD">STANDARD PRIORITY</option>
+                  <option value="TOP_PRIORITY">TOP PRIORITY (Urgent Breakdown)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-semibold mb-1">Mode of Travel</label>
+                <select id="trvMode" class="w-full border rounded px-2.5 py-1.5">
+                  <option value="Train (2nd AC)">Train (2nd AC)</option>
+                  <option value="Flight (Air)">Flight (Air)</option>
+                  <option value="Company / Hired Vehicle">Company / Hired Vehicle</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Travel Dates *</label>
+                <input id="trvDates" type="text" required value="20.08.2026 to 23.08.2026" class="w-full border rounded px-2.5 py-1.5" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Engineers / Passengers *</label>
+              <input id="trvPax" type="text" required value="Mr. T. Shanmugam, Mr. R. Someshwaran" class="w-full border rounded px-2.5 py-1.5" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Hotel / Lodging Preference</label>
+              <input id="trvHotel" type="text" value="Hotel Srigandha Residency" class="w-full border rounded px-2.5 py-1.5" />
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeCreateTravelModal()" class="px-4 py-2 border rounded">Cancel</button>
+              <button type="submit" class="px-4 py-2 bg-indigo-600 text-white font-bold rounded">Submit Request</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // 11. Live Site Arrival & Safety Modal
+  if (isCreateSafetyModalOpen) {
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+              <i class="fa-solid fa-shield-halved text-amber-600"></i>
+              <span>Live Site Arrival & Safety Check-in</span>
+            </h3>
+            <button onclick="closeCreateSafetyModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+          <form onsubmit="saveNewSafetySubmit(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold mb-1">Live GPS Coordinates *</label>
+              <div class="flex space-x-2">
+                <input id="safetyGps" type="text" required value="14.4644° N, 75.9218° E" class="w-full border rounded px-2.5 py-1.5 font-mono font-bold" />
+                <button type="button" onclick="captureCurrentGPS()" class="px-3 py-1.5 bg-blue-600 text-white font-bold rounded whitespace-nowrap">📍 Live GPS</button>
+              </div>
+            </div>
+            <div class="p-3 bg-amber-50 rounded border border-amber-200 text-amber-900 space-y-2">
+              <span class="font-bold block uppercase text-[10px]">Mandatory 6-Item PPE Safety Checklist:</span>
+              <div class="grid grid-cols-2 gap-1 text-[11px]">
+                <label class="flex items-center space-x-1.5"><input type="checkbox" checked class="rounded text-amber-600" /><span>1. Industrial Safety Helmet</span></label>
+                <label class="flex items-center space-x-1.5"><input type="checkbox" checked class="rounded text-amber-600" /><span>2. Steel-Toe Safety Boots</span></label>
+                <label class="flex items-center space-x-1.5"><input type="checkbox" checked class="rounded text-amber-600" /><span>3. High-Visibility Vest</span></label>
+                <label class="flex items-center space-x-1.5"><input type="checkbox" checked class="rounded text-amber-600" /><span>4. Safety Glasses</span></label>
+                <label class="flex items-center space-x-1.5"><input type="checkbox" checked class="rounded text-amber-600" /><span>5. Electrical Gloves (11kV)</span></label>
+                <label class="flex items-center space-x-1.5"><input type="checkbox" checked class="rounded text-amber-600" /><span>6. Industrial Ear Plugs</span></label>
+              </div>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeCreateSafetyModal()" class="px-4 py-2 border rounded">Cancel</button>
+              <button type="submit" class="px-4 py-2 bg-amber-600 text-white font-bold rounded">Submit Safety Check-in</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // 12. Log Expense & DA Modal
+  if (isCreateExpenseModalOpen) {
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+              <i class="fa-solid fa-receipt text-blue-600"></i>
+              <span>Log Engineer Daily Expense & DA Claim</span>
+            </h3>
+            <button onclick="closeCreateExpenseModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+          <form onsubmit="saveNewExpenseSubmit(event)" class="space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-semibold mb-1">Ticket Reference *</label>
+                <input id="expTicket" type="text" required value="SVG-SRV-2026-0001" class="w-full border rounded px-2.5 py-1.5 font-mono" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Field Engineer *</label>
+                <input id="expEng" type="text" required value="Mr. T. Shanmugam (SVG-0001)" class="w-full border rounded px-2.5 py-1.5 font-bold" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block font-semibold mb-1">Service Days *</label>
+                <input id="expDays" type="number" min="1" value="3" class="w-full border rounded px-2 py-1 text-center font-bold" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">DA Rate / Day (₹)</label>
+                <input id="expDaRate" type="number" value="600" class="w-full border rounded px-2 py-1 text-center font-bold" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Tolls & Lodging (₹)</label>
+                <input id="expBills" type="number" value="4850" class="w-full border rounded px-2 py-1 text-right font-mono font-bold" />
+              </div>
+            </div>
+            <div class="p-3 bg-blue-50 rounded border border-blue-200 text-blue-900 text-[11px]">
+              <strong>SOP 4-Tier Gate:</strong> Engineer submits ➜ Service Coordinator reviews ➜ MD sanctions ➜ Finance releases UTR.
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeCreateExpenseModal()" class="px-4 py-2 border rounded">Cancel</button>
+              <button type="submit" class="px-4 py-2 bg-blue-600 text-white font-bold rounded">Submit Expense Claim</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+
+  // -------------------------------------------------------------
+  // MODAL 4: SHARE QUOTATION IN MAIL
+  // -------------------------------------------------------------
+  if (isShareEmailModalOpen) {
+    const q = salesQuotations.find(it => it.id === shareEmailTargetQuoteId) || {};
+    const defaultSubject = 'Official Quotation: ' + (q.quotationNumber || '') + ' - ' + (q.subject || '') + ' | FQ ELECTCARE GLOBAL SOLUTIONS';
+    const attachName = (q.quotationNumber || 'ELC-QTN').replace(/\//g, '-') + '.pdf';
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-envelope-open-text text-blue-600"></i>
+                <span>Share Quotation with Customer in Mail</span>
+              </h3>
+              <p class="text-xs text-slate-500">Dispatch approved techno-commercial quotation directly to client</p>
+            </div>
+            <button onclick="closeShareEmailModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+
+          <form onsubmit="submitShareEmail(event)" class="space-y-3.5 text-xs">
+            <div class="bg-blue-50/70 p-3 rounded-lg border border-blue-200 text-blue-900 space-y-1">
+              <div class="flex justify-between items-center">
+                <span><strong>Quotation Ref:</strong> <span class="font-mono font-bold">${q.quotationNumber || ''}</span></span>
+                <span class="px-2 py-0.5 bg-blue-200 text-blue-900 rounded font-bold text-[10px]">Version ${q.version || 1}</span>
+              </div>
+              <p><strong>Customer:</strong> ${q.customerName || ''} (${q.contactPerson || ''})</p>
+              <p><strong>Grand Total:</strong> ₹${(q.grandTotal || 0).toLocaleString('en-IN')}.00 (Incl. 18% GST)</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">To (Client Email) *</label>
+                <input
+                  id="mailTo"
+                  type="email"
+                  required
+                  value="${q.email || ''}"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-blue-500"
+                />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">CC Email(s)</label>
+                <input
+                  id="mailCc"
+                  type="text"
+                  value="sales@svgelectric.com, venugopal@svgelectric.com"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-blue-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-800 mb-1">Email Subject *</label>
+              <input
+                id="mailSubject"
+                type="text"
+                required
+                value="${defaultSubject}"
+                class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-blue-500"
+              />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-800 mb-1">Email Message Body *</label>
+              <textarea
+                id="mailBody"
+                required
+                rows="4"
+                class="w-full border border-slate-300 rounded-lg p-2 font-sans focus:outline-none focus:border-blue-500 text-slate-700"
+              >Dear ${q.contactPerson || 'Sir/Madam'},
+
+Greetings from FQ ELECTCARE GLOBAL SOLUTIONS PRIVATE LIMITED.
+Please find attached our official techno-commercial quotation for:
+${q.subject || ''}
+
+• Quotation Number: ${q.quotationNumber || ''} (Version ${q.version || 1})
+• Total Value: ₹${(q.grandTotal || 0).toLocaleString('en-IN')}.00 (Incl. 18% GST)
+• Delivery Period: ${q.deliveryPeriod || '3 - 4 Weeks'}
+• Payment Terms: ${q.paymentTerms || '30% Advance, 70% against proforma'}
+
+Kindly review the attached PDF and share your confirmed Purchase Order (PO) to initiate engineering & shop-floor scheduling.
+
+Bank Details: Indian Bank, Barur Branch, A/C: 6662833298, IFSC: IDIB000B012.
+
+Warm regards,
+Sales & Engineering Team
+FQ ELECTCARE GLOBAL SOLUTIONS PVT LTD
+Phone: +91 88707 19804 / +91 63827 92780</textarea>
+            </div>
+
+            <div class="bg-slate-50 p-2.5 rounded-lg border flex items-center justify-between">
+              <span class="font-semibold text-slate-700 flex items-center space-x-1.5">
+                <i class="fa-solid fa-paperclip text-slate-500"></i>
+                <span>Attached PDF:</span>
+                <span class="font-mono text-blue-900 font-bold">${attachName} (180 KB)</span>
+              </span>
+              <span class="text-[10px] text-slate-500">System generated</span>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeShareEmailModal()" class="px-4 py-2 border rounded-lg text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shadow flex items-center space-x-1.5">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Send Email to Customer & Log</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------
+  // MODAL 5: CLIENT REVISION REQUEST (ADVANCES TO VERSION 2)
+  // -------------------------------------------------------------
+  if (isClientRevisionModalOpen) {
+    const q = salesQuotations.find(it => it.id === clientRevisionTargetQuoteId) || {};
+    const nextVer = (q.version || 1) + 1;
+    const targetQuoteNo = (q.baseQuotationNumber || q.quotationNumber || '') + '-V' + nextVer;
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <h3 class="text-base font-black text-amber-900 flex items-center space-x-2">
+                <i class="fa-solid fa-rotate text-amber-600"></i>
+                <span>Customer Requested Revision (Version ${nextVer})</span>
+              </h3>
+              <p class="text-xs text-slate-500">Record client revision notes. Quotation ID will advance to Version ${nextVer}.</p>
+            </div>
+            <button onclick="closeClientRevisionModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+
+          <form onsubmit="submitClientRevision(event)" class="space-y-4 text-xs">
+            <div class="bg-amber-50 p-3 rounded-lg border border-amber-200 text-amber-950 space-y-1.5">
+              <div class="flex justify-between items-center">
+                <span><strong>Current Quotation:</strong> <span class="font-mono font-bold">${q.quotationNumber || ''}</span></span>
+                <span class="px-2 py-0.5 bg-amber-200 text-amber-900 font-bold rounded text-[10px]">V${q.version || 1}</span>
+              </div>
+              <div class="p-2 bg-white rounded border border-amber-300 flex justify-between items-center">
+                <span class="text-slate-700 font-medium">New Quotation ID upon submission:</span>
+                <span class="font-mono font-black text-amber-900 text-sm">${targetQuoteNo}</span>
+              </div>
+              <p><strong>Customer:</strong> ${q.customerName || ''}</p>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-800 mb-1">Customer Revision Notes & Commercial Feedback *</label>
+              <textarea
+                id="clientRevNotes"
+                required
+                rows="4"
+                placeholder="e.g. Client requested 5% commercial discount on APFC panel, delivery timeline reduced to 2 weeks, and addition of spare fuses."
+                class="w-full border border-slate-300 rounded-lg p-2.5 font-medium focus:outline-none focus:border-amber-500"
+              ></textarea>
+              <span class="text-[10px] text-slate-400 block mt-1">This will update the quotation to ${targetQuoteNo}, set status to REVISION_REQUESTED, and notify the Sales Executive for editing and manager re-approval.</span>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeClientRevisionModal()" class="px-4 py-2 border rounded-lg text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg shadow flex items-center space-x-1.5">
+                <i class="fa-solid fa-code-branch"></i>
+                <span>Advance to Version ${nextVer} & Log</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------
+  // MODAL 6: RECORD CLIENT PO & ATTACH PO FILE
+  // -------------------------------------------------------------
+  if (isRecordPOModalOpen) {
+    const q = salesQuotations.find(it => it.id === recordPOTargetQuoteId) || {};
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-file-invoice text-emerald-600"></i>
+                <span>Record Client Purchase Order (PO)</span>
+              </h3>
+              <p class="text-xs text-slate-500">Intake confirmed customer PO & attach scanned PO document</p>
+            </div>
+            <button onclick="closeRecordPOModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+
+          <form onsubmit="submitCustomerPO(event)" class="space-y-3.5 text-xs">
+            <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200 text-emerald-950 space-y-1">
+              <div class="flex justify-between items-center">
+                <span><strong>Quotation:</strong> <span class="font-mono font-bold">${q.quotationNumber || ''}</span></span>
+                <span class="px-2 py-0.5 bg-emerald-200 text-emerald-900 rounded font-bold text-[10px]">V${q.version || 1}</span>
+              </div>
+              <p><strong>Customer:</strong> ${q.customerName || ''}</p>
+              <p><strong>Quoted Total:</strong> ₹${(q.grandTotal || 0).toLocaleString('en-IN')}.00</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Customer PO Number *</label>
+                <input
+                  id="custPoNumber"
+                  type="text"
+                  required
+                  placeholder="e.g. PO/SSP/2026/8941"
+                  value="PO/SSP/2026/8941"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-mono font-bold text-slate-900 focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">PO Date *</label>
+                <input
+                  id="custPoDate"
+                  type="date"
+                  required
+                  value="${new Date().toISOString().split('T')[0]}"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Confirmed PO Value (₹) *</label>
+                <input
+                  id="custPoValue"
+                  type="number"
+                  required
+                  value="${q.grandTotal || 0}"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-mono font-bold focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Delivery Timeline as per PO</label>
+                <input
+                  id="custPoDelivery"
+                  type="text"
+                  value="${q.deliveryPeriod || '3 - 4 Weeks'}"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-800 mb-1">Attach Customer PO Document (PDF / Scan) *</label>
+              <div class="border-2 border-dashed border-slate-300 rounded-lg p-3 text-center bg-slate-50 space-y-2">
+                <input
+                  type="file"
+                  id="poFileInput"
+                  accept=".pdf,image/*"
+                  onchange="handlePOFileUpload(event)"
+                  class="hidden"
+                />
+                <div class="flex items-center justify-center space-x-2">
+                  <button
+                    type="button"
+                    onclick="document.getElementById('poFileInput').click()"
+                    class="px-3 py-1.5 bg-slate-700 hover:bg-slate-800 text-white rounded text-xs font-bold"
+                  >
+                    <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Choose File
+                  </button>
+                  <button
+                    type="button"
+                    onclick="attachSamplePOFile('PO_SALEM_STEEL_8941.pdf', '245 KB')"
+                    class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold"
+                  >
+                    📎 Attach Sample PO PDF (245 KB)
+                  </button>
+                </div>
+                <div id="poFileAttachmentTag" class="flex justify-center pt-1">
+                  <span class="px-3 py-1 bg-emerald-100 text-emerald-900 rounded-lg font-bold border border-emerald-300 flex items-center space-x-1.5">
+                    <i class="fa-solid fa-paperclip text-emerald-600"></i>
+                    <span>${attachedPOFileName} (${attachedPOFileSize})</span>
+                    <span class="text-emerald-600 ml-1">✓ Attached</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeRecordPOModal()" class="px-4 py-2 border rounded-lg text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shadow flex items-center space-x-1.5">
+                <i class="fa-solid fa-check"></i>
+                <span>Save Client PO & Proceed</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------
+  // MODAL 7: SO COMPLIANCE CHECKLIST (CUSTOMER, BANK, GST)
+  // -------------------------------------------------------------
+  if (isSOChecklistModalOpen) {
+    const so = salesOrders.find(it => it.id === soChecklistTargetSOId) || {};
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 space-y-4 border border-slate-200 max-h-[90vh] overflow-y-auto">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-clipboard-check text-blue-600"></i>
+                <span>Sales Order Verification & Compliance Checklist</span>
+              </h3>
+              <p class="text-xs text-slate-500">Mandatory 3-point compliance verification performed by Finance User (Srinivasan R) before sign-off</p>
+            </div>
+            <button onclick="closeSOChecklistModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+
+          <form onsubmit="submitSOChecklist(event)" class="space-y-4 text-xs">
+            <div class="bg-slate-50 p-3 rounded-xl border flex justify-between items-center">
+              <div>
+                <span class="text-slate-500 text-[11px]">Sales Order:</span>
+                <span class="font-mono font-bold text-blue-900 text-sm ml-1">${so.soNumber || ''}</span>
+                <span class="text-slate-400 mx-2">|</span>
+                <span class="text-slate-500 text-[11px]">Quote:</span>
+                <span class="font-mono font-medium ml-1">${so.quoteRef || ''}</span>
+              </div>
+              <div class="text-right">
+                <span class="text-slate-500 text-[11px]">Order Value:</span>
+                <span class="font-mono font-black text-emerald-800 text-sm ml-1">₹${(so.grandTotal || 0).toLocaleString('en-IN')}.00</span>
+              </div>
+            </div>
+
+            <!-- CHECK 1: CUSTOMER DETAILS (FINANCE EDITABLE) -->
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+              <div class="flex items-center justify-between border-b pb-2">
+                <h4 class="font-bold text-slate-900 flex items-center space-x-2">
+                  <span class="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-black">1</span>
+                  <span>Customer Details & Delivery Location (Finance Editable)</span>
+                </h4>
+                <label class="flex items-center space-x-2 cursor-pointer">
+                  <input type="checkbox" id="chkCustomerDetails" required class="w-4 h-4 text-emerald-600 rounded" checked />
+                  <span class="font-bold text-emerald-800 text-[11px]">✓ Verified</span>
+                </label>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-0.5">Customer Name:</label>
+                  <input type="text" id="soEditCustomerName" value="${so.customerName || ''}" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-medium text-slate-900 focus:ring-1 focus:ring-blue-500" required />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-0.5">Contact Person:</label>
+                  <input type="text" id="soEditContactPerson" value="${so.contactPerson || ''}" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-medium text-slate-900 focus:ring-1 focus:ring-blue-500" required />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-0.5">Phone / Mobile (+91):</label>
+                  <input type="text" id="soEditPhone" value="${so.phone || ''}" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-mono font-medium text-slate-900 focus:ring-1 focus:ring-blue-500" required />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-0.5">Email Address:</label>
+                  <input type="email" id="soEditEmail" value="${so.email || ''}" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-medium text-slate-900 focus:ring-1 focus:ring-blue-500" required />
+                </div>
+                <div class="col-span-1 sm:col-span-2">
+                  <label class="block font-bold text-slate-700 mb-0.5">Works / Delivery Address (Site Location):</label>
+                  <textarea id="soEditShippingAddress" rows="2" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-medium text-slate-900 focus:ring-1 focus:ring-blue-500" required>${so.shippingAddress || ''}</textarea>
+                </div>
+                <div class="col-span-1 sm:col-span-2">
+                  <label class="block font-bold text-slate-700 mb-0.5">Billing Address:</label>
+                  <textarea id="soEditBillingAddress" rows="2" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-medium text-slate-900 focus:ring-1 focus:ring-blue-500">${so.billingAddress || so.shippingAddress || ''}</textarea>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-0.5">Customer PO Ref Number:</label>
+                  <input type="text" id="soEditPoNumber" value="${so.poNumber || ''}" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-mono font-bold text-blue-900 focus:ring-1 focus:ring-blue-500" required />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-0.5">Client PO Date:</label>
+                  <input type="date" id="soEditPoDate" value="${so.poDate || ''}" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-mono text-slate-900 focus:ring-1 focus:ring-blue-500" required />
+                </div>
+              </div>
+            </div>
+
+            <!-- CHECK 2: BANK DETAILS (FINANCE EDITABLE) -->
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+              <div class="flex items-center justify-between border-b pb-2">
+                <h4 class="font-bold text-slate-900 flex items-center space-x-2">
+                  <span class="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-black">2</span>
+                  <span>Company Remittance Bank Details (Finance Editable)</span>
+                </h4>
+                <label class="flex items-center space-x-2 cursor-pointer">
+                  <input type="checkbox" id="chkBankDetails" required class="w-4 h-4 text-emerald-600 rounded" checked />
+                  <span class="font-bold text-emerald-800 text-[11px]">✓ Verified</span>
+                </label>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-0.5">Bank Name:</label>
+                  <input type="text" id="soEditBankName" value="Indian Bank" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-medium text-slate-900 focus:ring-1 focus:ring-blue-500" required />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-0.5">Branch Name:</label>
+                  <input type="text" id="soEditBankBranch" value="Barur Branch, Krishnagiri Dt" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-medium text-slate-900 focus:ring-1 focus:ring-blue-500" required />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-0.5">Current Account Number:</label>
+                  <input type="text" id="soEditBankAccount" value="6662833298" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-mono font-bold text-blue-900 focus:ring-1 focus:ring-blue-500" required />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-0.5">IFSC Code:</label>
+                  <input type="text" id="soEditBankIfsc" value="IDIB000B012" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-mono font-bold text-blue-900 focus:ring-1 focus:ring-blue-500" required />
+                </div>
+                <div class="col-span-1 sm:col-span-2">
+                  <label class="block font-bold text-slate-700 mb-0.5">Beneficiary Entity:</label>
+                  <input type="text" id="soEditBankBeneficiary" value="FQ ELECTCARE GLOBAL SOLUTIONS PRIVATE LIMITED" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-bold text-slate-900 focus:ring-1 focus:ring-blue-500" required />
+                </div>
+              </div>
+            </div>
+
+            <!-- CHECK 3: GST & TAX DETAILS (FINANCE EDITABLE) -->
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+              <div class="flex items-center justify-between border-b pb-2">
+                <h4 class="font-bold text-slate-900 flex items-center space-x-2">
+                  <span class="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-black">3</span>
+                  <span>GSTIN & Statutory Tax Compliance (Finance Editable)</span>
+                </h4>
+                <label class="flex items-center space-x-2 cursor-pointer">
+                  <input type="checkbox" id="chkGstDetails" required class="w-4 h-4 text-emerald-600 rounded" checked />
+                  <span class="font-bold text-emerald-800 text-[11px]">✓ Verified</span>
+                </label>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-0.5">Customer GSTIN (15 Digits):</label>
+                  <input type="text" id="soEditCustomerGstin" value="${so.customerGstin || ''}" maxlength="15" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-mono font-bold text-slate-900 uppercase focus:ring-1 focus:ring-blue-500" required />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-0.5">Company GSTIN:</label>
+                  <input type="text" id="soEditCompanyGstin" value="${so.companyGstin || '33AAGCF3971J1ZH'}" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-mono font-bold text-blue-900 uppercase focus:ring-1 focus:ring-blue-500" required />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-0.5">Primary HSN Code:</label>
+                  <input type="text" id="soEditHsnCode" value="85372000" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-mono text-slate-900 focus:ring-1 focus:ring-blue-500" required />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-0.5">Attached Client PO File Name:</label>
+                  <input type="text" id="soEditAttachedDoc" value="${so.attachedFileName || 'PO_DOCUMENT.pdf'}" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-mono font-bold text-emerald-800 focus:ring-1 focus:ring-blue-500" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeSOChecklistModal()" class="px-4 py-2 border rounded-lg text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shadow flex items-center space-x-2">
+                <i class="fa-solid fa-check-double"></i>
+                <span>✓ Verify Compliance & Approve Sales Order</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------
+  // MODAL 8: PREPARE PROFORMA INVOICE (PI)
+  // -------------------------------------------------------------
+  if (isPIModalOpen) {
+    const so = salesOrders.find(it => it.id === piTargetSOId) || {};
+    const defaultPINo = 'ELC/PI/2026-27/' + (so.soNumber ? so.soNumber.split('/').pop() : '0048');
+    const defaultAdvance = (so.grandTotal || 0) * 0.3;
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-file-invoice text-amber-600"></i>
+                <span>Prepare Proforma Invoice (PI)</span>
+              </h3>
+              <p class="text-xs text-slate-500">Accounts User • Issue official PI with Indian Bank Barur remittance details</p>
+            </div>
+            <button onclick="closeCreatePIModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+
+          <form onsubmit="submitCreatePI(event)" class="space-y-3.5 text-xs">
+            <div class="bg-amber-50 p-3 rounded-lg border border-amber-200 text-amber-950 space-y-1">
+              <div class="flex justify-between items-center">
+                <span><strong>Sales Order:</strong> <span class="font-mono font-bold">${so.soNumber || ''}</span></span>
+                <span class="px-2 py-0.5 bg-amber-200 text-amber-900 rounded font-bold text-[10px]">Coordinator Verified ✓</span>
+              </div>
+              <p><strong>Customer:</strong> ${so.customerName || ''}</p>
+              <p><strong>Total Value:</strong> ₹${(so.grandTotal || 0).toLocaleString('en-IN')}.00 (Taxable: ₹${(so.subtotal || 0).toLocaleString('en-IN')} + 18% GST)</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Proforma Invoice Number *</label>
+                <input
+                  id="piNumberInput"
+                  type="text"
+                  required
+                  value="${defaultPINo}"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-mono font-bold text-slate-900 focus:outline-none focus:border-amber-500"
+                />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">PI Date *</label>
+                <input
+                  id="piDateInput"
+                  type="date"
+                  required
+                  value="${new Date().toISOString().split('T')[0]}"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-amber-500"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Total PI Value (₹) *</label>
+                <input
+                  type="text"
+                  readonly
+                  value="₹${(so.grandTotal || 0).toLocaleString('en-IN')}.00"
+                  class="w-full bg-slate-100 border border-slate-300 rounded-lg p-2 font-mono font-bold text-slate-700"
+                />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Advance Payment Required (₹) *</label>
+                <input
+                  id="piAdvanceInput"
+                  type="number"
+                  required
+                  value="${defaultAdvance}"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-mono font-bold text-blue-900 focus:outline-none focus:border-amber-500"
+                />
+                <span class="text-[10px] text-slate-500">Default 30% advance as per commercial payment terms</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 p-3 rounded-lg border text-[11px] text-slate-700 space-y-1">
+              <p class="font-bold text-slate-900">Remittance Bank Account (Pre-printed on PI):</p>
+              <p>Bank: <strong>Indian Bank</strong> | Branch: <strong>Barur Branch, Krishnagiri Dt</strong></p>
+              <p>Current A/C: <span class="font-mono font-bold text-blue-900">6662833298</span> | IFSC: <span class="font-mono font-bold text-blue-900">IDIB000B012</span></p>
+              <p>Beneficiary: <strong>FQ ELECTCARE GLOBAL SOLUTIONS PRIVATE LIMITED</strong></p>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeCreatePIModal()" class="px-4 py-2 border rounded-lg text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg shadow flex items-center space-x-1.5">
+                <i class="fa-solid fa-file-invoice"></i>
+                <span>Generate PI & Forward to Coordinator</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------
+  // MODAL 9: SHARE PROFORMA INVOICE WITH CUSTOMER IN MAIL
+  // -------------------------------------------------------------
+  if (isSharePIModalOpen) {
+    const so = salesOrders.find(it => it.id === sharePITargetSOId) || {};
+    const pi = so.proformaInvoice || {};
+    const defaultSubject = 'Proforma Invoice: ' + (pi.piNumber || 'ELC/PI') + ' for ' + (so.items && so.items[0] ? so.items[0].description : 'Control Panel') + ' | FQ ELECTCARE GLOBAL SOLUTIONS';
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-envelope-open-text text-sky-600"></i>
+                <span>Share Proforma Invoice with Customer in Mail</span>
+              </h3>
+              <p class="text-xs text-slate-500">Sales Coordinator • Email PI document & Indian Bank Barur remittance details</p>
+            </div>
+            <button onclick="closeSharePIModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+
+          <form onsubmit="submitSharePI(event)" class="space-y-3.5 text-xs">
+            <div class="bg-sky-50 p-3 rounded-lg border border-sky-200 text-sky-950 space-y-1">
+              <div class="flex justify-between items-center">
+                <span><strong>Proforma Invoice:</strong> <span class="font-mono font-bold">${pi.piNumber || ''}</span></span>
+                <span class="font-mono font-bold text-emerald-800">Total: ₹${(so.grandTotal || 0).toLocaleString('en-IN')}.00</span>
+              </div>
+              <p><strong>Customer:</strong> ${so.customerName || ''} (${so.contactPerson || ''})</p>
+              <p><strong>Advance Amount Requested:</strong> ₹${(pi.advanceRequired || 0).toLocaleString('en-IN')}.00</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">To (Client Email) *</label>
+                <input
+                  id="piMailTo"
+                  type="email"
+                  required
+                  value="${so.email || ''}"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-sky-500"
+                />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">CC Email(s)</label>
+                <input
+                  type="text"
+                  value="accounts@svgelectric.com, venugopal@svgelectric.com"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-sky-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-800 mb-1">Subject *</label>
+              <input
+                id="piMailSubject"
+                type="text"
+                required
+                value="${defaultSubject}"
+                class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-sky-500"
+              />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-800 mb-1">Message Body *</label>
+              <textarea
+                rows="4"
+                class="w-full border border-slate-300 rounded-lg p-2 font-sans focus:outline-none focus:border-sky-500 text-slate-700"
+              >Dear ${so.contactPerson || 'Customer'},
+
+Greetings from FQ ELECTCARE GLOBAL SOLUTIONS PRIVATE LIMITED.
+Please find attached Proforma Invoice ${pi.piNumber || ''} against your Purchase Order #${so.poNumber || ''}.
+
+• Total Order Value: ₹${(so.grandTotal || 0).toLocaleString('en-IN')}.00
+• Advance Payment Due: ₹${(pi.advanceRequired || 0).toLocaleString('en-IN')}.00
+
+Kindly remit the advance payment to our official Indian Bank account:
+- Bank: Indian Bank, Barur Branch
+- Current A/C: 6662833298
+- IFSC Code: IDIB000B012
+- Beneficiary: FQ ELECTCARE GLOBAL SOLUTIONS PRIVATE LIMITED
+
+Please share the UTR reference number once remitted so we can issue your official GST Tax Invoice and initiate dispatch.
+
+Warm regards,
+Karthikeyan M | Sales & Service Coordinator
+FQ ELECTCARE GLOBAL SOLUTIONS PVT LTD</textarea>
+            </div>
+
+            <div class="bg-slate-50 p-2.5 rounded-lg border flex items-center justify-between">
+              <span class="font-semibold text-slate-700 flex items-center space-x-1.5">
+                <i class="fa-solid fa-paperclip text-slate-500"></i>
+                <span>Attached Document:</span>
+                <span class="font-mono text-blue-900 font-bold">${pi.attachedPdf || 'ELC-PI-DOC.pdf'} (175 KB)</span>
+              </span>
+              <span class="text-[10px] text-slate-500">Pre-generated PDF</span>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeSharePIModal()" class="px-4 py-2 border rounded-lg text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-lg shadow flex items-center space-x-1.5">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Dispatch PI to Customer & Log</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------
+  // MODAL 10: CONFIRM PAYMENT RECEIVED WITH ACCOUNTS
+  // -------------------------------------------------------------
+  if (isPaymentModalOpen) {
+    const so = salesOrders.find(it => it.id === paymentTargetSOId) || {};
+    const defaultAmount = so.proformaInvoice ? so.proformaInvoice.amount : so.grandTotal;
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-receipt text-emerald-600"></i>
+                <span>Confirm Payment Received (Bank Remittance)</span>
+              </h3>
+              <p class="text-xs text-slate-500">Record customer UTR remittance into Indian Bank Barur (A/C: 6662833298)</p>
+            </div>
+            <button onclick="closeConfirmPaymentModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+
+          <form onsubmit="submitConfirmPayment(event)" class="space-y-3.5 text-xs">
+            <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200 text-emerald-950 space-y-1">
+              <div class="flex justify-between items-center">
+                <span><strong>Sales Order:</strong> <span class="font-mono font-bold">${so.soNumber || ''}</span></span>
+                <span class="font-mono font-bold text-blue-900">PO: ${so.poNumber || ''}</span>
+              </div>
+              <p><strong>Customer:</strong> ${so.customerName || ''}</p>
+              <p><strong>Total Value:</strong> ₹${(so.grandTotal || 0).toLocaleString('en-IN')}.00</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Bank UTR / Transaction Ref *</label>
+                <input
+                  id="payUtrInput"
+                  type="text"
+                  required
+                  placeholder="e.g. NEFT/IB/2026/99812"
+                  value="NEFT/IB/2026/99812"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-mono font-bold text-slate-900 focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Payment Mode *</label>
+                <select id="payModeInput" class="w-full border border-slate-300 rounded-lg p-2 font-semibold">
+                  <option value="NEFT / RTGS" selected>NEFT / RTGS (Online Bank Transfer)</option>
+                  <option value="IMPS">IMPS Immediate Payment</option>
+                  <option value="Cheque / DD">Cheque / Demand Draft</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Amount Received (₹) *</label>
+                <input
+                  id="payAmountInput"
+                  type="number"
+                  required
+                  value="${defaultAmount}"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-mono font-bold text-emerald-900 focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Date of Receipt *</label>
+                <input
+                  id="payDateInput"
+                  type="date"
+                  required
+                  value="${new Date().toISOString().split('T')[0]}"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+
+            <div class="bg-slate-50 p-3 rounded-lg border text-[11px] text-slate-700">
+              <p><strong>Credited to:</strong> Indian Bank, Barur Branch | Current A/C: <span class="font-mono font-bold text-blue-900">6662833298</span></p>
+              <p class="text-[10px] text-slate-500 mt-1">Confirming payment will automatically post a Receipt Voucher (F6) into Tally Accounts.</p>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeConfirmPaymentModal()" class="px-4 py-2 border rounded-lg text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shadow flex items-center space-x-1.5">
+                <i class="fa-solid fa-check"></i>
+                <span>Confirm Payment & Post F6 Receipt</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------
+  // MODAL 11: GENERATE OFFICIAL GST TAX INVOICE
+  // -------------------------------------------------------------
+  if (isTaxInvoiceModalOpen) {
+    const so = salesOrders.find(it => it.id === taxInvoiceTargetSOId) || {};
+    const defaultInvNo = 'ELC/INV/2026-27/' + (so.soNumber ? so.soNumber.split('/').pop() : '0048');
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-file-invoice-dollar text-purple-600"></i>
+                <span>Generate Official GST Tax Invoice</span>
+              </h3>
+              <p class="text-xs text-slate-500">Accounts User • Issue Tax Invoice with 18% GST and post F8 Sales Voucher in Tally</p>
+            </div>
+            <button onclick="closeCreateTaxInvoiceModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+
+          <form onsubmit="submitCreateTaxInvoice(event)" class="space-y-3.5 text-xs">
+            <div class="bg-purple-50 p-3 rounded-lg border border-purple-200 text-purple-950 space-y-1">
+              <div class="flex justify-between items-center">
+                <span><strong>Sales Order:</strong> <span class="font-mono font-bold">${so.soNumber || ''}</span></span>
+                <span class="px-2 py-0.5 bg-emerald-100 text-emerald-900 rounded font-bold text-[10px]">Payment Confirmed ✓</span>
+              </div>
+              <p><strong>Customer:</strong> ${so.customerName || ''}</p>
+              <p><strong>Customer GSTIN:</strong> <span class="font-mono font-bold">${so.customerGstin || ''}</span></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">GST Tax Invoice Number *</label>
+                <input
+                  id="taxInvNumberInput"
+                  type="text"
+                  required
+                  value="${defaultInvNo}"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-mono font-bold text-purple-950 focus:outline-none focus:border-purple-500"
+                />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Invoice Date *</label>
+                <input
+                  id="taxInvDateInput"
+                  type="date"
+                  required
+                  value="${new Date().toISOString().split('T')[0]}"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-purple-500"
+                />
+              </div>
+            </div>
+
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1.5 font-mono text-[11px]">
+              <div class="flex justify-between text-slate-700">
+                <span>Taxable Subtotal (HSN 85372000):</span>
+                <strong>₹${(so.subtotal || 0).toLocaleString('en-IN')}.00</strong>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>CGST @ 9%:</span>
+                <span>₹${(so.cgst || 0).toLocaleString('en-IN')}.00</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>SGST @ 9%:</span>
+                <span>₹${(so.sgst || 0).toLocaleString('en-IN')}.00</span>
+              </div>
+              <div class="flex justify-between text-slate-900 border-t pt-1 font-bold text-xs">
+                <span>Total Tax Invoice Value:</span>
+                <span class="text-purple-900">₹${(so.grandTotal || 0).toLocaleString('en-IN')}.00</span>
+              </div>
+            </div>
+
+            <div class="text-[10px] text-slate-500 flex items-center space-x-1.5">
+              <i class="fa-solid fa-circle-info text-blue-500"></i>
+              <span>Will post F8 Sales Register Voucher in Tally and notify Sales Coordinator to coordinate material check with Stores.</span>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeCreateTaxInvoiceModal()" class="px-4 py-2 border rounded-lg text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-lg shadow flex items-center space-x-1.5">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+                <span>Issue Tax Invoice & Post to Tally</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------
+    // -------------------------------------------------------------
+  // MODAL 11.5: STORES MATERIAL CONFIRMATION (3 OPTIONS)
+  // -------------------------------------------------------------
+  if (isMaterialCheckModalOpen) {
+    const so = salesOrders.find(it => it.id === materialCheckTargetSOId) || {};
+    const defaultIndentNo = 'IND-2026-' + (so.soNumber ? so.soNumber.split('/').pop() : '0048');
+    const firstItemDesc = so.items && so.items[0] ? so.items[0].description : '1600A Drawout ACB Panel 50kA';
+    const firstItemQty = so.items && so.items[0] ? so.items[0].qty : 1;
+    const todayStr = new Date().toISOString().slice(0, 10);
+
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-6 space-y-4 border border-slate-200 max-h-[90vh] overflow-y-auto">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-boxes-stacked text-orange-600"></i>
+                <span>Stores Material Availability & Staging Confirmation</span>
+              </h3>
+              <p class="text-xs text-slate-500">Inventory User inspection: Select one of the 3 workflow options below</p>
+            </div>
+            <button onclick="closeMaterialCheckModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+
+          <!-- Order Summary Card -->
+          <div class="bg-slate-50 p-3 rounded-xl border flex flex-wrap justify-between items-center text-xs gap-2">
+            <div>
+              <span class="text-slate-500">Sales Order:</span>
+              <strong class="font-mono text-blue-900 text-sm ml-1">${so.soNumber || ''}</strong>
+              <span class="text-slate-400 mx-2">|</span>
+              <span class="text-slate-500">Customer:</span>
+              <strong class="text-slate-900 ml-1">${so.customerName || ''}</strong>
+            </div>
+            <div class="text-right">
+              <span class="text-slate-500">PO Ref:</span>
+              <strong class="font-mono text-purple-900 ml-1">${so.poNumber || ''}</strong>
+            </div>
+          </div>
+
+          <!-- BOM Components Needed -->
+          <div class="p-3 bg-white border border-slate-200 rounded-xl space-y-1.5 text-xs">
+            <span class="font-bold text-slate-800 text-[11px] uppercase tracking-wider block">Required BOM Line Items for Order:</span>
+            <div class="divide-y divide-slate-100">
+              ${(so.items || []).map(it => `
+                <div class="py-1 flex justify-between items-center text-[11px]">
+                  <span class="font-medium text-slate-800">${it.description}</span>
+                  <span class="font-mono font-bold text-slate-900">${it.qty} ${it.uom || 'Nos'}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 3 INTERACTIVE WORKFLOW OPTIONS -->
+          <div class="space-y-3 pt-2">
+            <!-- OPTION 1: MATERIAL AVAILABLE -->
+            <div class="p-4 bg-emerald-50/70 border-2 border-emerald-300 rounded-xl space-y-2 hover:border-emerald-500 transition-colors">
+              <div class="flex items-start justify-between">
+                <div class="flex items-center space-x-2">
+                  <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">1</div>
+                  <div>
+                    <h4 class="font-black text-emerald-950 text-xs flex items-center space-x-1.5">
+                      <span>Option A: Material Available (In Stock & Staged)</span>
+                      <span class="px-2 py-0.5 bg-emerald-200 text-emerald-900 rounded text-[9px] font-bold">Fast-Track Dispatch</span>
+                    </h4>
+                    <p class="text-[11px] text-emerald-800 mt-0.5">All required components are in stock. Assembly, wiring & heavy-duty crating completed and staged in warehouse.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] pt-1">
+                <div>
+                  <label class="block text-emerald-900 font-bold mb-0.5">Staging Location:</label>
+                  <input type="text" id="matAvailLocation" value="Finished Goods Bay 2, Hosur Works" class="w-full px-2 py-1 text-xs border rounded bg-white text-slate-900 font-medium" />
+                </div>
+                <div>
+                  <label class="block text-emerald-900 font-bold mb-0.5">Packaging Type:</label>
+                  <input type="text" id="matAvailPackaging" value="Heavy-Duty Wooden Crate Packing" class="w-full px-2 py-1 text-xs border rounded bg-white text-slate-900 font-medium" />
+                </div>
+              </div>
+
+              <div class="pt-2 flex justify-end">
+                <button type="button" onclick="inventoryConfirmMaterialAvailable('${so.id}')" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs flex items-center space-x-1.5 shadow-xs">
+                  <i class="fa-solid fa-circle-check"></i>
+                  <span>✓ Confirm Available ➜ Move to Dispatch Request</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- OPTION 2: MATERIAL IN TRANSIT -->
+            <div class="p-4 bg-sky-50/70 border-2 border-sky-300 rounded-xl space-y-2 hover:border-sky-500 transition-colors">
+              <div class="flex items-start justify-between">
+                <div class="flex items-center space-x-2">
+                  <div class="w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center font-bold text-xs">2</div>
+                  <div>
+                    <h4 class="font-black text-sky-950 text-xs flex items-center space-x-1.5">
+                      <span>Option B: In Transit (Material Already Purchased)</span>
+                      <span class="px-2 py-0.5 bg-sky-200 text-sky-900 rounded text-[9px] font-bold">Awaiting Delivery</span>
+                    </h4>
+                    <p class="text-[11px] text-sky-800 mt-0.5">Material is already purchased and currently in transit to Hosur Works. Inventory User will inward into stock upon arrival and notify coordinator.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] pt-1">
+                <div>
+                  <label class="block text-sky-900 font-bold mb-0.5">Carrier / Transporter:</label>
+                  <input type="text" id="matTransitCarrier" value="VRL Logistics Limited" class="w-full px-2 py-1 text-xs border rounded bg-white text-slate-900 font-medium" />
+                </div>
+                <div>
+                  <label class="block text-sky-900 font-bold mb-0.5">Tracking / LR Ref #:</label>
+                  <input type="text" id="matTransitLr" value="TRK-IN-${(so.soNumber || '').split('/').pop()}" class="w-full px-2 py-1 text-xs border rounded bg-white text-slate-900 font-mono font-bold" />
+                </div>
+                <div>
+                  <label class="block text-sky-900 font-bold mb-0.5">Expected Delivery Date:</label>
+                  <input type="date" id="matTransitDate" value="${todayStr}" class="w-full px-2 py-1 text-xs border rounded bg-white text-slate-900 font-mono" />
+                </div>
+              </div>
+
+              <div class="pt-2 flex justify-end">
+                <button type="button" onclick="submitMaterialInTransit('${so.id}')" class="px-4 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-lg text-xs flex items-center space-x-1.5 shadow-xs">
+                  <i class="fa-solid fa-truck-fast"></i>
+                  <span>🚚 Mark In-Transit ➜ Track & Inward Later</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- OPTION 3: NEED TO PURCHASE -->
+            <div class="p-4 bg-purple-50/70 border-2 border-purple-300 rounded-xl space-y-2 hover:border-purple-500 transition-colors">
+              <div class="flex items-start justify-between">
+                <div class="flex items-center space-x-2">
+                  <div class="w-7 h-7 rounded-lg bg-purple-600 text-white flex items-center justify-center font-bold text-xs">3</div>
+                  <div>
+                    <h4 class="font-black text-purple-950 text-xs flex items-center space-x-1.5">
+                      <span>Option C: Need to Purchase (Create Indent)</span>
+                      <span class="px-2 py-0.5 bg-purple-200 text-purple-900 rounded text-[9px] font-bold">Procurement Required</span>
+                    </h4>
+                    <p class="text-[11px] text-purple-800 mt-0.5">Stock is deficient. Create a Purchase Indent to immediately notify Purchase User (Prakash S) in his To-Do list to procure.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-[11px] pt-1">
+                <div>
+                  <label class="block text-purple-900 font-bold mb-0.5">Indent Ref #:</label>
+                  <input type="text" id="matIndentNo" value="${defaultIndentNo}" readonly class="w-full px-2 py-1 text-xs border rounded bg-slate-100 text-slate-800 font-mono font-bold" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-purple-900 font-bold mb-0.5">Required Component / Item:</label>
+                  <input type="text" id="matIndentItem" value="${firstItemDesc}" class="w-full px-2 py-1 text-xs border rounded bg-white text-slate-900 font-medium" />
+                </div>
+                <div>
+                  <label class="block text-purple-900 font-bold mb-0.5">Quantity:</label>
+                  <input type="number" id="matIndentQty" value="${firstItemQty}" min="1" class="w-full px-2 py-1 text-xs border rounded bg-white text-slate-900 font-mono font-bold" />
+                </div>
+              </div>
+
+              <div class="pt-2 flex justify-end">
+                <button type="button" onclick="submitMaterialPurchaseIndent('${so.id}')" class="px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-lg text-xs flex items-center space-x-1.5 shadow-xs">
+                  <i class="fa-solid fa-cart-shopping"></i>
+                  <span>🛒 Create Indent & Notify Purchase User</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-3 border-t">
+            <button type="button" onclick="closeMaterialCheckModal()" class="px-4 py-2 border rounded-lg text-slate-700 hover:bg-slate-100 text-xs font-bold">Close</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // MODAL 12: CREATE DISPATCH REQUEST (DR)
+  // -------------------------------------------------------------
+  if (isDRModalOpen) {
+    const so = salesOrders.find(it => it.id === drTargetSOId) || {};
+    const defaultDRNo = 'ELC/DR/2026-27/' + (so.soNumber ? so.soNumber.split('/').pop() : '0048');
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-truck-fast text-purple-600"></i>
+                <span>Create Dispatch Request (DR)</span>
+              </h3>
+              <p class="text-xs text-slate-500">Sales Coordinator • Route package details to Logistics Desk (Murugan V)</p>
+            </div>
+            <button onclick="closeCreateDRModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+
+          <form onsubmit="submitCreateDR(event)" class="space-y-3.5 text-xs">
+            <div class="bg-purple-50 p-3 rounded-lg border border-purple-200 text-purple-950 space-y-1">
+              <div class="flex justify-between items-center">
+                <span><strong>Sales Order:</strong> <span class="font-mono font-bold">${so.soNumber || ''}</span></span>
+                <span class="px-2 py-0.5 bg-emerald-100 text-emerald-900 rounded font-bold text-[10px]">Materials Available ✓</span>
+              </div>
+              <p><strong>Customer:</strong> ${so.customerName || ''}</p>
+              <p><strong>Delivery Location:</strong> ${so.shippingAddress || ''}</p>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-800 mb-1">Dispatch Request Number *</label>
+              <input
+                id="drNumberInput"
+                type="text"
+                required
+                value="${defaultDRNo}"
+                class="w-full border border-slate-300 rounded-lg p-2 font-mono font-bold text-slate-900 focus:outline-none focus:border-purple-500"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Consignment Packaging *</label>
+                <input
+                  id="drPackagesInput"
+                  type="text"
+                  required
+                  value="1 Heavy Wooden Crate (1800x800x2000 mm)"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-purple-500"
+                />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Total Weight *</label>
+                <input
+                  id="drWeightInput"
+                  type="text"
+                  required
+                  value="450 kg (Approx)"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-purple-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-800 mb-1">Special Handling Instructions</label>
+              <textarea
+                id="drInstructionsInput"
+                rows="2"
+                class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-purple-500 text-slate-700"
+              >Fragile microprocessor controllers & capacitor bank. Keep upright, tarp covered. Require crane/forklift unloading.</textarea>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeCreateDRModal()" class="px-4 py-2 border rounded-lg text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-lg shadow flex items-center space-x-1.5">
+                <i class="fa-solid fa-dolly"></i>
+                <span>Submit to Logistics Desk</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------
+  // MODAL 13: LOGISTICS DISPATCH & LR DOCUMENT UPLOAD
+  // -------------------------------------------------------------
+  if (isLogisticsModalOpen) {
+    const so = salesOrders.find(it => it.id === logisticsTargetSOId) || {};
+    const dr = so.dispatchRequest || {};
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 space-y-4 border border-slate-200 max-h-[90vh] overflow-y-auto">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-truck-front text-blue-600"></i>
+                <span>Logistics Dispatch & Lorry Receipt (LR) Details</span>
+              </h3>
+              <p class="text-xs text-slate-500">Logistics Desk • Record transport booking, vehicle, driver & upload LR document</p>
+            </div>
+            <button onclick="closeLogisticsDispatchModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+
+          <form onsubmit="submitLogisticsDispatch(event)" class="space-y-3.5 text-xs">
+            <div class="bg-blue-50 p-3 rounded-lg border border-blue-200 text-blue-950 space-y-1">
+              <div class="flex justify-between items-center">
+                <span><strong>Dispatch Request:</strong> <span class="font-mono font-bold">${dr.drNumber || ''}</span></span>
+                <span class="font-mono text-slate-600">${dr.packages || '1 Crate'} (${dr.weight || '450 kg'})</span>
+              </div>
+              <p><strong>Destination:</strong> ${so.shippingAddress || ''}</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Transporter Name *</label>
+                <input
+                  id="logTransporterInput"
+                  type="text"
+                  required
+                  value="VRL Logistics Ltd"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-semibold text-slate-900 focus:outline-none focus:border-blue-500"
+                />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Vehicle / Truck Number *</label>
+                <input
+                  id="logVehicleInput"
+                  type="text"
+                  required
+                  value="TN 70 AZ 4591"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-mono font-bold text-slate-900 focus:outline-none focus:border-blue-500"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Lorry Receipt (LR / CN) Number *</label>
+                <input
+                  id="logLrNumberInput"
+                  type="text"
+                  required
+                  value="LR/VRL/2026/88410"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-mono font-bold text-blue-900 focus:outline-none focus:border-blue-500"
+                />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">LR Date *</label>
+                <input
+                  id="logLrDateInput"
+                  type="date"
+                  required
+                  value="${new Date().toISOString().split('T')[0]}"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-blue-500"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Driver Name *</label>
+                <input
+                  id="logDriverNameInput"
+                  type="text"
+                  required
+                  value="Mr. M. Kumar"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-blue-500"
+                />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Driver Mobile Number *</label>
+                <input
+                  id="logDriverPhoneInput"
+                  type="text"
+                  required
+                  value="9443188720"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-mono font-bold focus:outline-none focus:border-blue-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-800 mb-1">E-Way Bill Number *</label>
+              <input
+                id="logEwayBillInput"
+                type="text"
+                required
+                value="1814 9920 4812"
+                class="w-full border border-slate-300 rounded-lg p-2 font-mono font-bold text-slate-900 focus:outline-none focus:border-blue-500"
+              />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-800 mb-1">Attach Lorry Receipt (LR / Consignment Note) Document *</label>
+              <div class="border-2 border-dashed border-slate-300 rounded-lg p-3 text-center bg-slate-50 space-y-2">
+                <input
+                  type="file"
+                  id="lrFileInput"
+                  accept=".pdf,image/*"
+                  onchange="handleLRFileUpload(event)"
+                  class="hidden"
+                />
+                <div class="flex items-center justify-center space-x-2">
+                  <button
+                    type="button"
+                    onclick="document.getElementById('lrFileInput').click()"
+                    class="px-3 py-1.5 bg-slate-700 hover:bg-slate-800 text-white rounded text-xs font-bold"
+                  >
+                    <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Choose File
+                  </button>
+                  <button
+                    type="button"
+                    onclick="attachSampleLRFile('LR_VRL_LOGISTICS_88410.pdf', '185 KB')"
+                    class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-bold"
+                  >
+                    📎 Attach Sample LR PDF (185 KB)
+                  </button>
+                </div>
+                <div id="lrFileAttachmentTag" class="flex justify-center pt-1">
+                  <span class="px-3 py-1 bg-emerald-100 text-emerald-900 rounded-lg font-bold border border-emerald-300 flex items-center space-x-1.5">
+                    <i class="fa-solid fa-paperclip text-emerald-600"></i>
+                    <span>${attachedLRFileName} (${attachedLRFileSize})</span>
+                    <span class="text-emerald-600 ml-1">✓ Attached</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeLogisticsDispatchModal()" class="px-4 py-2 border rounded-lg text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shadow flex items-center space-x-1.5">
+                <i class="fa-solid fa-truck"></i>
+                <span>Submit Dispatch Details & Hand over to Coordinator</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------------------
+  // MODAL 14: SHARE DISPATCH & LR WITH CUSTOMER IN MAIL
+  // -------------------------------------------------------------
+  if (isShareDispatchModalOpen) {
+    const so = salesOrders.find(it => it.id === shareDispatchTargetSOId) || {};
+    const log = so.logisticsDispatch || {};
+    const inv = so.taxInvoice || {};
+    const defaultSubject = 'Consignment Dispatched & Lorry Receipt (LR #' + (log.lrNumber || '') + '): ' + so.soNumber + ' | FQ ELECTCARE GLOBAL SOLUTIONS';
+    modalHtml += `
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 space-y-4 border border-slate-200">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <h3 class="text-base font-black text-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-paper-plane text-emerald-600"></i>
+                <span>Share Dispatch & Tracking Details with Customer</span>
+              </h3>
+              <p class="text-xs text-slate-500">Sales Coordinator • Email LR document, driver contact, vehicle & Tax Invoice to client</p>
+            </div>
+            <button onclick="closeShareDispatchModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+          </div>
+
+          <form onsubmit="submitShareDispatch(event)" class="space-y-3.5 text-xs">
+            <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200 text-emerald-950 space-y-1">
+              <div class="flex justify-between items-center">
+                <span><strong>Consignment:</strong> <span class="font-mono font-bold">${so.soNumber || ''}</span></span>
+                <span class="font-mono font-bold text-blue-900">LR #${log.lrNumber || ''}</span>
+              </div>
+              <p><strong>Transporter:</strong> ${log.transporter || ''} (Truck: ${log.vehicleNo || ''})</p>
+              <p><strong>Driver:</strong> ${log.driverName || ''} (+91 ${log.driverPhone || ''})</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">To (Client Email) *</label>
+                <input
+                  id="dispMailTo"
+                  type="email"
+                  required
+                  value="${so.email || ''}"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">CC Email(s)</label>
+                <input
+                  type="text"
+                  value="logistics@svgelectric.com, venugopal@svgelectric.com"
+                  class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-800 mb-1">Subject *</label>
+              <input
+                id="dispMailSubject"
+                type="text"
+                required
+                value="${defaultSubject}"
+                class="w-full border border-slate-300 rounded-lg p-2 font-medium focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-800 mb-1">Message Body *</label>
+              <textarea
+                rows="4"
+                class="w-full border border-slate-300 rounded-lg p-2 font-sans focus:outline-none focus:border-emerald-500 text-slate-700"
+              >Dear ${so.contactPerson || 'Customer'},
+
+Greetings from FQ ELECTCARE GLOBAL SOLUTIONS PRIVATE LIMITED.
+We are pleased to inform you that your consignment against Sales Order ${so.soNumber || ''} (PO #${so.poNumber || ''}) has been dispatched from our Hosur Works.
+
+• Transporter: ${log.transporter || 'VRL Logistics Ltd'}
+• Vehicle / Truck No: ${log.vehicleNo || ''}
+• Lorry Receipt (LR) No: ${log.lrNumber || ''} dated ${log.lrDate || ''}
+• Driver Contact: ${log.driverName || ''} (+91 ${log.driverPhone || ''})
+• E-Way Bill Number: ${log.ewayBill || ''}
+• Tax Invoice Ref: ${inv.invoiceNumber || 'ELC/INV/2026-27/0048'}
+
+Expected delivery at your site: 24 - 48 Hours.
+Please find attached copies of the Lorry Receipt (LR) and official GST Tax Invoice.
+
+Kindly arrange necessary unloading equipment (crane/forklift) upon vehicle arrival at your works.
+
+Warm regards,
+Karthikeyan M | Sales & Service Coordinator
+FQ ELECTCARE GLOBAL SOLUTIONS PVT LTD</textarea>
+            </div>
+
+            <div class="bg-slate-50 p-2.5 rounded-lg border space-y-1">
+              <div class="flex items-center space-x-2 text-[11px] text-slate-700">
+                <i class="fa-solid fa-paperclip text-emerald-600"></i>
+                <span class="font-bold">Attached Documents:</span>
+                <span class="font-mono text-slate-900 font-bold">${log.attachedDoc || 'LR_DOCUMENT.pdf'}</span>
+                <span>&</span>
+                <span class="font-mono text-slate-900 font-bold">${inv.attachedPdf || 'ELC-INV-DOC.pdf'}</span>
+              </div>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+              <button type="button" onclick="closeShareDispatchModal()" class="px-4 py-2 border rounded-lg text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shadow flex items-center space-x-1.5">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Email Tracking & LR to Customer</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+  container.innerHTML = modalHtml;
+}
+
+// =============================================================
+// MODULE VIEW RENDERERS
+// =============================================================
+
+// =============================================================
+// SEPARATE DEDICATED MODULE: ACTION QUEUE & TO-DO
+// Supports: All Departments Directory + User-Specific Filtering
+// Explicitly categorizes into: Approvals, Verifications & Notifications
+// Canvas: #F8FAFC | Surface: #FFFFFF border #E2E8F0 | Primary: #2563EB
+// =============================================================
+
+function renderTodos() {
+  // STRICT USER-ISOLATED QUEUE: Display ONLY the tasks of the logged-in user
+  const currentTasks = getPersonaTodoList(currentRole);
+  const userObj = DEMO_PERSONAS.find(p => p.role === currentRole) || { 
+    name: currentRole, 
+    designation: currentRole.replace(/_/g, ' '), 
+    initials: currentRole.substring(0, 2), 
+    avatarBg: 'bg-[#2563EB]' 
+  };
+
+  // Explicit Categorization for the logged-in user:
+  // 1. Approvals (Quotation Approvals, PO Sanctions, Travel Sanctions, Expense Approvals)
+  const approvals = currentTasks.filter(t => (
+    t.category === 'approvals' ||
+    (t.badge && (t.badge.includes('APPROVAL') || t.badge.includes('SANCTION'))) ||
+    t.hasApprovalTripleActions
+  ));
+
+  // 2. Verifications (SO Verification, Stores Material Check, Customer KYC, Goods Inward GRN, Arrival Check)
+  const verifications = currentTasks.filter(t => !approvals.includes(t) && (
+    (t.badge && (t.badge.includes('VERIF') || t.badge.includes('CHECK') || t.badge.includes('GRN') || t.badge.includes('INWARD') || t.badge.includes('KYC') || t.badge.includes('SOP'))) ||
+    (t.title && (t.title.toLowerCase().includes('verify') || t.title.toLowerCase().includes('check') || t.title.toLowerCase().includes('inward') || t.title.toLowerCase().includes('protocol')))
+  ));
+
+  // 3. Notifications & Alerts (Low stock reorders, email dispatches, invoicing reminders, dispatches)
+  const alerts = currentTasks.filter(t => !approvals.includes(t) && !verifications.includes(t));
+
+  // Apply tab filter
+  let displayTodos = currentTasks;
+  if (currentDashboardTodoFilter === 'approvals') displayTodos = approvals;
+  else if (currentDashboardTodoFilter === 'verify') displayTodos = verifications;
+  else if (currentDashboardTodoFilter === 'alerts' || currentDashboardTodoFilter === 'workflows') displayTodos = alerts;
+
+  return `
+    <div class="space-y-3.5">
+      <!-- Persona Action Center Header with Strict Isolation Banner -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-[#E2E8F0] pb-3">
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="px-2.5 py-0.5 text-[10px] font-bold bg-blue-50 text-[#2563EB] border border-blue-200 rounded-full uppercase tracking-wider">Action Queue & To-Do Execution</span>
+            <span class="text-xs font-semibold text-[#64748B]">${userObj.designation || currentRole.replace(/_/g, ' ')} Workstation</span>
+          </div>
+          <h2 class="text-xl font-black text-[#0F172A] mt-1 flex items-center space-x-2">
+            <span>${userObj.name}</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#2563EB] border border-blue-200">${currentTasks.length} Active Tasks</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#10B981] border border-emerald-200 flex items-center space-x-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+              <span>Logged In Workstation</span>
+            </span>
+          </h2>
+          <p class="text-xs text-[#64748B] mt-0.5">Strict Role Isolation: Displaying only tasks, approvals, verifications & alerts assigned directly to you</p>
+        </div>
+        <div class="flex items-center space-x-2 text-xs shrink-0">
+          <button onclick="navigate('dashboard')" class="px-3.5 py-1.5 bg-white hover:bg-[#F8FAFC] text-[#0F172A] font-bold rounded-xl border border-[#E2E8F0] transition-all shadow-xs flex items-center space-x-1.5">
+            <i class="fa-solid fa-gauge text-[#2563EB]"></i>
+            <span>Executive Dashboard</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Action Queue 4 Metrics Summary Cards in Palette -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <!-- 1. Total Pending -->
+        <div class="bg-white border border-[#E2E8F0] p-3 rounded-2xl shadow-xs cursor-pointer hover:border-[#2563EB] transition-all group ${currentDashboardTodoFilter === 'all' ? 'ring-2 ring-[#2563EB]/20 border-[#2563EB]' : ''}" onclick="setDashboardTodoFilter('all')">
+          <div class="flex justify-between items-center">
+            <span class="text-[10px] font-bold text-[#64748B] uppercase tracking-wider block">Assigned To-Dos</span>
+            <span class="w-2.5 h-2.5 rounded-full ${currentTasks.length > 0 ? 'bg-[#EF4444] animate-pulse' : 'bg-slate-300'}"></span>
+          </div>
+          <span class="text-xl font-black text-[#EF4444] font-mono mt-0.5 block">${currentTasks.length} Tasks</span>
+          <span class="text-[10px] text-[#64748B] block">Solely assigned to ${userObj.name.split(' ')[0]}</span>
+        </div>
+
+        <!-- 2. Approvals -->
+        <div class="bg-white border border-[#E2E8F0] p-3 rounded-2xl shadow-xs cursor-pointer hover:border-[#F59E0B] transition-all group ${currentDashboardTodoFilter === 'approvals' ? 'ring-2 ring-[#F59E0B]/20 border-[#F59E0B]' : ''}" onclick="setDashboardTodoFilter('approvals')">
+          <div class="flex justify-between items-center">
+            <span class="text-[10px] font-bold text-[#64748B] uppercase tracking-wider block">Approvals / Sign-off</span>
+            <span class="px-1.5 py-0.2 bg-amber-50 text-[#F59E0B] border border-amber-200 rounded font-mono font-bold text-[9px]">Sign-off</span>
+          </div>
+          <span class="text-xl font-black text-[#F59E0B] font-mono mt-0.5 block">${approvals.length} Pending</span>
+          <span class="text-[10px] text-[#64748B] block">Quotes, POs & Sanctions</span>
+        </div>
+
+        <!-- 3. Verifications -->
+        <div class="bg-white border border-[#E2E8F0] p-3 rounded-2xl shadow-xs cursor-pointer hover:border-[#2563EB] transition-all group ${currentDashboardTodoFilter === 'verify' ? 'ring-2 ring-[#2563EB]/20 border-[#2563EB]' : ''}" onclick="setDashboardTodoFilter('verify')">
+          <div class="flex justify-between items-center">
+            <span class="text-[10px] font-bold text-[#64748B] uppercase tracking-wider block">Verifications / Audits</span>
+            <span class="px-1.5 py-0.2 bg-blue-50 text-[#2563EB] border border-blue-200 rounded font-mono font-bold text-[9px]">Audit</span>
+          </div>
+          <span class="text-xl font-black text-[#2563EB] font-mono mt-0.5 block">${verifications.length} Tasks</span>
+          <span class="text-[10px] text-[#64748B] block">SO Checks, Stores & KYC</span>
+        </div>
+
+        <!-- 4. Notifications & Alerts -->
+        <div class="bg-white border border-[#E2E8F0] p-3 rounded-2xl shadow-xs cursor-pointer hover:border-[#10B981] transition-all group ${currentDashboardTodoFilter === 'alerts' ? 'ring-2 ring-[#10B981]/20 border-[#10B981]' : ''}" onclick="setDashboardTodoFilter('alerts')">
+          <div class="flex justify-between items-center">
+            <span class="text-[10px] font-bold text-[#64748B] uppercase tracking-wider block">Notifications & Alerts</span>
+            <span class="px-1.5 py-0.2 bg-emerald-50 text-[#10B981] border border-emerald-200 rounded font-mono font-bold text-[9px]">Active</span>
+          </div>
+          <span class="text-xl font-black text-[#10B981] font-mono mt-0.5 block">${alerts.length} Flagged</span>
+          <span class="text-[10px] text-[#64748B] block">Low Stock, Mails & LR</span>
+        </div>
+      </div>
+
+      <!-- Action Items Container (Fit to Screen) -->
+      <div class="bg-white border border-[#E2E8F0] rounded-2xl shadow-xs overflow-hidden flex flex-col">
+        <!-- Container Header & Filter Tabs -->
+        <div class="p-3 sm:p-4 bg-white border-b border-[#E2E8F0] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5">
+          <div>
+            <h3 class="font-black text-sm text-[#0F172A] flex items-center space-x-2">
+              <i class="fa-solid fa-list-check text-[#2563EB]"></i>
+              <span>My Action Items & Notification Queue</span>
+              <span class="text-xs bg-[#2563EB] text-white px-2 py-0.5 rounded-full font-mono font-bold">${displayTodos.length}</span>
+            </h3>
+            <p class="text-[11px] text-[#64748B] mt-0.5">
+              Workstation: <strong class="text-[#0F172A]">${userObj.name}</strong> • Role: <strong class="text-[#2563EB]">${currentRole.replace(/_/g, ' ')}</strong> • Category: <strong class="text-[#0F172A] uppercase">${currentDashboardTodoFilter}</strong>
+            </p>
+          </div>
+
+          <!-- Category Filter Tabs: Approval, Verify & Other Notifications -->
+          <div class="flex items-center space-x-1.5 bg-[#F8FAFC] p-1 rounded-xl border border-[#E2E8F0] text-xs font-bold shrink-0">
+            <button onclick="setDashboardTodoFilter('all')" class="px-2.5 py-1 rounded-lg transition-all ${
+              currentDashboardTodoFilter === 'all' ? 'bg-[#2563EB] text-white shadow-xs' : 'text-[#64748B] hover:text-[#0F172A]'
+            }">All (${currentTasks.length})</button>
+
+            <button onclick="setDashboardTodoFilter('approvals')" class="px-2.5 py-1 rounded-lg transition-all ${
+              currentDashboardTodoFilter === 'approvals' ? 'bg-[#F59E0B] text-white shadow-xs' : 'text-[#64748B] hover:text-[#0F172A]'
+            }">Approvals (${approvals.length})</button>
+
+            <button onclick="setDashboardTodoFilter('verify')" class="px-2.5 py-1 rounded-lg transition-all ${
+              currentDashboardTodoFilter === 'verify' ? 'bg-[#2563EB] text-white shadow-xs' : 'text-[#64748B] hover:text-[#0F172A]'
+            }">Verifications (${verifications.length})</button>
+
+            <button onclick="setDashboardTodoFilter('alerts')" class="px-2.5 py-1 rounded-lg transition-all ${
+              (currentDashboardTodoFilter === 'alerts' || currentDashboardTodoFilter === 'workflows') ? 'bg-[#10B981] text-white shadow-xs' : 'text-[#64748B] hover:text-[#0F172A]'
+            }">Notifications (${alerts.length})</button>
+          </div>
+        </div>
+
+        <!-- Scrollable Task List Items (Fit to Screen) -->
+        <div class="p-3 sm:p-4 space-y-2.5 bg-[#F8FAFC] max-h-[calc(100vh-380px)] min-h-[300px] overflow-y-auto pr-1">
+          ${displayTodos.length === 0 ? `
+            <div class="text-center py-12 space-y-2.5 bg-white rounded-xl border border-[#E2E8F0]">
+              <div class="w-12 h-12 rounded-full bg-emerald-50 text-[#10B981] border border-emerald-200 flex items-center justify-center mx-auto text-xl font-bold">✓</div>
+              <h4 class="font-bold text-[#0F172A] text-sm">All caught up!</h4>
+              <p class="text-xs text-[#64748B] max-w-sm mx-auto">No pending tasks matching this filter criteria for <strong>${userObj.name}</strong>.</p>
+              <button onclick="setDashboardTodoFilter('all')" class="px-3.5 py-1.5 bg-[#2563EB] text-white rounded-xl text-xs font-bold hover:bg-blue-700 shadow-xs transition-all">View All My Tasks (${currentTasks.length})</button>
+            </div>
+          ` : displayTodos.map(todo => {
+            const isApproval = approvals.includes(todo);
+            const isVerify = verifications.includes(todo);
+            const badgeClass = isApproval 
+              ? 'bg-amber-50 text-[#F59E0B] border border-amber-200' 
+              : (isVerify ? 'bg-blue-50 text-[#2563EB] border border-blue-200' : 'bg-emerald-50 text-[#10B981] border border-emerald-200');
+
+            return `
+              <div class="p-3.5 bg-white border border-[#E2E8F0] rounded-xl hover:border-[#2563EB] hover:shadow-xs transition-all space-y-2">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1.5">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeClass}">${todo.badge}</span>
+                    <span class="px-2 py-0.5 rounded bg-[#F8FAFC] text-[#64748B] text-[10px] font-semibold border border-[#E2E8F0]">
+                      <i class="fa-solid ${todo.icon || 'fa-tasks'} mr-1 text-[10px]"></i>${todo.moduleName}
+                    </span>
+                    <span class="px-2 py-0.5 rounded bg-blue-50 text-[#2563EB] text-[10px] font-bold border border-blue-200">
+                      <i class="fa-solid fa-user-check mr-1 text-[#2563EB]"></i>Assigned to You
+                    </span>
+                    ${todo.priority === 'CRITICAL' ? '<span class="px-2 py-0.5 rounded bg-rose-50 text-[#EF4444] border border-rose-200 text-[10px] font-bold uppercase tracking-wider animate-pulse">● Critical</span>' : ''}
+                  </div>
+                  <button onclick="dismissTodoItem('${todo.id}')" class="text-[#64748B] hover:text-[#0F172A] px-2 py-0.5 text-xs font-semibold rounded hover:bg-[#F8FAFC]">Dismiss</button>
+                </div>
+
+                <div>
+                  <h4 class="font-bold text-[#0F172A] text-sm">${todo.title}</h4>
+                  <p class="text-xs text-[#64748B] mt-0.5 font-medium">${todo.subtitle}</p>
+                  <p class="text-[11px] text-[#0F172A] font-mono mt-1 bg-[#F8FAFC] p-2 rounded-lg border border-[#E2E8F0]">${todo.meta}</p>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between pt-1.5 border-t border-[#E2E8F0] gap-2">
+                  <span class="text-[10px] text-[#64748B]">Workstation: <strong class="text-[#0F172A] font-bold">${userObj.name} (${currentRole.replace(/_/g, ' ')})</strong></span>
+                  <div class="flex items-center space-x-2">
+                    ${todo.hasApprovalTripleActions ? `
+                      <button onclick="approveQuotationAsManager('${todo.quoteId}')" class="px-2.5 py-1 bg-[#10B981] hover:bg-emerald-600 text-white font-bold rounded-lg text-xs shadow-xs">✓ Approve</button>
+                      <button onclick="openRevisionModal('${todo.quoteId}')" class="px-2.5 py-1 bg-[#F59E0B] hover:bg-amber-600 text-white font-bold rounded-lg text-xs shadow-xs">↺ Revise</button>
+                      <button onclick="openRejectModal('${todo.quoteId}')" class="px-2.5 py-1 bg-[#EF4444] hover:bg-rose-600 text-white font-bold rounded-lg text-xs shadow-xs">✕ Reject</button>
+                      <button onclick="openQuotePrintPreview('${todo.quoteId}')" class="px-2 py-1 bg-white hover:bg-slate-100 text-[#0F172A] font-bold rounded-lg text-xs border border-[#E2E8F0]"><i class="fa-solid fa-print mr-1"></i>Format</button>
+                    ` : `
+                      ${todo.viewFn ? `<button onclick="${todo.viewFn}" class="px-2.5 py-1 bg-white hover:bg-slate-100 text-[#0F172A] font-bold rounded-lg text-xs border border-[#E2E8F0]"><i class="fa-solid fa-eye mr-1"></i>View</button>` : ''}
+                      <button onclick="${todo.actionFn}" class="px-3.5 py-1 rounded-lg text-xs font-bold shadow-xs transition-transform transform active:scale-95 bg-[#2563EB] hover:bg-blue-700 text-white">${todo.actionLabel}</button>
+                    `}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// =============================================================
+// EXECUTIVE DASHBOARD: 3 PRIMARY SECTIONS (PALETTE HARMONIZED)
+// 1. Top Donut Circular Gauges (6 Gauges)
+// 2. 7-Stage Deal Funnel Structure (Fit to Screen) + Banking & Remittance
+// 3. High-Priority Project Milestone Tracker (Option 5 Freezed)
+// Canvas: #F8FAFC | Surface: #FFFFFF border #E2E8F0 | Primary: #2563EB
+// =============================================================
+
+function renderDashboard() {
+  const allTodos = getPersonaTodoList(currentRole);
+
+  // Real-time Pipeline Velocity Calculations for Executive Cockpit
+  const totalQuoteVal = salesQuotations.reduce((sum, q) => sum + (q.grandTotal || 0), 0);
+  const totalSOVal = salesOrders.reduce((sum, so) => sum + (so.grandTotal || 0), 0);
+  const totalPipelineVal = totalQuoteVal + totalSOVal + 1450000;
+  const approvedQuotes = salesQuotations.filter(q => q.status === 'APPROVED');
+  const clientPos = salesQuotations.filter(q => q.clientPo || salesOrders.some(so => so.quoteRef === q.quotationNumber));
+  const stagedOrders = salesOrders.filter(so => so.status.includes('MATERIAL') || so.status.includes('DISPATCH'));
+  const completedOrders = salesOrders.filter(so => so.status === 'COMPLETED_DISPATCHED');
+
+  return `
+    <div class="space-y-6">
+      <!-- Top Persona & Context Header with Quick To-Do Access -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="px-2.5 py-0.5 text-[10px] font-bold bg-blue-50 text-[#2563EB] border border-blue-200 rounded-full uppercase tracking-wider">ElectCare Executive Cockpit</span>
+            <span class="text-xs font-semibold text-[#64748B]">${currentRole.replace(/_/g, ' ')} Console</span>
+          </div>
+          <h2 class="text-xl font-black text-[#0F172A] mt-1 flex items-center space-x-2">
+            <span>Industrial Operational Command Center</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#10B981] border border-emerald-200">Live Active</span>
+          </h2>
+        </div>
+        <div class="flex items-center space-x-2 shrink-0">
+          <button onclick="navigate('todos')" class="px-3.5 py-2 bg-[#2563EB] hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition-all shadow-xs flex items-center space-x-2 group">
+            <i class="fa-solid fa-list-check group-hover:rotate-12 transition-transform"></i>
+            <span>Action Queue & To-Do</span>
+            ${allTodos.length > 0 ? `<span class="px-1.5 py-0.2 text-[10px] bg-white text-[#2563EB] rounded-full font-mono font-black animate-pulse">${allTodos.length}</span>` : ''}
+          </button>
+        </div>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- SECTION 1: TOP 6 DONUT CIRCULAR GAUGES (Add 3 more gauges)     -->
+      <!-- ============================================================== -->
+      <div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-xs text-[#0F172A] space-y-3">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-[#E2E8F0] pb-3">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] flex items-center justify-center font-bold text-sm border border-blue-200">
+              <i class="fa-solid fa-chart-pie"></i>
+            </div>
+            <div>
+              <h3 class="font-black text-sm tracking-wide text-[#0F172A] flex items-center space-x-2">
+                <span>Executive Operations & Commercial Gauges</span>
+                <span class="text-[9px] font-mono text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">Section 1 • 6 Gauges</span>
+              </h3>
+              <p class="text-[11px] text-[#64748B]">Holistic performance dials for pipeline, procurement, stores, bank pool, logistics & margins</p>
+            </div>
+          </div>
+          <div class="text-xs font-mono text-[#64748B]">
+            <span>Overall SLA: </span>
+            <span class="text-[#10B981] font-bold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">96.8% Operational Readiness</span>
+          </div>
+        </div>
+
+        <!-- Responsive Grid of 6 Circular SVG Donut Gauges -->
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E8F0] pt-1">
+          
+          <!-- Gauge 1: Commercial Pipeline (90%) -->
+          <div class="flex items-center justify-between sm:justify-center sm:space-x-3 cursor-pointer group pt-2 sm:pt-0" onclick="navigate('crm')" title="View CRM & Commercial Pipeline">
+            <div>
+              <span class="text-[10px] font-bold text-[#64748B] uppercase tracking-wider block">Commercial Pipeline</span>
+              <span class="text-lg sm:text-xl font-black text-[#0F172A] font-mono mt-0.5 block">₹46.22 L</span>
+              <span class="text-[10px] text-[#10B981] font-semibold flex items-center space-x-1 mt-0.5">
+                <i class="fa-solid fa-arrow-trend-up"></i>
+                <span>90% KYC Verified</span>
+              </span>
+            </div>
+            <div class="relative w-14 h-14 shrink-0 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <svg class="w-14 h-14 -rotate-90" viewBox="0 0 36 36">
+                <path class="text-[#E2E8F0]" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path stroke="#2563EB" stroke-dasharray="90, 100" stroke-linecap="round" stroke-width="3.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              </svg>
+              <span class="absolute text-[10px] font-bold font-mono text-[#0F172A]">90%</span>
+            </div>
+          </div>
+
+          <!-- Gauge 2: Procurement Indents (25%) -->
+          <div class="flex items-center justify-between sm:justify-center sm:space-x-3 sm:pl-3 cursor-pointer group pt-2 sm:pt-0" onclick="navigate('purchase')" title="View 14-Stage Procurement & Indents">
+            <div>
+              <span class="text-[10px] font-bold text-[#64748B] uppercase tracking-wider block">Procurement Indents</span>
+              <span class="text-lg sm:text-xl font-black text-[#0F172A] font-mono mt-0.5 block">₹18.40 L</span>
+              <span class="text-[10px] text-[#F59E0B] font-semibold flex items-center space-x-1 mt-0.5">
+                <i class="fa-solid fa-clock"></i>
+                <span>25% L1 Sanction</span>
+              </span>
+            </div>
+            <div class="relative w-14 h-14 shrink-0 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <svg class="w-14 h-14 -rotate-90" viewBox="0 0 36 36">
+                <path class="text-[#E2E8F0]" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path stroke="#F59E0B" stroke-dasharray="25, 100" stroke-linecap="round" stroke-width="3.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              </svg>
+              <span class="absolute text-[10px] font-bold font-mono text-[#0F172A]">25%</span>
+            </div>
+          </div>
+
+          <!-- Gauge 3: Stores Bay 2 Stock (68%) -->
+          <div class="flex items-center justify-between sm:justify-center sm:space-x-3 sm:pl-3 cursor-pointer group pt-2 sm:pt-0" onclick="navigate('inventory')" title="View Stores Bay 2 Ready Stock">
+            <div>
+              <span class="text-[10px] font-bold text-[#64748B] uppercase tracking-wider block">Stores Bay 2 Stock</span>
+              <span class="text-lg sm:text-xl font-black text-[#0F172A] font-mono mt-0.5 block">₹27.82 L</span>
+              <span class="text-[10px] text-[#10B981] font-semibold flex items-center space-x-1 mt-0.5">
+                <i class="fa-solid fa-boxes-stacked"></i>
+                <span>68% Staged Ready</span>
+              </span>
+            </div>
+            <div class="relative w-14 h-14 shrink-0 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <svg class="w-14 h-14 -rotate-90" viewBox="0 0 36 36">
+                <path class="text-[#E2E8F0]" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path stroke="#10B981" stroke-dasharray="68, 100" stroke-linecap="round" stroke-width="3.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              </svg>
+              <span class="absolute text-[10px] font-bold font-mono text-[#0F172A]">68%</span>
+            </div>
+          </div>
+
+          <!-- Gauge 4: Customer Advance Pool (84%) -->
+          <div class="flex items-center justify-between sm:justify-center sm:space-x-3 sm:pl-3 cursor-pointer group pt-2 sm:pt-0" onclick="navigate('accounts')" title="View Accounts & Indian Bank Barur Advance Pool">
+            <div>
+              <span class="text-[10px] font-bold text-[#64748B] uppercase tracking-wider block">Customer Advance</span>
+              <span class="text-lg sm:text-xl font-black text-[#0F172A] font-mono mt-0.5 block">₹19.60 L</span>
+              <span class="text-[10px] text-[#2563EB] font-semibold flex items-center space-x-1 mt-0.5">
+                <i class="fa-solid fa-building-columns"></i>
+                <span>84% Indian Bank</span>
+              </span>
+            </div>
+            <div class="relative w-14 h-14 shrink-0 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <svg class="w-14 h-14 -rotate-90" viewBox="0 0 36 36">
+                <path class="text-[#E2E8F0]" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path stroke="#2563EB" stroke-dasharray="84, 100" stroke-linecap="round" stroke-width="3.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              </svg>
+              <span class="absolute text-[10px] font-bold font-mono text-[#0F172A]">84%</span>
+            </div>
+          </div>
+
+          <!-- Gauge 5: On-Time Logistics SLA (92%) -->
+          <div class="flex items-center justify-between sm:justify-center sm:space-x-3 sm:pl-3 cursor-pointer group pt-2 sm:pt-0" onclick="navigate('sales'); setSalesSubTab('invoices');" title="View Dispatches & VRL Logistics SLA">
+            <div>
+              <span class="text-[10px] font-bold text-[#64748B] uppercase tracking-wider block">Logistics SLA</span>
+              <span class="text-lg sm:text-xl font-black text-[#0F172A] font-mono mt-0.5 block">92%</span>
+              <span class="text-[10px] text-[#10B981] font-semibold flex items-center space-x-1 mt-0.5">
+                <i class="fa-solid fa-truck-fast"></i>
+                <span>Target 95% (VRL)</span>
+              </span>
+            </div>
+            <div class="relative w-14 h-14 shrink-0 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <svg class="w-14 h-14 -rotate-90" viewBox="0 0 36 36">
+                <path class="text-[#E2E8F0]" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path stroke="#10B981" stroke-dasharray="92, 100" stroke-linecap="round" stroke-width="3.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              </svg>
+              <span class="absolute text-[10px] font-bold font-mono text-[#0F172A]">92%</span>
+            </div>
+          </div>
+
+          <!-- Gauge 6: Gross Operating Margin (24.5%) -->
+          <div class="flex items-center justify-between sm:justify-center sm:space-x-3 sm:pl-3 cursor-pointer group pt-2 sm:pt-0" onclick="alert('Operating Margin: 24.5% gross margin across manufactured switchgear panels (JSW, Salem Steel, Davangere Sugar, Ishaa Solution).');" title="View Gross Margin Details">
+            <div>
+              <span class="text-[10px] font-bold text-[#64748B] uppercase tracking-wider block">Gross Margin</span>
+              <span class="text-lg sm:text-xl font-black text-[#0F172A] font-mono mt-0.5 block">24.5%</span>
+              <span class="text-[10px] text-[#2563EB] font-semibold flex items-center space-x-1 mt-0.5">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Healthy BOM Margin</span>
+              </span>
+            </div>
+            <div class="relative w-14 h-14 shrink-0 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <svg class="w-14 h-14 -rotate-90" viewBox="0 0 36 36">
+                <path class="text-[#E2E8F0]" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path stroke="#2563EB" stroke-dasharray="76, 100" stroke-linecap="round" stroke-width="3.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              </svg>
+              <span class="absolute text-[10px] font-bold font-mono text-[#0F172A]">24.5%</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- SECTION 2: 2-COLUMN SPLIT (FUNNEL FIT TO SCREEN + BANKING)     -->
+      <!-- ============================================================== -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- LEFT COLUMN (col-span-7): 7-Stage Deal Funnel Structure (Fit to Screen) -->
+        <div class="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 shadow-xs text-[#0F172A] space-y-3">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-[#E2E8F0] pb-2.5">
+            <div>
+              <h3 class="text-sm font-black text-[#0F172A] flex items-center space-x-2">
+                <i class="fa-solid fa-filter text-[#2563EB]"></i>
+                <span>7-Stage Commercial Deal Funnel</span>
+                <span class="text-[9px] font-mono text-[#10B981] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Fit-To-Screen</span>
+              </h3>
+              <p class="text-[11px] text-[#64748B]">Progression velocity from enquiry to dispatch with stage conversion rates</p>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-mono font-bold text-[#2563EB] bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200">Total: ₹${totalPipelineVal.toLocaleString('en-IN')}.00</span>
+            </div>
+          </div>
+
+          <!-- The 7 Inverted Trapezoid Tiers (Compact & Fit to Screen) -->
+          <div class="space-y-1 pt-1">
+
+            <!-- Stage 1: Enquiries (100% width) -->
+            <div onclick="navigate('crm')" class="w-full mx-auto p-2 bg-[#F8FAFC] hover:bg-blue-50/60 border border-[#E2E8F0] hover:border-[#2563EB] rounded-xl transition-all cursor-pointer flex items-center justify-between text-xs shadow-xs group">
+              <div class="flex items-center space-x-2.5">
+                <span class="w-2 h-2 rounded-full bg-[#2563EB]"></span>
+                <div>
+                  <span class="font-bold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">1. Qualified Enquiries</span>
+                  <span class="text-[10px] text-[#64748B] block sm:inline sm:ml-2">CRM Ingestion & KYC</span>
+                </div>
+              </div>
+              <div class="flex items-center space-x-3 text-right">
+                <span class="text-[11px] font-semibold text-[#2563EB]">${crmLeads.length} Leads</span>
+                <span class="font-mono font-black text-[#0F172A] text-xs">₹14.50 L</span>
+                <span class="text-[9px] bg-blue-100 text-[#2563EB] px-1.5 py-0.5 rounded font-mono font-bold">100% Vol</span>
+              </div>
+            </div>
+
+            <!-- Downward Connector -->
+            <div class="text-center text-[#64748B] text-[10px] py-0 leading-none">
+              <i class="fa-solid fa-caret-down"></i>
+            </div>
+
+            <!-- Stage 2: Quotes (92% width) -->
+            <div onclick="navigate('sales'); setSalesSubTab('quotations');" class="w-[92%] mx-auto p-2 bg-[#F8FAFC] hover:bg-sky-50/60 border border-[#E2E8F0] hover:border-sky-400 rounded-xl transition-all cursor-pointer flex items-center justify-between text-xs shadow-xs group">
+              <div class="flex items-center space-x-2.5">
+                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                <div>
+                  <span class="font-bold text-[#0F172A] group-hover:text-sky-700 transition-colors">2. Quotations Generated</span>
+                  <span class="text-[10px] text-[#64748B] block sm:inline sm:ml-2">BOM Costed (V1/V2)</span>
+                </div>
+              </div>
+              <div class="flex items-center space-x-3 text-right">
+                <span class="text-[11px] font-semibold text-sky-700">${salesQuotations.length} Active</span>
+                <span class="font-mono font-black text-[#0F172A] text-xs">₹${(totalQuoteVal / 100000).toFixed(2)} L</span>
+                <span class="text-[9px] bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded font-mono font-bold">78% Conv</span>
+              </div>
+            </div>
+
+            <!-- Downward Connector -->
+            <div class="text-center text-[#64748B] text-[10px] py-0 leading-none">
+              <i class="fa-solid fa-caret-down"></i>
+            </div>
+
+            <!-- Stage 3: Approved Quotes (84% width) -->
+            <div onclick="navigate('sales'); setSalesSubTab('quotations'); setSalesQuoteStatusFilter('APPROVED');" class="w-[84%] mx-auto p-2 bg-[#F8FAFC] hover:bg-emerald-50/60 border border-[#E2E8F0] hover:border-[#10B981] rounded-xl transition-all cursor-pointer flex items-center justify-between text-xs shadow-xs group">
+              <div class="flex items-center space-x-2.5">
+                <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                <div>
+                  <span class="font-bold text-[#0F172A] group-hover:text-[#10B981] transition-colors">3. Commercial Approved</span>
+                  <span class="text-[10px] text-[#64748B] block sm:inline sm:ml-2">Sales Manager Sign-off</span>
+                </div>
+              </div>
+              <div class="flex items-center space-x-3 text-right">
+                <span class="text-[11px] font-semibold text-[#10B981]">${approvedQuotes.length} Ready</span>
+                <span class="font-mono font-black text-[#0F172A] text-xs">₹26.40 L</span>
+                <span class="text-[9px] bg-emerald-100 text-[#10B981] px-1.5 py-0.5 rounded font-mono font-bold">79% Conv</span>
+              </div>
+            </div>
+
+            <!-- Downward Connector -->
+            <div class="text-center text-[#64748B] text-[10px] py-0 leading-none">
+              <i class="fa-solid fa-caret-down"></i>
+            </div>
+
+            <!-- Stage 4: Client POs (76% width) -->
+            <div onclick="navigate('sales'); setSalesSubTab('pos');" class="w-[76%] mx-auto p-2 bg-[#F8FAFC] hover:bg-indigo-50/60 border border-[#E2E8F0] hover:border-indigo-400 rounded-xl transition-all cursor-pointer flex items-center justify-between text-xs shadow-xs group">
+              <div class="flex items-center space-x-2.5">
+                <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                <div>
+                  <span class="font-bold text-[#0F172A] group-hover:text-indigo-700 transition-colors">4. Client PO Intake</span>
+                  <span class="text-[10px] text-[#64748B] block sm:inline sm:ml-2">Verified Commercial Terms</span>
+                </div>
+              </div>
+              <div class="flex items-center space-x-3 text-right">
+                <span class="text-[11px] font-semibold text-indigo-700">${clientPos.length} Orders</span>
+                <span class="font-mono font-black text-[#0F172A] text-xs">₹22.15 L</span>
+                <span class="text-[9px] bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded font-mono font-bold">73% Conv</span>
+              </div>
+            </div>
+
+            <!-- Downward Connector -->
+            <div class="text-center text-[#64748B] text-[10px] py-0 leading-none">
+              <i class="fa-solid fa-caret-down"></i>
+            </div>
+
+            <!-- Stage 5: Sales Orders (68% width) -->
+            <div onclick="navigate('sales'); setSalesSubTab('orders');" class="w-[68%] mx-auto p-2 bg-[#F8FAFC] hover:bg-amber-50/60 border border-[#E2E8F0] hover:border-[#F59E0B] rounded-xl transition-all cursor-pointer flex items-center justify-between text-xs shadow-xs group">
+              <div class="flex items-center space-x-2.5">
+                <span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span>
+                <div>
+                  <span class="font-bold text-[#0F172A] group-hover:text-[#F59E0B] transition-colors">5. Sales Orders Active</span>
+                  <span class="text-[10px] text-[#64748B] block sm:inline sm:ml-2">Finance & Advance Checked</span>
+                </div>
+              </div>
+              <div class="flex items-center space-x-3 text-right">
+                <span class="text-[11px] font-semibold text-[#F59E0B]">${salesOrders.length} Works</span>
+                <span class="font-mono font-black text-[#0F172A] text-xs">₹${(totalSOVal / 100000).toFixed(2)} L</span>
+                <span class="text-[9px] bg-amber-100 text-[#F59E0B] px-1.5 py-0.5 rounded font-mono font-bold">75% Conv</span>
+              </div>
+            </div>
+
+            <!-- Downward Connector -->
+            <div class="text-center text-[#64748B] text-[10px] py-0 leading-none">
+              <i class="fa-solid fa-caret-down"></i>
+            </div>
+
+            <!-- Stage 6: Stores Staging (60% width) -->
+            <div onclick="navigate('inventory')" class="w-[60%] mx-auto p-2 bg-[#F8FAFC] hover:bg-orange-50/60 border border-[#E2E8F0] hover:border-orange-400 rounded-xl transition-all cursor-pointer flex items-center justify-between text-xs shadow-xs group">
+              <div class="flex items-center space-x-2.5">
+                <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                <div>
+                  <span class="font-bold text-[#0F172A] group-hover:text-orange-700 transition-colors">6. Stores Bay 2 Staged</span>
+                  <span class="text-[10px] text-[#64748B] block sm:inline sm:ml-2">Switchgear Ready</span>
+                </div>
+              </div>
+              <div class="flex items-center space-x-3 text-right">
+                <span class="text-[11px] font-semibold text-orange-700">${stagedOrders.length} Staged</span>
+                <span class="font-mono font-black text-[#0F172A] text-xs">₹14.20 L</span>
+                <span class="text-[9px] bg-orange-100 text-orange-800 px-1.5 py-0.5 rounded font-mono font-bold">67% Conv</span>
+              </div>
+            </div>
+
+            <!-- Downward Connector -->
+            <div class="text-center text-[#64748B] text-[10px] py-0 leading-none">
+              <i class="fa-solid fa-caret-down"></i>
+            </div>
+
+            <!-- Stage 7: Dispatched (52% width) -->
+            <div onclick="navigate('sales'); setSalesSubTab('invoices');" class="w-[52%] mx-auto p-2 bg-[#F8FAFC] hover:bg-teal-50/60 border border-[#E2E8F0] hover:border-teal-400 rounded-xl transition-all cursor-pointer flex items-center justify-between text-xs shadow-xs group">
+              <div class="flex items-center space-x-2.5">
+                <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+                <div>
+                  <span class="font-bold text-[#0F172A] group-hover:text-teal-700 transition-colors">7. Dispatched & Invoiced</span>
+                  <span class="text-[10px] text-[#64748B] block sm:inline sm:ml-2">LR & Tally F8</span>
+                </div>
+              </div>
+              <div class="flex items-center space-x-3 text-right">
+                <span class="text-[11px] font-semibold text-teal-700">${completedOrders.length} Delivered</span>
+                <span class="font-mono font-black text-[#0F172A] text-xs">₹11.85 L</span>
+                <span class="text-[9px] bg-teal-100 text-teal-800 px-1.5 py-0.5 rounded font-mono font-bold">75% Output</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN (col-span-5): Corporate Banking & Remittance + Feed -->
+        <div class="lg:col-span-5 space-y-4">
+
+          <!-- 1. Corporate Bank Account Card (Executive Contrast Surface) -->
+          <div class="bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0F172A] border border-[#334155] rounded-2xl p-4 sm:p-5 shadow-xs relative overflow-hidden text-white group">
+            <div class="flex justify-between items-start relative z-10">
+              <div>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Primary Corporate Account</span>
+                <h4 class="text-sm font-bold text-white mt-0.5 flex items-center space-x-1.5">
+                  <i class="fa-solid fa-building-columns text-[#2563EB]"></i>
+                  <span>Indian Bank, Barur Branch</span>
+                </h4>
+                <p class="text-[11px] font-mono text-slate-400">A/C: 6662833298 • IFSC: IDIB000B012</p>
+              </div>
+              <span class="text-[10px] font-mono font-bold bg-emerald-500/20 text-[#10B981] px-2 py-0.5 rounded-full border border-emerald-500/30 flex items-center space-x-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+                <span>Active</span>
+              </span>
+            </div>
+
+            <div class="my-3.5 relative z-10">
+              <span class="text-2xl sm:text-3xl font-black font-mono text-white tracking-tight">₹17,85,602.40</span>
+              <div class="flex items-center space-x-2 text-[11px] text-[#10B981] font-semibold mt-1">
+                <i class="fa-solid fa-circle-check text-[10px]"></i>
+                <span>Tally F4 Contra Synchronized | Real-time Feed</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-1 flex items-center justify-between border-t border-slate-700/80 pt-2">
+                <span>Today's Inflow Pool:</span>
+                <span class="font-mono font-bold text-[#10B981]">+₹4,20,000.00</span>
+              </div>
+            </div>
+
+            <!-- Quick Action Buttons -->
+            <div class="grid grid-cols-3 gap-2 relative z-10 text-[11px]">
+              <button onclick="navigate('accounts'); setAccountsSubTab('vouchers');" class="py-1.5 bg-white/10 hover:bg-[#2563EB] text-white rounded-lg font-bold border border-white/20 transition-all text-center">
+                Contra (F4)
+              </button>
+              <button onclick="alert('Customer Advance Pool: ₹19,60,000 collected in Indian Bank Barur (A/C: 6662833298).');" class="py-1.5 bg-white/10 hover:bg-[#2563EB] text-white rounded-lg font-bold border border-white/20 transition-all text-center">
+                Advance Pool
+              </button>
+              <button onclick="alert('Bank Reconciliation: 100% matched with Indian Bank Barur branch statement.');" class="py-1.5 bg-white/10 hover:bg-[#10B981] text-white rounded-lg font-bold border border-white/20 transition-all text-center">
+                Bank Recon
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Recent Remittances & Operational Milestones (Pure White Surface) -->
+          <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-xs space-y-2.5 text-[#0F172A]">
+            <div class="flex justify-between items-center border-b border-[#E2E8F0] pb-2">
+              <h4 class="text-xs font-bold text-[#0F172A] flex items-center space-x-1.5">
+                <i class="fa-solid fa-wave-square text-[#2563EB]"></i>
+                <span>Recent Operational Milestones</span>
+              </h4>
+              <span class="text-[10px] text-[#10B981] font-mono font-bold flex items-center space-x-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>
+                <span>Live Feed</span>
+              </span>
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <!-- Item 1: JSW Steel Advance -->
+              <div class="p-2.5 bg-[#F8FAFC] hover:bg-blue-50/50 border border-[#E2E8F0] hover:border-[#2563EB] rounded-xl flex items-center justify-between transition-colors cursor-pointer" onclick="alert('JSW Steel Ltd: Advance ₹2,30,100 credited in Indian Bank Barur for 1600A ACB Distribution Panel.');">
+                <div class="flex items-center space-x-2.5">
+                  <div class="w-7 h-7 rounded-lg bg-emerald-50 text-[#10B981] flex items-center justify-center text-xs font-bold border border-emerald-200">
+                    <i class="fa-solid fa-arrow-down"></i>
+                  </div>
+                  <div>
+                    <span class="font-bold text-[#0F172A] block">JSW Steel Ltd</span>
+                    <span class="text-[10px] text-[#64748B] block">10:35 AM • 1600A ACB Advance</span>
+                  </div>
+                </div>
+                <span class="font-mono font-black text-[#10B981]">+₹2,30,100</span>
+              </div>
+
+              <!-- Item 2: Schneider Electric Indent PO -->
+              <div class="p-2.5 bg-[#F8FAFC] hover:bg-slate-100 border border-[#E2E8F0] rounded-xl flex items-center justify-between transition-colors cursor-pointer" onclick="alert('Schneider Electric India: Purchase Order FQPO2526-01 sanctioned by MD for L1 Switchgear components.');">
+                <div class="flex items-center space-x-2.5">
+                  <div class="w-7 h-7 rounded-lg bg-blue-50 text-[#2563EB] flex items-center justify-center text-xs font-bold border border-blue-200">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                  </div>
+                  <div>
+                    <span class="font-bold text-[#0F172A] block">Schneider Electric</span>
+                    <span class="text-[10px] text-[#64748B] block">Yesterday • L1 Switchgear PO</span>
+                  </div>
+                </div>
+                <span class="font-mono font-black text-[#64748B]">-₹4,15,000</span>
+              </div>
+
+              <!-- Item 3: Salem Steel Quote Approved -->
+              <div class="p-2.5 bg-[#F8FAFC] hover:bg-blue-50/50 border border-[#E2E8F0] hover:border-[#2563EB] rounded-xl flex items-center justify-between transition-colors cursor-pointer" onclick="navigate('sales'); setSalesSubTab('quotations');">
+                <div class="flex items-center space-x-2.5">
+                  <div class="w-7 h-7 rounded-lg bg-blue-50 text-[#2563EB] flex items-center justify-center text-xs font-bold border border-blue-200">
+                    <i class="fa-solid fa-circle-check"></i>
+                  </div>
+                  <div>
+                    <span class="font-bold text-[#0F172A] block">Salem Steel & Ferro</span>
+                    <span class="text-[10px] text-[#64748B] block">APFC Panel SM V1 Approved</span>
+                  </div>
+                </div>
+                <span class="font-mono font-black text-[#2563EB]">₹3,36,300</span>
+              </div>
+
+              <!-- Item 4: VRL Logistics Dispatch -->
+              <div class="p-2.5 bg-[#F8FAFC] hover:bg-blue-50/50 border border-[#E2E8F0] hover:border-[#2563EB] rounded-xl flex items-center justify-between transition-colors cursor-pointer" onclick="navigate('sales'); setSalesSubTab('invoices');">
+                <div class="flex items-center space-x-2.5">
+                  <div class="w-7 h-7 rounded-lg bg-blue-50 text-[#2563EB] flex items-center justify-center text-xs font-bold border border-blue-200">
+                    <i class="fa-solid fa-truck-fast"></i>
+                  </div>
+                  <div>
+                    <span class="font-bold text-[#0F172A] block">VRL Logistics Dispatch</span>
+                    <span class="text-[10px] text-[#64748B] block">LR #VRL-89412 En Route Bellary</span>
+                  </div>
+                </div>
+                <span class="text-[10px] font-mono font-bold bg-blue-50 text-[#2563EB] px-2 py-0.5 rounded border border-blue-200">In Transit</span>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- SECTION 3: HIGH-PRIORITY PROJECT MILESTONE TRACKER (FREEZED)   -->
+      <!-- ============================================================== -->
+      <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 shadow-xs text-[#0F172A] space-y-4">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-[#E2E8F0] pb-3">
+          <div>
+            <h3 class="text-sm font-black text-[#0F172A] flex items-center space-x-2">
+              <i class="fa-solid fa-list-check text-[#2563EB]"></i>
+              <span>High-Priority Project Milestone Tracker</span>
+              <span class="text-[9px] font-mono text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">Section 3 • Option 5 Freezed</span>
+            </h3>
+            <p class="text-[11px] text-[#64748B]">Step-by-step cross-functional execution for major customer orders</p>
+          </div>
+          <span class="text-xs font-mono font-bold text-[#2563EB] bg-blue-50 px-3 py-1 rounded-xl border border-blue-200">
+            4 Active Industrial Projects
+          </span>
+        </div>
+
+        <!-- 4 Real ElectCare Projects with 5-Step Milestone Stepper Tracks -->
+        <div class="space-y-3 pt-1">
+
+          <!-- Project 1: JSW Steel Ltd -->
+          <div class="p-3.5 bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#2563EB] rounded-xl space-y-2.5 transition-all">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-1">
+              <div class="flex items-center space-x-2">
+                <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                <span class="font-bold text-[#0F172A]">JSW Steel Ltd — 1600A ACB Distribution Panel</span>
+                <span class="text-[10px] bg-emerald-50 text-[#10B981] px-2 py-0.5 rounded border border-emerald-200 font-semibold">Dispatched (LR Attached)</span>
+              </div>
+              <span class="font-mono font-black text-[#10B981]">₹2,30,100</span>
+            </div>
+            <!-- Milestone Stepper Track -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px]">
+              <div class="p-1.5 bg-emerald-50 border border-emerald-200 rounded text-[#10B981] font-semibold flex items-center space-x-1">
+                <i class="fa-solid fa-check text-[9px]"></i><span>1. BOM Design</span>
+              </div>
+              <div class="p-1.5 bg-emerald-50 border border-emerald-200 rounded text-[#10B981] font-semibold flex items-center space-x-1">
+                <i class="fa-solid fa-check text-[9px]"></i><span>2. Advance Paid</span>
+              </div>
+              <div class="p-1.5 bg-emerald-50 border border-emerald-200 rounded text-[#10B981] font-semibold flex items-center space-x-1">
+                <i class="fa-solid fa-check text-[9px]"></i><span>3. Assembly Done</span>
+              </div>
+              <div class="p-1.5 bg-emerald-50 border border-emerald-200 rounded text-[#10B981] font-semibold flex items-center space-x-1">
+                <i class="fa-solid fa-check text-[9px]"></i><span>4. Bay 2 Staged</span>
+              </div>
+              <div class="p-1.5 bg-blue-50 border border-blue-300 rounded text-[#2563EB] font-bold flex items-center space-x-1 shadow-xs animate-pulse">
+                <i class="fa-solid fa-truck-fast text-[9px]"></i><span>5. LR Dispatched</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project 2: Salem Steel & Ferro Alloys -->
+          <div class="p-3.5 bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#2563EB] rounded-xl space-y-2.5 transition-all">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-1">
+              <div class="flex items-center space-x-2">
+                <span class="w-2 h-2 rounded-full bg-[#2563EB] animate-ping"></span>
+                <span class="font-bold text-[#0F172A]">Salem Steel & Ferro — 400kVAR APFC Capacitor Panel</span>
+                <span class="text-[10px] bg-blue-50 text-[#2563EB] px-2 py-0.5 rounded border border-blue-200 font-semibold">Approved by SM (V1)</span>
+              </div>
+              <span class="font-mono font-black text-[#2563EB]">₹3,36,300</span>
+            </div>
+            <!-- Milestone Stepper Track -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px]">
+              <div class="p-1.5 bg-emerald-50 border border-emerald-200 rounded text-[#10B981] font-semibold flex items-center space-x-1">
+                <i class="fa-solid fa-check text-[9px]"></i><span>1. Site Survey</span>
+              </div>
+              <div class="p-1.5 bg-emerald-50 border border-emerald-200 rounded text-[#10B981] font-semibold flex items-center space-x-1">
+                <i class="fa-solid fa-check text-[9px]"></i><span>2. SM Approved</span>
+              </div>
+              <div class="p-1.5 bg-blue-50 border border-blue-300 rounded text-[#2563EB] font-bold flex items-center space-x-1 shadow-xs animate-pulse">
+                <i class="fa-solid fa-spinner fa-spin text-[9px]"></i><span>3. Client PO Intake</span>
+              </div>
+              <div class="p-1.5 bg-white border border-[#E2E8F0] rounded text-[#64748B] flex items-center space-x-1">
+                <i class="fa-regular fa-circle text-[9px]"></i><span>4. 30% Advance</span>
+              </div>
+              <div class="p-1.5 bg-white border border-[#E2E8F0] rounded text-[#64748B] flex items-center space-x-1">
+                <i class="fa-regular fa-circle text-[9px]"></i><span>5. Bay 2 Staging</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project 3: Davangere Sugar Company Ltd -->
+          <div class="p-3.5 bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#2563EB] rounded-xl space-y-2.5 transition-all">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-1">
+              <div class="flex items-center space-x-2">
+                <span class="w-2 h-2 rounded-full bg-[#2563EB]"></span>
+                <span class="font-bold text-[#0F172A]">Davangere Sugar Co — DCS800 Motherboard Card</span>
+                <span class="text-[10px] bg-blue-50 text-[#2563EB] px-2 py-0.5 rounded border border-blue-200 font-semibold">Tax Inv ELC/INV/042</span>
+              </div>
+              <span class="font-mono font-black text-[#0F172A]">₹62,540</span>
+            </div>
+            <!-- Milestone Stepper Track -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px]">
+              <div class="p-1.5 bg-emerald-50 border border-emerald-200 rounded text-[#10B981] font-semibold flex items-center space-x-1">
+                <i class="fa-solid fa-check text-[9px]"></i><span>1. Quote ELC/042</span>
+              </div>
+              <div class="p-1.5 bg-emerald-50 border border-emerald-200 rounded text-[#10B981] font-semibold flex items-center space-x-1">
+                <i class="fa-solid fa-check text-[9px]"></i><span>2. 15-Day Terms</span>
+              </div>
+              <div class="p-1.5 bg-emerald-50 border border-emerald-200 rounded text-[#10B981] font-semibold flex items-center space-x-1">
+                <i class="fa-solid fa-check text-[9px]"></i><span>3. SDCS-CON Card</span>
+              </div>
+              <div class="p-1.5 bg-emerald-50 border border-emerald-200 rounded text-[#10B981] font-semibold flex items-center space-x-1">
+                <i class="fa-solid fa-check text-[9px]"></i><span>4. Tally F8 Invoice</span>
+              </div>
+              <div class="p-1.5 bg-blue-50 border border-blue-300 rounded text-[#2563EB] font-bold flex items-center space-x-1">
+                <i class="fa-solid fa-screwdriver-wrench text-[9px]"></i><span>5. Parameter Tuning</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project 4: Ishaa Solution Industries -->
+          <div class="p-3.5 bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#2563EB] rounded-xl space-y-2.5 transition-all">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-1">
+              <div class="flex items-center space-x-2">
+                <span class="w-2 h-2 rounded-full bg-[#2563EB]"></span>
+                <span class="font-bold text-[#0F172A]">Ishaa Solution — ABB ACS560 12A VFD with Display</span>
+                <span class="text-[10px] bg-blue-50 text-[#2563EB] px-2 py-0.5 rounded border border-blue-200 font-semibold">SO Auto-Created</span>
+              </div>
+              <span class="font-mono font-black text-[#0F172A]">₹4,602</span>
+            </div>
+            <!-- Milestone Stepper Track -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px]">
+              <div class="p-1.5 bg-emerald-50 border border-emerald-200 rounded text-[#10B981] font-semibold flex items-center space-x-1">
+                <i class="fa-solid fa-check text-[9px]"></i><span>1. Quote 045</span>
+              </div>
+              <div class="p-1.5 bg-emerald-50 border border-emerald-200 rounded text-[#10B981] font-semibold flex items-center space-x-1">
+                <i class="fa-solid fa-check text-[9px]"></i><span>2. PO #1029</span>
+              </div>
+              <div class="p-1.5 bg-emerald-50 border border-emerald-200 rounded text-[#10B981] font-semibold flex items-center space-x-1">
+                <i class="fa-solid fa-check text-[9px]"></i><span>3. Auto SO-045</span>
+              </div>
+              <div class="p-1.5 bg-amber-50 border border-amber-200 rounded text-[#F59E0B] font-bold flex items-center space-x-1">
+                <i class="fa-solid fa-hourglass-half text-[9px]"></i><span>4. 100% Advance</span>
+              </div>
+              <div class="p-1.5 bg-white border border-[#E2E8F0] rounded text-[#64748B] flex items-center space-x-1">
+                <i class="fa-regular fa-circle text-[9px]"></i><span>5. Dispatch</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- COMMERCIAL DIRECTORY QUICK ACCESS (Commercial Registers & Lists Directory) -->
+      ${(currentRole === 'SALES_USER' || currentRole === 'SALES_MANAGER' || currentRole === 'SALES_COORDINATOR' || currentRole === 'MD') ? `
+        <div class="bg-white border border-[#E2E8F0] p-4 sm:p-5 rounded-2xl shadow-xs space-y-3 text-[#0F172A]">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+            <div>
+              <h3 class="font-black text-sm flex items-center space-x-2 text-[#0F172A]">
+                <i class="fa-solid fa-table-list text-[#2563EB]"></i>
+                <span>Commercial Registers & Lists Directory</span>
+              </h3>
+              <p class="text-xs text-[#64748B]">Dedicated registry provisions for Sales Manager, Sales Executive, Coordinator & MD</p>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-[#2563EB] border border-blue-200">Full Visibility Mode</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+            <!-- 1. Leads List -->
+            <button onclick="navigate('crm')" class="p-3 bg-[#F8FAFC] hover:bg-blue-50/50 border border-[#E2E8F0] hover:border-[#2563EB] rounded-xl text-left transition-all shadow-xs flex flex-col justify-between group">
+              <span class="text-[11px] text-[#0F172A] font-bold block flex items-center space-x-1.5">
+                <i class="fa-solid fa-users text-[#2563EB]"></i>
+                <span>Leads List</span>
+              </span>
+              <span class="font-black text-[#2563EB] text-xs mt-1.5 block font-mono">${crmLeads.length} Leads</span>
+              <span class="text-[9px] font-semibold text-[#64748B] mt-0.5">KYC Verified & Pending</span>
+            </button>
+
+            <!-- 2. Quotes List -->
+            <button onclick="navigate('sales'); setSalesSubTab('quotations');" class="p-3 bg-[#F8FAFC] hover:bg-blue-50/50 border border-[#E2E8F0] hover:border-[#2563EB] rounded-xl text-left transition-all shadow-xs flex flex-col justify-between group">
+              <span class="text-[11px] text-[#0F172A] font-bold block flex items-center space-x-1.5">
+                <i class="fa-solid fa-file-lines text-[#2563EB]"></i>
+                <span>Quotes List</span>
+              </span>
+              <span class="font-black text-[#2563EB] text-xs mt-1.5 block font-mono">${salesQuotations.length} Quotes</span>
+              <span class="text-[9px] font-semibold text-[#64748B] mt-0.5">V1, V2 Pipeline</span>
+            </button>
+
+            <!-- 3. SO Register -->
+            <button onclick="navigate('sales'); setSalesSubTab('orders');" class="p-3 bg-[#F8FAFC] hover:bg-blue-50/50 border border-[#E2E8F0] hover:border-[#2563EB] rounded-xl text-left transition-all shadow-xs flex flex-col justify-between group">
+              <span class="text-[11px] text-[#0F172A] font-bold block flex items-center space-x-1.5">
+                <i class="fa-solid fa-file-invoice-dollar text-[#2563EB]"></i>
+                <span>SO Register</span>
+              </span>
+              <span class="font-black text-[#2563EB] text-xs mt-1.5 block font-mono">${salesOrders.length} Orders</span>
+              <span class="text-[9px] font-semibold text-[#64748B] mt-0.5">Finance Sign-off</span>
+            </button>
+
+            <!-- 4. Client POs -->
+            <button onclick="navigate('sales'); setSalesSubTab('pos');" class="p-3 bg-[#F8FAFC] hover:bg-blue-50/50 border border-[#E2E8F0] hover:border-[#2563EB] rounded-xl text-left transition-all shadow-xs flex flex-col justify-between group">
+              <span class="text-[11px] text-[#0F172A] font-bold block flex items-center space-x-1.5">
+                <i class="fa-solid fa-receipt text-[#2563EB]"></i>
+                <span>Client POs</span>
+              </span>
+              <span class="font-black text-[#2563EB] text-xs mt-1.5 block font-mono">${salesQuotations.filter(q => q.clientPo || salesOrders.some(so => so.quoteRef === q.quotationNumber)).length} POs</span>
+              <span class="text-[9px] font-semibold text-[#64748B] mt-0.5">Attached Docs</span>
+            </button>
+
+            <!-- 5. Invoices & LRs -->
+            <button onclick="navigate('sales'); setSalesSubTab('invoices');" class="p-3 bg-[#F8FAFC] hover:bg-blue-50/50 border border-[#E2E8F0] hover:border-[#2563EB] rounded-xl text-left transition-all shadow-xs flex flex-col justify-between group">
+              <span class="text-[11px] text-[#0F172A] font-bold block flex items-center space-x-1.5">
+                <i class="fa-solid fa-truck-fast text-[#2563EB]"></i>
+                <span>Invoices & LRs</span>
+              </span>
+              <span class="font-black text-[#2563EB] text-xs mt-1.5 block font-mono">${salesOrders.filter(so => so.proformaInvoice || so.taxInvoice || so.logisticsDispatch).length} Dispatches</span>
+              <span class="text-[9px] font-semibold text-[#64748B] mt-0.5">PI, F8 Inv, LR</span>
+            </button>
+
+            <!-- 6. Stock Master -->
+            <button onclick="navigate('inventory')" class="p-3 bg-[#F8FAFC] hover:bg-blue-50/50 border border-[#E2E8F0] hover:border-[#2563EB] rounded-xl text-left transition-all shadow-xs flex flex-col justify-between group">
+              <span class="text-[11px] text-[#0F172A] font-bold block flex items-center space-x-1.5">
+                <i class="fa-solid fa-boxes-stacked text-[#2563EB]"></i>
+                <span>Stock Master</span>
+              </span>
+              <span class="font-black text-[#2563EB] text-xs mt-1.5 block font-mono">${inventoryItems.length} SKUs</span>
+              <span class="text-[9px] font-semibold text-[#64748B] mt-0.5">Stores Inventory</span>
+            </button>
+          </div>
+        </div>
+      ` : ''}
+
+    </div>
+  `;
+}
+
+function renderCRM() {
+  const filteredLeads = crmLeads.filter(l => {
+    const matchSearch = !crmLeadSearchQuery ||
+      l.company.toLowerCase().includes(crmLeadSearchQuery.toLowerCase()) ||
+      l.contact.toLowerCase().includes(crmLeadSearchQuery.toLowerCase()) ||
+      l.phone.includes(crmLeadSearchQuery) ||
+      l.gstin.toLowerCase().includes(crmLeadSearchQuery.toLowerCase());
+    const matchStatus = crmLeadStatusFilter === 'all' || l.status === crmLeadStatusFilter;
+    return matchSearch && matchStatus;
+  });
+
+  return `
+    <div class="space-y-5">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-3 gap-2">
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="px-2.5 py-0.5 text-xs font-bold bg-blue-100 text-blue-800 rounded-full">Module 1: CRM</span>
+            <span class="text-xs font-semibold text-slate-500">Qualified Leads & Finance KYC (${crmLeads.length} Total)</span>
+          </div>
+          <h2 class="text-xl font-black text-slate-900 mt-1">CRM, Customer Onboarding & KYC Verification</h2>
+        </div>
+        <button onclick="openCreateLeadModal()" class="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold shadow hover:bg-blue-700 flex items-center space-x-2">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>+ New Qualified Lead</span>
+        </button>
+      </div>
+
+      <!-- Search & Status Filter Controls -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200">
+        <div class="relative w-full sm:w-80">
+          <i class="fa-solid fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+          <input
+            type="text"
+            placeholder="Search company, contact, phone, GSTIN..."
+            value="${crmLeadSearchQuery}"
+            oninput="setCrmLeadSearch(this.value)"
+            class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+          />
+        </div>
+        <div class="flex items-center space-x-1.5 w-full sm:w-auto overflow-x-auto text-xs">
+          <button
+            onclick="setCrmLeadStatusFilter('all')"
+            class="px-3 py-1 rounded-lg font-bold transition-colors ${
+              crmLeadStatusFilter === 'all' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }"
+          >All (${crmLeads.length})</button>
+          <button
+            onclick="setCrmLeadStatusFilter('Pending KYC')"
+            class="px-3 py-1 rounded-lg font-bold transition-colors ${
+              crmLeadStatusFilter === 'Pending KYC' ? 'bg-amber-600 text-white' : 'bg-amber-50 text-amber-800 hover:bg-amber-100'
+            }"
+          >Pending KYC (${crmLeads.filter(l => l.status === 'Pending KYC').length})</button>
+          <button
+            onclick="setCrmLeadStatusFilter('KYC Verified')"
+            class="px-3 py-1 rounded-lg font-bold transition-colors ${
+              crmLeadStatusFilter === 'KYC Verified' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+            }"
+          >KYC Verified (${crmLeads.filter(l => l.status === 'KYC Verified').length})</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-310px)] min-h-[340px] bg-white border border-[#E2E8F0] rounded-xl shadow-xs">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="sticky top-0 z-10">
+            <tr class="bg-slate-100 text-[#0F172A] font-bold border-b border-[#E2E8F0] shadow-2xs">
+              <th class="p-3">Customer Company</th>
+              <th class="p-3">Contact Person</th>
+              <th class="p-3">Mobile (10 Digits)</th>
+              <th class="p-3">GSTIN / PAN</th>
+              <th class="p-3">Enquiry Type</th>
+              <th class="p-3 text-center">KYC Status</th>
+              <th class="p-3 text-center">Interconnected Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${filteredLeads.length === 0 ? `
+              <tr>
+                <td colspan="7" class="p-8 text-center text-slate-500 font-medium">
+                  No customer leads matching the selected filter or query.
+                </td>
+              </tr>
+            ` : filteredLeads.map(l => `
+              <tr class="hover:bg-slate-50 transition-colors">
+                <td class="p-3 font-bold text-slate-900">${l.company}</td>
+                <td class="p-3 text-slate-700">${l.contact}</td>
+                <td class="p-3 font-mono text-slate-800 font-bold">+91 ${l.phone}</td>
+                <td class="p-3 font-mono">
+                  <span class="block text-slate-900 font-bold">${l.gstin}</span>
+                  <span class="text-slate-500 text-[10px]">PAN: ${l.pan}</span>
+                </td>
+                <td class="p-3 text-slate-700">${l.type}</td>
+                <td class="p-3 text-center">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    l.status === 'KYC Verified' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800 animate-pulse'
+                  }">
+                    ${l.status}
+                  </span>
+                </td>
+                <td class="p-3 text-center">
+                  <div class="flex items-center justify-center space-x-1.5">
+                    <button onclick="openInspectionDrawer('lead', '${l.id}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded text-[11px] border border-slate-300 shadow-2xs flex items-center space-x-1" title="Quick Inspect Drawer">
+                      <i class="fa-solid fa-eye text-[10px] text-slate-500"></i>
+                      <span>Inspect</span>
+                    </button>
+                    ${l.status === 'Pending KYC' ? `
+                      <button onclick="verifyLeadKyc('${l.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded text-[11px] shadow-xs">✓ Verify KYC</button>
+                    ` : ''}
+                    <button onclick="openCreateQuoteForLead('${l.id}')" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1" title="Convert to Quotation">
+                      <i class="fa-solid fa-file-invoice-dollar text-[10px]"></i>
+                      <span>+ Create Quote</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderSales() {
+  if (previewQuoteId) {
+    const q = salesQuotations.find(it => it.id === previewQuoteId) || salesQuotations[0];
+    return `
+      <div class="space-y-4">
+        <div class="flex justify-between items-center bg-slate-900 text-white p-3 rounded-lg no-print">
+          <span class="text-xs font-bold">Printable 2-Page Quotation Format: ${q.quotationNumber}</span>
+          <div class="flex space-x-2">
+            <button onclick="window.print()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-bold shadow">🖨️ Print Quotation</button>
+            <button onclick="closeQuotePrintPreview()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded text-xs font-bold">✕ Close Preview</button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-300 p-8 shadow-sm space-y-4 text-xs font-sans">
+          <div class="border-b-2 border-slate-900 pb-3 flex justify-between items-start">
+            <div class="flex items-start space-x-4">
+              <!-- ElectCare Vector Logo from doc -->
+              <div class="flex flex-col">
+                <div class="flex items-baseline text-2xl font-black tracking-tight leading-none">
+                  <span class="text-rose-600 font-extrabold tracking-tighter">Elect</span><span class="text-slate-900 font-bold tracking-tight">Care</span>
+                </div>
+                <div class="flex items-center space-x-1 mt-0.5">
+                  <span class="h-[1.5px] w-2.5 bg-rose-600"></span>
+                  <span class="text-[7.5px] uppercase tracking-[0.2em] text-slate-500 font-bold">FEEL THE EXCELLENCE</span>
+                  <span class="h-[1.5px] w-2.5 bg-rose-600"></span>
+                </div>
+              </div>
+
+              <div class="border-l border-slate-300 pl-4">
+                <h1 class="text-sm font-black text-slate-900 uppercase tracking-tight">${COMPANY.name}</h1>
+                <p class="text-[10px] font-bold text-slate-600"># 1/22 Perumal Kovil Street, Barur (Po), Krishnagiri (Dt) - 635201, Tamil Nadu, India.</p>
+                <p class="text-[9.5px] text-slate-500">Phone: ${COMPANY.phones} | Email: ${COMPANY.emails} | Web: ${COMPANY.website || 'www.svgelectric.com'}</p>
+                <p class="text-[9.5px] text-slate-500">Works: ${COMPANY.worksAddress}</p>
+              </div>
+            </div>
+
+            <div class="text-right text-[10px] font-mono text-slate-700 border-l border-slate-300 pl-4">
+              <p><strong>GSTIN:</strong> ${COMPANY.gstin}</p>
+              <p><strong>PAN:</strong> ${COMPANY.pan}</p>
+              <p><strong>CIN:</strong> ${COMPANY.cin}</p>
+              <p class="text-blue-800 font-bold mt-1">ISO 9001:2015 Certified</p>
+            </div>
+          </div>
+
+          <div class="flex justify-between items-center text-xs border-b border-slate-200 pb-2">
+            <p><strong>Ref No:</strong> <span class="font-mono text-blue-900 font-bold">${q.quotationNumber}</span></p>
+            <p><strong>Date:</strong> ${q.date}</p>
+          </div>
+
+          <div class="bg-slate-50 p-3 rounded border border-slate-200">
+            <p class="font-bold text-slate-900 uppercase">To:</p>
+            <p class="font-bold text-slate-900 text-sm">${q.customerName}</p>
+            <p class="text-slate-700">${q.siteAddress}</p>
+            <p class="text-slate-600"><strong>Attn:</strong> ${q.contactPerson} | <strong>Mobile:</strong> +91 ${q.phone} | <strong>GSTIN:</strong> ${q.gstin}</p>
+          </div>
+
+          <div class="bg-blue-50/50 p-2 border-l-4 border-blue-600 text-xs">
+            <strong>Subject:</strong> ${q.subject}
+          </div>
+
+          <div>
+            <p class="font-bold text-slate-900 uppercase text-xs mb-1.5">Schedule of Supply & Technical Estimation:</p>
+            <table class="w-full text-left text-xs border-collapse border border-slate-300">
+              <thead class="bg-slate-100 font-bold text-slate-800">
+                <tr class="border-b border-slate-300">
+                  <th class="p-2 border-r text-center w-12">S.No</th>
+                  <th class="p-2 border-r">Description of Materials / Scope</th>
+                  <th class="p-2 border-r text-center w-24">HSN / SAC</th>
+                  <th class="p-2 border-r text-center w-16">Qty</th>
+                  <th class="p-2 border-r text-center w-16">UOM</th>
+                  <th class="p-2 border-r text-right w-28">Rate (₹)</th>
+                  <th class="p-2 text-right w-32">Amount (₹)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${q.items.map(it => `
+                  <tr>
+                    <td class="p-2 text-center border-r font-mono">${it.itemNo}</td>
+                    <td class="p-2 border-r font-medium text-slate-900">${it.description}</td>
+                    <td class="p-2 text-center border-r font-mono text-slate-600">${it.hsnCode}</td>
+                    <td class="p-2 text-center border-r font-bold">${it.qty}</td>
+                    <td class="p-2 text-center border-r">${it.uom}</td>
+                    <td class="p-2 text-right border-r font-mono">₹${it.rate.toLocaleString('en-IN')}.00</td>
+                    <td class="p-2 text-right font-mono font-bold">₹${it.amount.toLocaleString('en-IN')}.00</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+              <tfoot class="border-t-2 border-slate-400 bg-slate-50 font-bold">
+                <tr>
+                  <td colspan="6" class="p-2 text-right border-r">Subtotal Taxable Value:</td>
+                  <td class="p-2 text-right font-mono">₹${q.subtotal.toLocaleString('en-IN')}.00</td>
+                </tr>
+                ${!q.isInterstate ? `
+                  <tr>
+                    <td colspan="6" class="p-2 text-right border-r text-slate-600">Add: CGST @ 9%:</td>
+                    <td class="p-2 text-right font-mono text-slate-700">₹${q.cgst.toLocaleString('en-IN')}.00</td>
+                  </tr>
+                  <tr>
+                    <td colspan="6" class="p-2 text-right border-r text-slate-600">Add: SGST @ 9%:</td>
+                    <td class="p-2 text-right font-mono text-slate-700">₹${q.sgst.toLocaleString('en-IN')}.00</td>
+                  </tr>
+                ` : `
+                  <tr>
+                    <td colspan="6" class="p-2 text-right border-r text-slate-600">Add: IGST @ 18%:</td>
+                    <td class="p-2 text-right font-mono text-slate-700">₹${q.igst.toLocaleString('en-IN')}.00</td>
+                  </tr>
+                `}
+                <tr class="text-sm bg-blue-50/50">
+                  <td colspan="6" class="p-2 text-right border-r text-slate-900 font-black uppercase">Grand Total (Inclusive of GST):</td>
+                  <td class="p-2 text-right font-mono text-blue-900 font-black">₹${q.grandTotal.toLocaleString('en-IN')}.00</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="border-t border-slate-300 pt-3 space-y-2 text-[11px] text-slate-700">
+            <p class="font-bold text-slate-900 uppercase">Commercial Terms & Conditions:</p>
+            <div class="grid grid-cols-2 gap-2">
+              <div><strong>1. Delivery Period:</strong> ${q.deliveryPeriod} from the date of confirmed PO.</div>
+              <div><strong>2. Payment Terms:</strong> ${q.paymentTerms}.</div>
+              <div><strong>3. Quotation Validity:</strong> ${q.validityDays} from quotation date.</div>
+              <div><strong>4. Freight & Handling:</strong> Customer Scope / To Pay basis unless specified.</div>
+              <div><strong>5. Warranty Clause:</strong> 12 Months from commissioning against manufacturing defects.</div>
+              <div><strong>6. Bank Details:</strong> ${COMPANY.bank}.</div>
+            </div>
+
+            <div class="pt-6 flex justify-between items-end border-t border-slate-200 mt-4">
+              <div class="text-[10px] text-slate-500">
+                <p>Customer Acceptance Signature & Stamp:</p>
+                <div class="h-10"></div>
+                <p>Name & Designation: _______________________</p>
+              </div>
+              <div class="text-right">
+                <p class="font-bold text-slate-900 uppercase">For ${COMPANY.name}</p>
+                <div class="h-10 flex items-center justify-end">
+                  <span class="font-serif italic text-blue-900 font-bold text-xs">[Venugopal S]</span>
+                </div>
+                <p class="font-bold text-slate-900">Venugopal S</p>
+                <p class="text-[10px] text-slate-500">Managing Director / CEO</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="space-y-6">
+      <!-- HEADER -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-4 gap-3">
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="px-2.5 py-0.5 text-xs font-bold bg-blue-100 text-blue-800 rounded-full">Module 2: Sales & Commercial Execution</span>
+          </div>
+          <h2 class="text-xl font-black text-slate-900 mt-1">Quotation Approval, Client PO & Zero-Input Sales Orders</h2>
+        </div>
+        <button onclick="openCreateQuoteModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md flex items-center space-x-2">
+          <i class="fa-solid fa-plus text-sm"></i>
+          <span>+ Create New Quotation</span>
+        </button>
+      </div>
+
+      <!-- SUB-NAVIGATION TABS -->
+      <div class="flex items-center space-x-2 border-b border-slate-200 pb-2 overflow-x-auto">
+        <button
+          onclick="setSalesSubTab('quotations')"
+          class="px-4 py-2 rounded-lg text-xs font-bold transition-colors flex items-center space-x-2 whitespace-nowrap ${
+            activeSalesSubTab === 'quotations'
+              ? 'bg-blue-600 text-white shadow-xs'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }"
+        >
+          <i class="fa-solid fa-file-lines"></i>
+          <span>Quotations Pipeline (${salesQuotations.length})</span>
+        </button>
+
+        <button
+          onclick="setSalesSubTab('orders')"
+          class="px-4 py-2 rounded-lg text-xs font-bold transition-colors flex items-center space-x-2 whitespace-nowrap ${
+            activeSalesSubTab === 'orders'
+              ? 'bg-purple-600 text-white shadow-xs'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }"
+        >
+          <i class="fa-solid fa-file-invoice-dollar"></i>
+          <span>Sales Orders (SO Register) (${salesOrders.length})</span>
+        </button>
+
+        <button
+          onclick="setSalesSubTab('pos')"
+          class="px-4 py-2 rounded-lg text-xs font-bold transition-colors flex items-center space-x-2 whitespace-nowrap ${
+            activeSalesSubTab === 'pos'
+              ? 'bg-emerald-600 text-white shadow-xs'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }"
+        >
+          <i class="fa-solid fa-receipt"></i>
+          <span>Client POs Register (${salesQuotations.filter(q => q.clientPo || salesOrders.some(so => so.quoteRef === q.quotationNumber)).length})</span>
+        </button>
+
+        <button
+          onclick="setSalesSubTab('invoices')"
+          class="px-4 py-2 rounded-lg text-xs font-bold transition-colors flex items-center space-x-2 whitespace-nowrap ${
+            activeSalesSubTab === 'invoices'
+              ? 'bg-cyan-600 text-white shadow-xs'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }"
+        >
+          <i class="fa-solid fa-truck-fast"></i>
+          <span>Invoices & Dispatches Register (${salesOrders.filter(so => so.proformaInvoice || so.taxInvoice || so.logisticsDispatch).length})</span>
+        </button>
+
+        <button
+          onclick="setSalesSubTab('logs')"
+          class="px-4 py-2 rounded-lg text-xs font-bold transition-colors flex items-center space-x-2 whitespace-nowrap ${
+            activeSalesSubTab === 'logs'
+              ? 'bg-slate-900 text-white shadow-xs'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }"
+        >
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>Audit Trail & Logs (${systemAuditLogs.length})</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: QUOTATIONS PIPELINE -->
+      ${activeSalesSubTab === 'quotations' ? (() => {
+        const filteredQuotes = salesQuotations.filter(q => {
+          const matchSearch = !salesQuoteSearchQuery ||
+            (q.quotationNumber && q.quotationNumber.toLowerCase().includes(salesQuoteSearchQuery.toLowerCase())) ||
+            (q.customerName && q.customerName.toLowerCase().includes(salesQuoteSearchQuery.toLowerCase())) ||
+            (q.contactPerson && q.contactPerson.toLowerCase().includes(salesQuoteSearchQuery.toLowerCase())) ||
+            (q.clientPo && q.clientPo.poNumber && q.clientPo.poNumber.toLowerCase().includes(salesQuoteSearchQuery.toLowerCase()));
+          const matchStatus = salesQuoteStatusFilter === 'all' || q.status === salesQuoteStatusFilter;
+          return matchSearch && matchStatus;
+        });
+
+        return `
+        <div class="space-y-3">
+          <!-- Quotations Search & Status Filter Controls -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200">
+            <div class="relative w-full sm:w-80">
+              <i class="fa-solid fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+              <input
+                type="text"
+                placeholder="Search quotation #, customer, contact, PO ref..."
+                value="${salesQuoteSearchQuery}"
+                oninput="setSalesQuoteSearch(this.value)"
+                class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+              />
+            </div>
+            <div class="flex items-center space-x-1.5 w-full sm:w-auto overflow-x-auto text-xs">
+              <button
+                onclick="setSalesQuoteStatusFilter('all')"
+                class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap transition-colors ${
+                  salesQuoteStatusFilter === 'all' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }"
+              >All (${salesQuotations.length})</button>
+              <button
+                onclick="setSalesQuoteStatusFilter('PENDING_SALES_MANAGER_APPROVAL')"
+                class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap transition-colors ${
+                  salesQuoteStatusFilter === 'PENDING_SALES_MANAGER_APPROVAL' ? 'bg-amber-600 text-white' : 'bg-amber-50 text-amber-800 hover:bg-amber-100'
+                }"
+              >Pending Manager (${salesQuotations.filter(q => q.status === 'PENDING_SALES_MANAGER_APPROVAL').length})</button>
+              <button
+                onclick="setSalesQuoteStatusFilter('APPROVED')"
+                class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap transition-colors ${
+                  salesQuoteStatusFilter === 'APPROVED' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                }"
+              >Approved (${salesQuotations.filter(q => q.status === 'APPROVED').length})</button>
+              <button
+                onclick="setSalesQuoteStatusFilter('SHARED_WITH_CUSTOMER')"
+                class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap transition-colors ${
+                  salesQuoteStatusFilter === 'SHARED_WITH_CUSTOMER' ? 'bg-sky-600 text-white' : 'bg-sky-50 text-sky-800 hover:bg-sky-100'
+                }"
+              >Shared (${salesQuotations.filter(q => q.status === 'SHARED_WITH_CUSTOMER').length})</button>
+              <button
+                onclick="setSalesQuoteStatusFilter('CLIENT_PO_RECEIVED')"
+                class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap transition-colors ${
+                  salesQuoteStatusFilter === 'CLIENT_PO_RECEIVED' ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100'
+                }"
+              >PO Received (${salesQuotations.filter(q => q.status === 'CLIENT_PO_RECEIVED').length})</button>
+              <button
+                onclick="setSalesQuoteStatusFilter('REVISION_REQUESTED')"
+                class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap transition-colors ${
+                  salesQuoteStatusFilter === 'REVISION_REQUESTED' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-800 hover:bg-rose-100'
+                }"
+              >Revisions (${salesQuotations.filter(q => q.status === 'REVISION_REQUESTED').length})</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-340px)] min-h-[340px] bg-white border border-[#E2E8F0] rounded-xl shadow-xs">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="sticky top-0 z-10">
+              <tr class="bg-slate-100 text-[#0F172A] font-bold border-b border-[#E2E8F0] shadow-2xs">
+                <th class="p-3">Quotation Ref & Version</th>
+                <th class="p-3">Customer & Contact</th>
+                <th class="p-3">Scope / Subject & Milestones</th>
+                <th class="p-3 text-right">Grand Total (₹)</th>
+                <th class="p-3 text-center">Status</th>
+                <th class="p-3 text-center">Workflow Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${filteredQuotes.map(q => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                  <td class="p-3">
+                    <div class="flex items-center space-x-1.5">
+                      <span class="font-mono font-bold text-blue-900">${q.quotationNumber}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        (q.version || 1) > 1 ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-slate-100 text-slate-700'
+                      }">V${q.version || 1}</span>
+                    </div>
+                    <span class="text-slate-500 text-[11px] block mt-0.5 font-mono">${q.date}</span>
+                    ${q.emailDispatchedAt ? `
+                      <span class="inline-flex items-center space-x-1 mt-1 px-2 py-0.5 bg-blue-50 text-blue-800 rounded text-[10px] border border-blue-200">
+                        <i class="fa-solid fa-paper-plane text-blue-600"></i>
+                        <span>Emailed: ${q.emailDispatchedAt.slice(5)}</span>
+                      </span>
+                    ` : ''}
+                  </td>
+
+                  <td class="p-3">
+                    <strong class="text-slate-900 block">${q.customerName}</strong>
+                    <span class="text-slate-500 text-[11px]">${q.contactPerson} • +91 ${q.phone}</span>
+                    <span class="text-slate-400 text-[10px] block truncate max-w-xs">${q.siteAddress}</span>
+                  </td>
+
+                  <td class="p-3 text-slate-700 max-w-xs">
+                    <span class="block font-medium truncate" title="${q.subject}">${q.subject}</span>
+                    ${q.revisionNotes ? `
+                      <div class="mt-1 p-1.5 bg-amber-50 text-amber-900 text-[10px] rounded border border-amber-200">
+                        <strong>Revision Notes:</strong> "${q.revisionNotes}"
+                        <span class="text-amber-700 block text-[9px] mt-0.5">by ${q.revisionRequestedBy || 'Approver'}</span>
+                      </div>
+                    ` : ''}
+                    ${q.rejectionReason ? `
+                      <div class="mt-1 p-1.5 bg-rose-50 text-rose-800 text-[10px] rounded border border-rose-200">
+                        <strong>Rejected:</strong> "${q.rejectionReason}"
+                      </div>
+                    ` : ''}
+                    ${q.clientPo ? `
+                      <div class="mt-1 p-1.5 bg-emerald-50 text-emerald-900 text-[10px] rounded border border-emerald-200 flex items-center space-x-1.5">
+                        <i class="fa-solid fa-paperclip text-emerald-600"></i>
+                        <span><strong>PO Confirmed:</strong> ${q.clientPo.poNumber} (${q.clientPo.attachedFileName})</span>
+                      </div>
+                    ` : ''}
+                  </td>
+
+                  <td class="p-3 text-right font-mono font-black text-slate-900">₹${q.grandTotal.toLocaleString('en-IN')}.00</td>
+
+                  <td class="p-3 text-center">
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                      q.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-800' :
+                      q.status === 'SHARED_WITH_CUSTOMER' ? 'bg-sky-100 text-sky-900 border border-sky-300 font-black' :
+                      q.status === 'REVISION_REQUESTED' ? 'bg-amber-100 text-amber-900 border border-amber-300 font-black' :
+                      q.status === 'CLIENT_PO_RECEIVED' ? 'bg-indigo-100 text-indigo-900 border border-indigo-300 font-black' :
+                      q.status === 'SO_CREATED' ? 'bg-purple-100 text-purple-900 font-black' :
+                      q.status === 'REJECTED' ? 'bg-rose-100 text-rose-800 border border-rose-300' :
+                      'bg-amber-100 text-amber-800 animate-pulse'
+                    }">
+                      ${q.status.replace(/_/g, ' ')}
+                    </span>
+                  </td>
+
+                  <td class="p-3 text-center">
+                    <div class="flex items-center justify-center space-x-1.5 flex-wrap gap-y-1">
+                      <!-- Stage 1: Manager Review (ONLY SALES_MANAGER and MD) -->
+                      ${q.status === 'PENDING_SALES_MANAGER_APPROVAL' ? `
+                        ${currentRole === 'SALES_MANAGER' || currentRole === 'MD' ? `
+                          <button onclick="approveQuotationAsManager('${q.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded text-[11px] shadow-xs" title="Approve Quotation">✓ Approve</button>
+                          <button onclick="openRevisionModal('${q.id}')" class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded text-[11px] shadow-xs" title="Request Revision">⚠️ Revise</button>
+                          <button onclick="openRejectModal('${q.id}')" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded text-[11px] shadow-xs" title="Reject Quotation">✕ Reject</button>
+                        ` : `
+                          <span class="px-2.5 py-1 bg-amber-50 text-amber-800 rounded font-bold text-[10px] border border-amber-200 flex items-center space-x-1" title="Only Sales Manager can approve quotations">
+                            <i class="fa-solid fa-hourglass-half text-amber-600"></i>
+                            <span>Awaiting Manager Approval</span>
+                          </span>
+                        `}
+                      ` : ''}
+
+                      <!-- Stage 2: Approved -> Share with Customer in Mail (SALES_USER and MD) -->
+                      ${q.status === 'APPROVED' ? `
+                        ${currentRole === 'SALES_USER' || currentRole === 'MD' ? `
+                          <button onclick="openShareEmailModal('${q.id}')" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1.5">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>📧 Share in Mail</span>
+                          </button>
+                        ` : `
+                          <span class="px-2.5 py-1 bg-blue-50 text-blue-800 rounded font-bold text-[10px] border border-blue-200 flex items-center space-x-1">
+                            <i class="fa-solid fa-circle-check text-blue-600"></i>
+                            <span>Approved • Ready for Mail</span>
+                          </span>
+                        `}
+                      ` : ''}
+
+                      <!-- Stage 3: Shared with Customer -> Record PO or Client Revision (SALES_USER and MD) -->
+                      ${q.status === 'SHARED_WITH_CUSTOMER' ? `
+                        ${currentRole === 'SALES_USER' || currentRole === 'MD' ? `
+                          <button onclick="openRecordPOModal('${q.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-file-circle-check"></i>
+                            <span>📥 Client Shared PO</span>
+                          </button>
+                          <button onclick="openClientRevisionModal('${q.id}')" class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-rotate"></i>
+                            <span>🔄 Client Revision</span>
+                          </button>
+                        ` : `
+                          <span class="px-2.5 py-1 bg-sky-50 text-sky-800 rounded font-bold text-[10px] border border-sky-200 flex items-center space-x-1">
+                            <i class="fa-solid fa-envelope-open-text text-sky-600"></i>
+                            <span>Shared with Customer</span>
+                          </span>
+                        `}
+                      ` : ''}
+
+                      <!-- Stage 4: Revision Requested -> Edit & Resubmit (SALES_USER and MD) -->
+                      ${q.status === 'REVISION_REQUESTED' ? `
+                        ${currentRole === 'SALES_USER' || currentRole === 'MD' ? `
+                          <button onclick="openEditResubmitQuote('${q.id}')" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            <span>Edit & Resubmit (V${q.version || 2})</span>
+                          </button>
+                        ` : `
+                          <span class="px-2.5 py-1 bg-amber-50 text-amber-800 rounded font-bold text-[10px] border border-amber-200">
+                            Revision in Progress
+                          </span>
+                        `}
+                      ` : ''}
+
+                      <!-- Stage 5: Client PO Received -> Zero-Manual-Entry Auto Sales Order -->
+                      ${q.status === 'CLIENT_PO_RECEIVED' ? `
+                        <button onclick="autoGenerateSalesOrder('${q.id}')" class="px-3 py-1 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1">
+                          <i class="fa-solid fa-bolt"></i>
+                          <span>⚡ Auto-Create SO</span>
+                        </button>
+                      ` : ''}
+
+                      <!-- Stage 6: SO Created -> View in Register -->
+                      ${q.status === 'SO_CREATED' ? `
+                        <button onclick="setSalesSubTab('orders')" class="px-2.5 py-1 bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold rounded text-[11px] border border-purple-300">
+                          📑 View SO
+                        </button>
+                      ` : ''}
+
+                      <button onclick="openInspectionDrawer('quote', '${q.id}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded text-[11px] border border-slate-300 shadow-2xs flex items-center space-x-1" title="Quick Inspect Drawer"><i class="fa-solid fa-eye text-[10px] text-slate-500"></i><span>Inspect</span></button>
+                      <button onclick="openQuotePrintPreview('${q.id}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded text-[11px] border border-slate-300">🖨️ Format</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        </div>
+        `;
+      })() : ''}
+
+      <!-- TAB 2: SALES ORDERS REGISTER -->
+      ${activeSalesSubTab === 'orders' ? (() => {
+        const filteredOrders = salesOrders.filter(so => {
+          return !salesOrderSearchQuery ||
+            (so.soNumber && so.soNumber.toLowerCase().includes(salesOrderSearchQuery.toLowerCase())) ||
+            (so.customerName && so.customerName.toLowerCase().includes(salesOrderSearchQuery.toLowerCase())) ||
+            (so.poNumber && so.poNumber.toLowerCase().includes(salesOrderSearchQuery.toLowerCase())) ||
+            (so.quoteRef && so.quoteRef.toLowerCase().includes(salesOrderSearchQuery.toLowerCase()));
+        });
+
+        return `
+        <div class="space-y-3">
+          <!-- Sales Orders Search -->
+          <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-slate-200">
+            <div class="relative w-full sm:w-80">
+              <i class="fa-solid fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+              <input
+                type="text"
+                placeholder="Search SO #, quote ref, client PO, customer..."
+                value="${salesOrderSearchQuery}"
+                oninput="setSalesOrderSearch(this.value)"
+                class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+              />
+            </div>
+            <span class="text-xs text-slate-500 font-bold hidden sm:inline">Showing ${filteredOrders.length} of ${salesOrders.length} Sales Orders</span>
+          </div>
+
+          <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-340px)] min-h-[340px] bg-white border border-[#E2E8F0] rounded-xl shadow-xs">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="sticky top-0 z-10">
+              <tr class="bg-purple-50 text-[#0F172A] font-bold border-b border-purple-200 shadow-2xs">
+                <th class="p-3">Sales Order Ref</th>
+                <th class="p-3">Linked Quote & Client PO</th>
+                <th class="p-3">Customer & Works Site</th>
+                <th class="p-3 text-right">Order Value (₹)</th>
+                <th class="p-3 text-center">Compliance Checklist</th>
+                <th class="p-3 text-center">Pipeline Status</th>
+                <th class="p-3 text-center">Actions & Hand-off</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${filteredOrders.map(so => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                  <td class="p-3">
+                    <span class="font-mono font-black text-purple-900 text-sm block">${so.soNumber}</span>
+                    <span class="text-slate-500 text-[11px] font-mono">${so.date}</span>
+                  </td>
+
+                  <td class="p-3">
+                    <div class="space-y-1">
+                      <span class="text-slate-700 text-[11px] block"><strong>Quote:</strong> <span class="font-mono text-blue-900">${so.quoteRef}</span></span>
+                      <span class="text-slate-700 text-[11px] block"><strong>PO:</strong> <span class="font-mono font-bold">${so.poNumber}</span> (${so.poDate})</span>
+                      <span class="inline-flex items-center space-x-1 px-2 py-0.5 bg-emerald-50 text-emerald-900 rounded border border-emerald-200 text-[10px] font-bold">
+                        <i class="fa-solid fa-paperclip text-emerald-600"></i>
+                        <span>${so.attachedFileName}</span>
+                      </span>
+                    </div>
+                  </td>
+
+                  <td class="p-3">
+                    <strong class="text-slate-900 block">${so.customerName}</strong>
+                    <span class="text-slate-500 text-[11px] block">${so.contactPerson} • +91 ${so.phone}</span>
+                    <span class="text-slate-400 text-[10px] block truncate max-w-xs">${so.shippingAddress}</span>
+                  </td>
+
+                  <td class="p-3 text-right font-mono">
+                    <span class="font-black text-slate-900 block text-sm">₹${so.grandTotal.toLocaleString('en-IN')}.00</span>
+                    <span class="text-slate-500 text-[10px]">Taxable: ₹${so.subtotal.toLocaleString('en-IN')}</span>
+                  </td>
+
+                  <td class="p-3 text-center">
+                    <div class="inline-flex flex-col space-y-1 text-left text-[10px]">
+                      <span class="flex items-center space-x-1 ${so.checklist.customerDetailsVerified ? 'text-emerald-700 font-bold' : 'text-amber-700'}">
+                        <i class="fa-solid ${so.checklist.customerDetailsVerified ? 'fa-circle-check text-emerald-600' : 'fa-circle-question text-amber-500'}"></i>
+                        <span>Customer KYC & Works</span>
+                      </span>
+                      <span class="flex items-center space-x-1 ${so.checklist.bankDetailsVerified ? 'text-emerald-700 font-bold' : 'text-amber-700'}">
+                        <i class="fa-solid ${so.checklist.bankDetailsVerified ? 'fa-circle-check text-emerald-600' : 'fa-circle-question text-amber-500'}"></i>
+                        <span>Indian Bank Barur</span>
+                      </span>
+                      <span class="flex items-center space-x-1 ${so.checklist.gstDetailsVerified ? 'text-emerald-700 font-bold' : 'text-amber-700'}">
+                        <i class="fa-solid ${so.checklist.gstDetailsVerified ? 'fa-circle-check text-emerald-600' : 'fa-circle-question text-amber-500'}"></i>
+                        <span>GSTIN 18% Compliance</span>
+                      </span>
+                    </div>
+                  </td>
+
+                  <td class="p-3 text-center">
+                    <div class="flex flex-col items-center space-y-1">
+                      ${
+                        so.status === 'DRAFT_CHECKLIST_PENDING' ? `
+                          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 animate-pulse">CHECKLIST PENDING</span>
+                        ` :
+                        so.status === 'PENDING_FINANCE_APPROVAL' ? `
+                          <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-blue-100 text-blue-900 border border-blue-300">PENDING FINANCE SIGN-OFF</span>
+                        ` :
+                        so.status === 'ASSIGNED_TO_SALES_COORDINATOR' ? `
+                          <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-indigo-100 text-indigo-900 border border-indigo-300">ASSIGNED TO COORDINATOR</span>
+                        ` :
+                        so.status === 'SO_VERIFIED_BY_COORDINATOR' ? `
+                          <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-sky-100 text-sky-900 border border-sky-300">SO VERIFIED • PENDING PI</span>
+                        ` :
+                        so.status === 'PROFORMA_INVOICE_GENERATED' ? `
+                          <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-blue-100 text-blue-900 border border-blue-300">PI GENERATED • PENDING SHARE</span>
+                        ` :
+                        so.status === 'PI_SHARED_WITH_CUSTOMER' ? `
+                          <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300">PI SHARED • AWAITING PAYMENT</span>
+                        ` :
+                        so.status === 'PAYMENT_CONFIRMED' ? `
+                          <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-teal-100 text-teal-900 border border-teal-300">PAYMENT CONFIRMED (F6)</span>
+                        ` :
+                        so.status === 'TAX_INVOICE_GENERATED' ? `
+                          <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-purple-100 text-purple-900 border border-purple-300">TAX INV ISSUED (F8)</span>
+                        ` :
+                        so.status === 'MATERIAL_CHECK_PENDING' ? `
+                          <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-orange-100 text-orange-900 border border-orange-300 animate-pulse">STORES CHECK (3 CHOICES)</span>
+                        ` :
+                        so.status === 'MATERIAL_IN_TRANSIT' ? `
+                          <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-sky-100 text-sky-900 border border-sky-300">MATERIAL IN TRANSIT (PURCHASED)</span>
+                        ` :
+                        so.status === 'MATERIAL_PURCHASE_INDENT_RAISED' ? `
+                          <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-purple-100 text-purple-900 border border-purple-300">PURCHASE INDENT RAISED</span>
+                        ` :
+                        so.status === 'MATERIAL_AVAILABLE_FOR_DISPATCH' ? `
+                          <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-900 border border-emerald-300">MATERIALS STAGED (BAY 2)</span>
+                        ` :
+                        so.status === 'DISPATCH_REQUESTED' ? `
+                          <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-cyan-100 text-cyan-900 border border-cyan-300">DR TO LOGISTICS DESK</span>
+                        ` :
+                        so.status === 'DISPATCHED_PENDING_CLIENT_INTIMATION' ? `
+                          <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-indigo-100 text-indigo-900 border border-indigo-300">DISPATCHED • SHARE INTIMATION</span>
+                        ` :
+                        so.status === 'COMPLETED_DISPATCHED' ? `
+                          <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-200 text-emerald-950 border border-emerald-400">CONSIGNMENT DELIVERED ✓</span>
+                        ` : `
+                          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">${so.status}</span>
+                        `
+                      }
+
+                      ${so.financeApprovedBy ? `
+                        <span class="text-[9px] text-slate-500">Finance: ${so.financeApprovedBy}</span>
+                      ` : ''}
+
+                      <!-- Document Pills Summary -->
+                      <div class="flex flex-wrap gap-1 justify-center mt-1">
+                        ${so.proformaInvoice ? `
+                          <span class="inline-flex items-center space-x-0.5 px-1.5 py-0.5 bg-blue-50 text-blue-800 rounded border border-blue-200 text-[9px] font-mono">
+                            <i class="fa-solid fa-file-invoice text-blue-600 text-[8px]"></i>
+                            <span>${so.proformaInvoice.piNumber}</span>
+                          </span>
+                        ` : ''}
+                        ${so.payment ? `
+                          <span class="inline-flex items-center space-x-0.5 px-1.5 py-0.5 bg-teal-50 text-teal-800 rounded border border-teal-200 text-[9px] font-mono">
+                            <i class="fa-solid fa-receipt text-teal-600 text-[8px]"></i>
+                            <span>UTR: ${so.payment.utrNumber}</span>
+                          </span>
+                        ` : ''}
+                        ${so.taxInvoice ? `
+                          <span class="inline-flex items-center space-x-0.5 px-1.5 py-0.5 bg-purple-50 text-purple-800 rounded border border-purple-200 text-[9px] font-mono">
+                            <i class="fa-solid fa-file-invoice-dollar text-purple-600 text-[8px]"></i>
+                            <span>${so.taxInvoice.invoiceNumber}</span>
+                          </span>
+                        ` : ''}
+                        ${so.logisticsDispatch ? `
+                          <span class="inline-flex items-center space-x-0.5 px-1.5 py-0.5 bg-emerald-50 text-emerald-800 rounded border border-emerald-200 text-[9px] font-mono">
+                            <i class="fa-solid fa-truck text-emerald-600 text-[8px]"></i>
+                            <span>LR: ${so.logisticsDispatch.lrNumber}</span>
+                          </span>
+                        ` : ''}
+                      </div>
+                    </div>
+                  </td>
+
+                  <td class="p-3 text-center">
+                    <div class="flex flex-col items-center justify-center space-y-1.5">
+                      <button onclick="openInspectionDrawer('so', '${so.id}')" class="px-2.5 py-1 bg-slate-100 hover:bg-purple-100 text-purple-900 font-bold rounded text-[10px] border border-slate-300 shadow-2xs flex items-center space-x-1 w-full justify-center" title="Quick Inspect Drawer">
+                        <i class="fa-solid fa-eye text-[10px] text-purple-600"></i>
+                        <span>Inspect SO</span>
+                      </button>
+                      ${so.status === 'DRAFT_CHECKLIST_PENDING' || so.status === 'PENDING_FINANCE_APPROVAL' ? `
+                        ${currentRole === 'FINANCE_USER' || currentRole === 'MD' ? `
+                          <button onclick="openSOChecklistModal('${so.id}')" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-stamp"></i>
+                            <span>Verify Acc & GST & Approve</span>
+                          </button>
+                        ` : `
+                          <span class="px-2.5 py-1 bg-blue-50 text-blue-800 rounded font-bold text-[10px] border border-blue-200 flex items-center space-x-1">
+                            <i class="fa-solid fa-hourglass-half text-blue-600"></i>
+                            <span>Awaiting Finance Sign-off</span>
+                          </span>
+                        `}
+                      ` : ''}
+
+                      ${so.status === 'ASSIGNED_TO_SALES_COORDINATOR' ? `
+                        ${(currentRole === 'SALES_COORDINATOR' || currentRole === 'SERVICE_COORDINATOR' || currentRole === 'MD') ? `
+                          <button onclick="coordinatorVerifySalesOrder('${so.id}')" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>✓ Verify SO & Notify Accounts</span>
+                          </button>
+                        ` : `
+                          <span class="px-2.5 py-1 bg-indigo-50 text-indigo-800 rounded font-bold text-[10px] border border-indigo-200">
+                            With Sales Coordinator
+                          </span>
+                        `}
+                      ` : ''}
+
+                      ${so.status === 'SO_VERIFIED_BY_COORDINATOR' ? `
+                        ${currentRole === 'ACCOUNTS_USER' || currentRole === 'MD' ? `
+                          <button onclick="openCreatePIModal('${so.id}')" class="px-3 py-1 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-file-invoice"></i>
+                            <span>📄 Prepare Proforma Invoice</span>
+                          </button>
+                        ` : `
+                          <span class="px-2.5 py-1 bg-sky-50 text-sky-800 rounded font-bold text-[10px] border border-sky-200">
+                            Awaiting Accounts PI
+                          </span>
+                        `}
+                      ` : ''}
+
+                      ${so.status === 'PROFORMA_INVOICE_GENERATED' ? `
+                        ${(currentRole === 'SALES_COORDINATOR' || currentRole === 'SERVICE_COORDINATOR' || currentRole === 'MD') ? `
+                          <button onclick="openSharePIModal('${so.id}')" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>📧 Share PI via Mail</span>
+                          </button>
+                        ` : `
+                          <span class="px-2.5 py-1 bg-blue-50 text-blue-800 rounded font-bold text-[10px] border border-blue-200">
+                            PI Ready for Email
+                          </span>
+                        `}
+                      ` : ''}
+
+                      ${so.status === 'PI_SHARED_WITH_CUSTOMER' ? `
+                        ${(currentRole === 'SALES_COORDINATOR' || currentRole === 'SERVICE_COORDINATOR' || currentRole === 'ACCOUNTS_USER' || currentRole === 'MD') ? `
+                          <button onclick="openConfirmPaymentModal('${so.id}')" class="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-credit-card"></i>
+                            <span>💳 Confirm Payment Received</span>
+                          </button>
+                        ` : `
+                          <span class="px-2.5 py-1 bg-amber-50 text-amber-800 rounded font-bold text-[10px] border border-amber-200">
+                            Awaiting Customer Payment
+                          </span>
+                        `}
+                      ` : ''}
+
+                      ${so.status === 'PAYMENT_CONFIRMED' ? `
+                        ${currentRole === 'ACCOUNTS_USER' || currentRole === 'MD' ? `
+                          <button onclick="openCreateTaxInvoiceModal('${so.id}')" class="px-3 py-1 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                            <span>🧾 Generate Tax Invoice</span>
+                          </button>
+                        ` : `
+                          <span class="px-2.5 py-1 bg-teal-50 text-teal-800 rounded font-bold text-[10px] border border-teal-200">
+                            Payment Confirmed • Awaiting Tax Inv
+                          </span>
+                        `}
+                      ` : ''}
+
+                      ${so.status === 'TAX_INVOICE_GENERATED' ? `
+                        ${(currentRole === 'SALES_COORDINATOR' || currentRole === 'SERVICE_COORDINATOR' || currentRole === 'MD') ? `
+                          <button onclick="coordinatorRequestMaterialCheck('${so.id}')" class="px-3 py-1 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                            <span>📦 Check Material Availability</span>
+                          </button>
+                        ` : `
+                          <span class="px-2.5 py-1 bg-purple-50 text-purple-800 rounded font-bold text-[10px] border border-purple-200">
+                            Tax Invoice Generated
+                          </span>
+                        `}
+                      ` : ''}
+
+                      ${so.status === 'MATERIAL_CHECK_PENDING' ? `
+                        ${currentRole === 'INVENTORY_USER' || currentRole === 'MD' ? `
+                          <button onclick="openMaterialCheckModal('${so.id}')" class="px-3 py-1 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                            <span>📦 Material Check (3 Options)</span>
+                          </button>
+                        ` : `
+                          <span class="px-2.5 py-1 bg-orange-50 text-orange-800 rounded font-bold text-[10px] border border-orange-200 animate-pulse">
+                            Stores Staging Inspection
+                          </span>
+                        `}
+                      ` : ''}
+
+                      ${so.status === 'MATERIAL_IN_TRANSIT' ? `
+                        ${currentRole === 'INVENTORY_USER' || currentRole === 'MD' ? `
+                          <button onclick="inventoryReceiveTransitStock('${so.id}')" class="px-3 py-1 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-dolly"></i>
+                            <span>📥 Inward Stock & Notify</span>
+                          </button>
+                        ` : `
+                          <span class="px-2.5 py-1 bg-sky-50 text-sky-800 rounded font-bold text-[10px] border border-sky-200">
+                            Material In Transit (Awaiting Inward)
+                          </span>
+                        `}
+                      ` : ''}
+
+                      ${so.status === 'MATERIAL_PURCHASE_INDENT_RAISED' ? `
+                        ${currentRole === 'PURCHASE_USER' || currentRole === 'MD' ? `
+                          <button onclick="purchaseUserFulfillIndent('${so.id}')" class="px-3 py-1 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                            <span>🛒 Sanction PO & Order</span>
+                          </button>
+                        ` : `
+                          <span class="px-2.5 py-1 bg-purple-50 text-purple-800 rounded font-bold text-[10px] border border-purple-200">
+                            Purchase Indent Raised
+                          </span>
+                        `}
+                      ` : ''}
+
+                      ${so.status === 'MATERIAL_AVAILABLE_FOR_DISPATCH' ? `
+                        ${(currentRole === 'SALES_COORDINATOR' || currentRole === 'SERVICE_COORDINATOR' || currentRole === 'MD') ? `
+                          <button onclick="openCreateDRModal('${so.id}')" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-truck-ramp-box"></i>
+                            <span>🚚 Create Dispatch Request</span>
+                          </button>
+                        ` : `
+                          <span class="px-2.5 py-1 bg-emerald-50 text-emerald-800 rounded font-bold text-[10px] border border-emerald-200">
+                            Materials Staged (Bay 2)
+                          </span>
+                        `}
+                      ` : ''}
+
+                      ${so.status === 'DISPATCH_REQUESTED' ? `
+                        ${currentRole === 'LOGISTICS_USER' || currentRole === 'MD' ? `
+                          <button onclick="openLogisticsDispatchModal('${so.id}')" class="px-3 py-1 bg-cyan-600 hover:bg-cyan-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-truck-arrow-right"></i>
+                            <span>🚛 Record Logistics & LR</span>
+                          </button>
+                        ` : `
+                          <span class="px-2.5 py-1 bg-cyan-50 text-cyan-800 rounded font-bold text-[10px] border border-cyan-200">
+                            With Logistics Desk
+                          </span>
+                        `}
+                      ` : ''}
+
+                      ${so.status === 'DISPATCHED_PENDING_CLIENT_INTIMATION' ? `
+                        ${(currentRole === 'SALES_COORDINATOR' || currentRole === 'SERVICE_COORDINATOR' || currentRole === 'MD') ? `
+                          <button onclick="openShareDispatchModal('${so.id}')" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-envelope-circle-check"></i>
+                            <span>📧 Share Dispatch & LR via Mail</span>
+                          </button>
+                        ` : `
+                          <span class="px-2.5 py-1 bg-indigo-50 text-indigo-800 rounded font-bold text-[10px] border border-indigo-200">
+                            Consignment Dispatched
+                          </span>
+                        `}
+                      ` : ''}
+
+                      ${so.status === 'COMPLETED_DISPATCHED' ? `
+                        <div class="inline-flex flex-col items-center space-y-1">
+                          <span class="px-3 py-1 bg-emerald-100 text-emerald-900 border border-emerald-300 rounded font-black text-[11px] flex items-center space-x-1">
+                            <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                            <span>Dispatched & Intimated</span>
+                          </span>
+                          <span class="text-[9px] text-slate-500 font-mono">${so.logisticsDispatch ? so.logisticsDispatch.transporter + ' • LR #' + so.logisticsDispatch.lrNumber : ''}</span>
+                        </div>
+                      ` : ''}
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        </div>
+        `;
+      })() : ''}
+
+      <!-- TAB 3: CLIENT PURCHASE ORDERS REGISTER -->
+      ${activeSalesSubTab === 'pos' ? (() => {
+        const allClientPOs = [];
+        // Gather from quotations with client POs
+        salesQuotations.forEach(q => {
+          if (q.clientPo) {
+            allClientPOs.push({
+              source: 'quote',
+              id: q.id,
+              poNumber: q.clientPo.poNumber,
+              poDate: q.clientPo.poDate,
+              customerName: q.customerName,
+              contactPerson: q.contactPerson,
+              phone: q.phone,
+              email: q.email,
+              quoteRef: q.quotationNumber,
+              poValue: q.clientPo.poValue || q.grandTotal,
+              attachedFileName: q.clientPo.attachedFileName || 'PO_DOCUMENT.pdf',
+              hasSO: salesOrders.some(so => so.quoteRef === q.quotationNumber),
+              soRef: (salesOrders.find(so => so.quoteRef === q.quotationNumber) || {}).soNumber || null,
+              soStatus: (salesOrders.find(so => so.quoteRef === q.quotationNumber) || {}).status || null,
+              status: q.status
+            });
+          }
+        });
+
+        // Also check any Sales Orders with PO not in quotes
+        salesOrders.forEach(so => {
+          if (so.poNumber && !allClientPOs.some(p => p.poNumber === so.poNumber)) {
+            allClientPOs.push({
+              source: 'so',
+              id: so.id,
+              poNumber: so.poNumber,
+              poDate: so.poDate,
+              customerName: so.customerName,
+              contactPerson: so.contactPerson,
+              phone: so.phone,
+              email: so.email,
+              quoteRef: so.quoteRef,
+              poValue: so.grandTotal,
+              attachedFileName: so.attachedFileName || 'PO_DOCUMENT.pdf',
+              hasSO: true,
+              soRef: so.soNumber,
+              soStatus: so.status,
+              status: so.status
+            });
+          }
+        });
+
+        return `
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-4 rounded-xl border border-slate-200 gap-2">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm flex items-center space-x-2">
+                <i class="fa-solid fa-receipt text-emerald-600"></i>
+                <span>Client Purchase Orders Register</span>
+                <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] rounded-full font-mono">${allClientPOs.length} Total</span>
+              </h3>
+              <p class="text-xs text-slate-500">Commercial register of all client POs received, verified values, linked quotations and attached customer documents</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-320px)] min-h-[340px] bg-white border border-[#E2E8F0] rounded-xl shadow-xs">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-emerald-50 text-[#0F172A] font-bold border-b border-emerald-200 shadow-2xs">
+                  <th class="p-3">Client PO Reference</th>
+                  <th class="p-3">Customer & Contact Person</th>
+                  <th class="p-3">Linked Quotation Ref</th>
+                  <th class="p-3 text-right">PO Order Value (₹)</th>
+                  <th class="p-3 text-center">Attached PO Document</th>
+                  <th class="p-3 text-center">Sales Order & Execution Status</th>
+                  <th class="p-3 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${allClientPOs.length === 0 ? `
+                  <tr>
+                    <td colspan="7" class="p-8 text-center text-slate-500 font-medium">No Client Purchase Orders recorded yet.</td>
+                  </tr>
+                ` : allClientPOs.map(po => `
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="p-3">
+                      <span class="font-mono font-black text-emerald-900 text-sm block">${po.poNumber}</span>
+                      <span class="text-slate-500 text-[11px] font-mono">PO Date: ${po.poDate}</span>
+                    </td>
+                    <td class="p-3">
+                      <strong class="text-slate-900 block">${po.customerName}</strong>
+                      <span class="text-slate-500 text-[11px]">${po.contactPerson} • +91 ${po.phone}</span>
+                    </td>
+                    <td class="p-3">
+                      <span class="font-mono font-bold text-blue-900 block">${po.quoteRef}</span>
+                      <button onclick="openQuotePrintPreview('${po.id}')" class="text-[10px] text-blue-600 hover:underline">👁️ Preview Quotation</button>
+                    </td>
+                    <td class="p-3 text-right font-mono font-black text-slate-900 text-sm">
+                      ₹${(po.poValue || 0).toLocaleString('en-IN')}.00
+                    </td>
+                    <td class="p-3 text-center">
+                      <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-900 rounded border border-emerald-200 text-[11px] font-bold">
+                        <i class="fa-solid fa-file-pdf text-emerald-600"></i>
+                        <span>${po.attachedFileName}</span>
+                      </span>
+                    </td>
+                    <td class="p-3 text-center">
+                      ${po.hasSO ? `
+                        <div class="flex flex-col items-center space-y-1">
+                          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-900 border border-purple-300 font-mono">
+                            SO: ${po.soRef}
+                          </span>
+                          <span class="text-[9px] text-slate-500">${(po.soStatus || '').replace(/_/g, ' ')}</span>
+                        </div>
+                      ` : `
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                          Awaiting SO Creation
+                        </span>
+                      `}
+                    </td>
+                    <td class="p-3 text-center">
+                      <div class="flex items-center justify-center space-x-1.5">
+                        <button onclick="openInspectionDrawer('${po.hasSO ? 'so' : 'quote'}', '${po.id}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded text-[11px] border border-slate-300 shadow-2xs flex items-center space-x-1" title="Quick Inspect Drawer">
+                          <i class="fa-solid fa-eye text-[10px] text-slate-500"></i>
+                          <span>Inspect</span>
+                        </button>
+                        ${po.hasSO ? `
+                          <button onclick="setSalesSubTab('orders')" class="px-2.5 py-1 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded text-[11px] shadow-xs">
+                            📑 SO Register
+                          </button>
+                        ` : `
+                          <button onclick="autoGenerateSalesOrder('${po.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded text-[11px] shadow-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-bolt text-[10px]"></i>
+                            <span>⚡ Auto-Create SO</span>
+                          </button>
+                        `}
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        `;
+      })() : ''}
+
+      <!-- TAB 4: COMMERCIAL INVOICES & DISPATCHES REGISTER -->
+      ${activeSalesSubTab === 'invoices' ? (() => {
+        const billingOrders = salesOrders.filter(so => so.proformaInvoice || so.taxInvoice || so.logisticsDispatch || so.payment);
+
+        return `
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-4 rounded-xl border border-slate-200 gap-2">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm flex items-center space-x-2">
+                <i class="fa-solid fa-truck-fast text-cyan-600"></i>
+                <span>Commercial Invoices, Payments & Dispatches Register</span>
+                <span class="px-2 py-0.5 bg-cyan-100 text-cyan-800 text-[10px] rounded-full font-mono">${billingOrders.length} Records</span>
+              </h3>
+              <p class="text-xs text-slate-500">Cross-departmental fulfillment tracking: Proforma Invoices, RTGS/NEFT Remittance, Tally F8 Tax Invoices, Transporter & Lorry Receipts</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-320px)] min-h-[340px] bg-white border border-[#E2E8F0] rounded-xl shadow-xs">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-cyan-50 text-[#0F172A] font-bold border-b border-cyan-200 shadow-2xs">
+                  <th class="p-3">Sales Order Ref</th>
+                  <th class="p-3">Customer & Delivery Site</th>
+                  <th class="p-3">Proforma Invoice (PI)</th>
+                  <th class="p-3">Payment & Remittance</th>
+                  <th class="p-3">GST Tax Invoice (Tally F8)</th>
+                  <th class="p-3">Logistics & Lorry Receipt (LR)</th>
+                  <th class="p-3 text-center">Lifecycle Status</th>
+                  <th class="p-3 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${billingOrders.length === 0 ? `
+                  <tr>
+                    <td colspan="8" class="p-8 text-center text-slate-500 font-medium">No commercial invoices or dispatches issued yet.</td>
+                  </tr>
+                ` : billingOrders.map(so => `
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="p-3">
+                      <span class="font-mono font-black text-purple-900 text-sm block">${so.soNumber}</span>
+                      <span class="text-slate-500 text-[11px] font-mono">PO: ${so.poNumber}</span>
+                    </td>
+                    <td class="p-3">
+                      <strong class="text-slate-900 block">${so.customerName}</strong>
+                      <span class="text-slate-400 text-[10px] block truncate max-w-xs">${so.shippingAddress}</span>
+                    </td>
+                    <td class="p-3">
+                      ${so.proformaInvoice ? `
+                        <div>
+                          <span class="font-mono font-bold text-blue-900 block">${so.proformaInvoice.piNumber}</span>
+                          <span class="text-[10px] text-slate-500 font-mono">Date: ${so.proformaInvoice.piDate} • ₹${(so.proformaInvoice.grandTotal || so.grandTotal).toLocaleString('en-IN')}</span>
+                          <span class="inline-block px-1.5 py-0.5 bg-blue-50 text-blue-800 rounded text-[9px] font-bold border border-blue-200 mt-0.5">
+                            ${so.piSharedWithCustomer ? 'Emailed to Customer' : 'Generated'}
+                          </span>
+                        </div>
+                      ` : '<span class="text-slate-400 text-[11px]">Not Generated</span>'}
+                    </td>
+                    <td class="p-3">
+                      ${so.payment ? `
+                        <div>
+                          <span class="font-mono font-bold text-teal-900 block">₹${(so.payment.amount || so.grandTotal).toLocaleString('en-IN')}</span>
+                          <span class="text-[10px] text-teal-700 font-mono">UTR: ${so.payment.utrNumber}</span>
+                          <span class="text-[9px] text-slate-500 block">Bank: Indian Bank Barur (${so.payment.paymentMode})</span>
+                        </div>
+                      ` : '<span class="px-2 py-0.5 bg-amber-50 text-amber-800 rounded text-[10px] font-bold border border-amber-200">Awaiting Remittance</span>'}
+                    </td>
+                    <td class="p-3">
+                      ${so.taxInvoice ? `
+                        <div>
+                          <span class="font-mono font-bold text-purple-900 block">${so.taxInvoice.invoiceNumber}</span>
+                          <span class="text-[10px] text-purple-700 font-mono">Date: ${so.taxInvoice.invoiceDate}</span>
+                          <span class="inline-block px-1.5 py-0.5 bg-purple-50 text-purple-800 rounded text-[9px] font-bold border border-purple-200 mt-0.5">
+                            Tally F8 Sales Posted
+                          </span>
+                        </div>
+                      ` : '<span class="text-slate-400 text-[11px]">Pending Payment</span>'}
+                    </td>
+                    <td class="p-3">
+                      ${so.logisticsDispatch ? `
+                        <div>
+                          <span class="font-bold text-slate-900 block">${so.logisticsDispatch.transporter}</span>
+                          <span class="text-[10px] font-mono text-emerald-800 block">LR #: <strong>${so.logisticsDispatch.lrNumber}</strong> (${so.logisticsDispatch.lrDate})</span>
+                          <span class="text-[9px] text-slate-500 block">Vehicle: ${so.logisticsDispatch.vehicleNumber} • Driver: ${so.logisticsDispatch.driverPhone}</span>
+                          ${so.dispatchSharedWithCustomer ? `
+                            <span class="inline-block px-1.5 py-0.5 bg-emerald-100 text-emerald-900 rounded text-[9px] font-bold mt-0.5">
+                              ✓ Intimated to Client
+                            </span>
+                          ` : ''}
+                        </div>
+                      ` : (so.dispatchRequest ? `
+                        <span class="px-2 py-0.5 bg-cyan-50 text-cyan-800 rounded text-[10px] font-bold border border-cyan-200">
+                          DR Assigned to Logistics
+                        </span>
+                      ` : '<span class="text-slate-400 text-[11px]">Pending Staging</span>')}
+                    </td>
+                    <td class="p-3 text-center">
+                      <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                        so.status === 'COMPLETED_DISPATCHED' ? 'bg-emerald-100 text-emerald-900 border border-emerald-300 font-black' :
+                        so.status.includes('DISPATCH') ? 'bg-cyan-100 text-cyan-900' :
+                        so.status.includes('INVOICE') ? 'bg-purple-100 text-purple-900' :
+                        so.status.includes('PAYMENT') ? 'bg-teal-100 text-teal-900' :
+                        'bg-slate-100 text-slate-700'
+                      }">
+                        ${so.status.replace(/_/g, ' ')}
+                      </span>
+                    </td>
+                    <td class="p-3 text-center">
+                      <button onclick="openInspectionDrawer('so', '${so.id}')" class="px-2.5 py-1 bg-slate-100 hover:bg-cyan-100 text-cyan-950 font-bold rounded text-[11px] border border-slate-300 shadow-2xs inline-flex items-center space-x-1" title="Quick Inspect Commercial & Dispatch Details">
+                        <i class="fa-solid fa-eye text-[10px] text-cyan-700"></i>
+                        <span>Inspect</span>
+                      </button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        `;
+      })() : ''}
+
+      <!-- ============================================================= -->
+      <!-- COMPREHENSIVE END-OF-PAGE AUDIT TRAIL & LOG HISTORY (ONLY ON LOGS TAB) -->
+      <!-- ============================================================= -->
+      ${activeSalesSubTab === 'logs' ? `
+      <div class="bg-white border border-[#E2E8F0] rounded-2xl shadow-xs p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-[#E2E8F0] pb-2.5 gap-2">
+          <div>
+            <h3 class="text-sm font-black text-[#0F172A] flex items-center space-x-2">
+              <i class="fa-solid fa-timeline text-[#2563EB]"></i>
+              <span>Lifecycle Audit Trail & Log History</span>
+            </h3>
+            <p class="text-xs text-[#64748B]">Full chronological log of Quotations, Email Dispatches, Version 2 Revisions, Client PO Attachments, Auto Sales Orders, Compliance & Approvals</p>
+          </div>
+          <span class="px-2.5 py-0.5 bg-blue-50 text-[#2563EB] border border-blue-200 rounded-full font-mono font-bold text-xs">
+            ${systemAuditLogs.length} Events Logged
+          </span>
+        </div>
+
+        <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-320px)] min-h-[340px] bg-white border border-[#E2E8F0] rounded-xl shadow-xs">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="sticky top-0 z-10">
+              <tr class="bg-slate-100 text-[#0F172A] font-bold border-b border-[#E2E8F0] shadow-2xs">
+                <th class="p-3 w-36">Timestamp</th>
+                <th class="p-3 w-44">Document Ref</th>
+                <th class="p-3 w-56">Workflow Stage</th>
+                <th class="p-3 w-48">Actor & Role</th>
+                <th class="p-3">Action Description & Notes</th>
+                <th class="p-3 text-center w-48">Attachment / File</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 font-sans">
+              ${systemAuditLogs.map((log, idx) => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                  <td class="p-2.5 font-mono text-[#64748B] whitespace-nowrap text-[11px]">${log.timestamp}</td>
+                  <td class="p-2.5 font-mono font-bold text-[#2563EB] text-[11px]">${log.docRef}</td>
+                  <td class="p-2.5">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
+                      log.stage.includes('Approved') ? 'bg-emerald-50 text-[#10B981] border border-emerald-200' :
+                      log.stage.includes('Mail') ? 'bg-sky-50 text-sky-800 border border-sky-200' :
+                      log.stage.includes('Revision') ? 'bg-amber-50 text-[#F59E0B] border border-amber-200' :
+                      log.stage.includes('PO') ? 'bg-indigo-50 text-indigo-800 border border-indigo-200' :
+                      log.stage.includes('Sales Order') ? 'bg-purple-50 text-purple-800 border border-purple-200' :
+                      'bg-slate-100 text-[#64748B]'
+                    }">
+                      ${log.stage}
+                    </span>
+                  </td>
+                  <td class="p-2.5 font-medium text-[#0F172A] text-[11px]">${log.actor}</td>
+                  <td class="p-2.5 text-[#0F172A]">${log.notes}</td>
+                  <td class="p-2.5 text-center">
+                    ${log.attachment ? `
+                      <span class="inline-flex items-center space-x-1 px-2 py-0.5 bg-[#F8FAFC] text-[#0F172A] rounded font-mono font-bold text-[10px] border border-[#E2E8F0]">
+                        <i class="fa-solid fa-paperclip text-[#64748B]"></i>
+                        <span>${log.attachment}</span>
+                      </span>
+                    ` : '<span class="text-[#64748B] text-[11px]">—</span>'}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      ` : ''}
+    </div>
+  `;
+}
+function renderPurchase() {
+  return `
+    <div class="space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-4 gap-3">
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="px-2.5 py-0.5 text-xs font-bold bg-blue-100 text-blue-800 rounded-full">Module 3: Purchase</span>
+            <span class="text-xs font-semibold text-slate-500">14-Stage Procurement & CST Ranking</span>
+          </div>
+          <h2 class="text-xl font-black text-slate-900 mt-1">Purchase Requisitions & 3-Vendor Quotation Analysis</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Automated L1/L2/L3 vendor ranking, MD approval sanction & GRN goods inward</p>
+        </div>
+        <button onclick="openCreatePRModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow flex items-center space-x-2">
+          <i class="fa-solid fa-cart-plus"></i>
+          <span>+ Raise Purchase PR / RFQ</span>
+        </button>
+      </div>
+
+      <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-300px)] min-h-[340px] bg-white border border-[#E2E8F0] rounded-xl shadow-xs">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="sticky top-0 z-10">
+            <tr class="bg-slate-100 text-[#0F172A] font-bold border-b border-[#E2E8F0] shadow-2xs">
+              <th class="p-3">PR Number</th>
+              <th class="p-3">Date</th>
+              <th class="p-3">Material Description</th>
+              <th class="p-3 text-center">Qty</th>
+              <th class="p-3">Comparative Statement (L1 Auto-Ranking)</th>
+              <th class="p-3 text-center">Procurement Status</th>
+              <th class="p-3 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${purchaseRequisitions.map(pr => `
+              <tr class="hover:bg-slate-50">
+                <td class="p-3 font-mono font-bold text-emerald-900">${pr.prNo}</td>
+                <td class="p-3 font-mono text-slate-600">${pr.date}</td>
+                <td class="p-3">
+                  <strong class="text-slate-900 block">${pr.description}</strong>
+                  <span class="text-slate-500 text-[11px]">SKU: ${pr.itemCode} • ${pr.purpose}</span>
+                </td>
+                <td class="p-3 text-center font-bold font-mono">${pr.qty} ${pr.uom}</td>
+                <td class="p-3">
+                  <div class="space-y-1 text-[11px]">
+                    <div class="px-2 py-0.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-900 font-bold">
+                      L1: ${pr.l1Vendor} — ₹${pr.l1Rate.toLocaleString('en-IN')} (Lowest Quoted ✓)
+                    </div>
+                    <div class="px-2 py-0.5 bg-slate-50 rounded text-slate-600">
+                      L2: ${pr.l2Vendor} — ₹${pr.l2Rate.toLocaleString('en-IN')}
+                    </div>
+                    <div class="px-2 py-0.5 bg-slate-50 rounded text-slate-500">
+                      L3: ${pr.l3Vendor} — ₹${pr.l3Rate.toLocaleString('en-IN')}
+                    </div>
+                  </div>
+                </td>
+                <td class="p-3 text-center">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    pr.status === 'PO_SANCTIONED' ? 'bg-purple-100 text-purple-800' :
+                    pr.status === 'GOODS_RECEIVED_GRN' ? 'bg-emerald-100 text-emerald-800' :
+                    'bg-amber-100 text-amber-800'
+                  }">
+                    ${pr.status === 'PO_SANCTIONED' ? 'PO Sanctioned: ' + pr.sanctionedPO : pr.status.replace(/_/g, ' ')}
+                  </span>
+                </td>
+                <td class="p-3 text-center">
+                  <div class="flex items-center justify-center space-x-1.5">
+                    ${pr.status === 'RFQ_FLOATED' ? `
+                      <button onclick="sanctionL1PO('${pr.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded text-[11px] shadow-xs">✓ Sanction PO</button>
+                    ` : ''}
+
+                    ${pr.status === 'PO_SANCTIONED' ? `
+                      <button onclick="inwardPRGoods('${pr.id}')" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded text-[11px] shadow-xs">📦 Receive GRN</button>
+                    ` : ''}
+
+                    <button onclick="navigate('print_formats')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded text-[11px] border border-slate-300">🖨️ Format</button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderInventory() {
+  return `
+    <div class="space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-4 gap-3">
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="px-2.5 py-0.5 text-xs font-bold bg-amber-100 text-amber-900 rounded-full">Module 4: Stores & Stock</span>
+          </div>
+          <h2 class="text-xl font-black text-slate-900 mt-1">Component Master & Stores Inventory</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Live stock telemetry, reorder thresholds, and Purchase RFQ interconnections</p>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button onclick="openRecordGRNModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow flex items-center space-x-1.5">
+            <i class="fa-solid fa-truck-ramp-box"></i>
+            <span>+ Record GRN Inward</span>
+          </button>
+          <button onclick="openAddSkuModal()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow flex items-center space-x-1.5">
+            <i class="fa-solid fa-plus"></i>
+            <span>+ Add New SKU</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-300px)] min-h-[340px] bg-white border border-[#E2E8F0] rounded-xl shadow-xs">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="sticky top-0 z-10">
+            <tr class="bg-slate-100 text-[#0F172A] font-bold border-b border-[#E2E8F0] shadow-2xs">
+              <th class="p-3">Item Code</th>
+              <th class="p-3">Material Description</th>
+              <th class="p-3">Make</th>
+              <th class="p-3">Model Code</th>
+              <th class="p-3 text-center">Live Stock</th>
+              <th class="p-3 text-center">Min Reorder</th>
+              <th class="p-3 text-right">Standard Rate (₹)</th>
+              <th class="p-3 text-center">Status / Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${inventoryItems.map(it => `
+              <tr class="hover:bg-slate-50 ${it.qty <= it.reorder ? 'bg-amber-50/40' : ''}">
+                <td class="p-3 font-mono font-bold text-sky-800">${it.code}</td>
+                <td class="p-3 font-bold text-slate-900">${it.name}</td>
+                <td class="p-3 font-semibold text-slate-700">${it.make}</td>
+                <td class="p-3 font-mono text-slate-600">${it.model}</td>
+                <td class="p-3 text-center font-bold font-mono text-sm ${it.qty <= it.reorder ? 'text-amber-800' : 'text-slate-900'}">${it.qty} ${it.uom}</td>
+                <td class="p-3 text-center font-mono text-slate-500">${it.reorder} ${it.uom}</td>
+                <td class="p-3 text-right font-mono font-bold">₹${it.rate.toLocaleString('en-IN')}</td>
+                <td class="p-3 text-center">
+                  ${it.qty <= it.reorder ? `
+                    <button onclick="openCreatePRModal('${it.code}')" class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded text-[10px] shadow-xs animate-pulse">
+                      ⚠️ Low Stock: + Raise RFQ
+                    </button>
+                  ` : `
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">In Stock ✓</span>
+                  `}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderService() {
+  return `
+    <div class="space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-4 gap-3">
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="px-2.5 py-0.5 text-xs font-bold bg-rose-100 text-rose-800 rounded-full">Module 5: Field Service</span>
+            <span class="text-xs font-semibold text-slate-500">Flow 2 (Tax) & Flow 3 (Advance) with SOP</span>
+          </div>
+          <h2 class="text-xl font-black text-slate-900 mt-1">Field Service, Commissioning & SOP MOM Console</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Travel priority matrix, live GPS & PPE safety protocol, and 4-tier daily expense claims</p>
+        </div>
+        <div class="flex items-center space-x-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+          <button onclick="setServiceTab('tickets')" class="px-3 py-1.5 rounded-lg ${currentServiceTab === 'tickets' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600'}">Tickets (${serviceTickets.length})</button>
+          <button onclick="setServiceTab('travel')" class="px-3 py-1.5 rounded-lg ${currentServiceTab === 'travel' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600'}">✈️ Travel</button>
+          <button onclick="setServiceTab('safety')" class="px-3 py-1.5 rounded-lg ${currentServiceTab === 'safety' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600'}">🦺 Safety</button>
+          <button onclick="setServiceTab('expenses')" class="px-3 py-1.5 rounded-lg ${currentServiceTab === 'expenses' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600'}">💰 Expenses & DA</button>
+        </div>
+      </div>
+
+      ${currentServiceTab === 'tickets' ? `
+        <div class="space-y-3.5 overflow-y-auto max-h-[calc(100vh-310px)] min-h-[340px] pr-1">
+          <div class="flex justify-between items-center">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Service Work Orders & Commissioning Tickets</h3>
+            <button onclick="openCreateTicketModal()" class="px-3 py-1.5 bg-blue-600 text-white rounded font-bold text-xs shadow">+ Create Service Ticket</button>
+          </div>
+
+          <div class="space-y-3">
+            ${serviceTickets.map(t => `
+              <div class="p-4 bg-white border border-slate-200 rounded-xl hover:border-blue-300 space-y-3 shadow-xs">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                  <div>
+                    <span class="font-mono font-bold text-blue-900">${t.ticketNo}</span>
+                    <span class="ml-2 px-2 py-0.5 rounded text-[10px] font-bold ${t.flowType.includes('Flow 3') ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${t.flowType}</span>
+                    <h4 class="font-bold text-slate-900 text-sm mt-0.5">${t.customer}</h4>
+                    <p class="text-xs text-slate-600">${t.scope} • Plant: ${t.plant}</p>
+                  </div>
+                  <div class="flex items-center space-x-2">
+                    ${t.status === 'SERVICE_COMPLETED_SSR_APPROVED' && !t.invoiceGenerated ? `
+                      <button onclick="generateF8InvoiceFromTicket('${t.id}')" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-lg text-xs shadow flex items-center space-x-1">
+                        <i class="fa-solid fa-file-invoice"></i>
+                        <span>Generate F8 Tax Invoice</span>
+                      </button>
+                    ` : ''}
+                    <button onclick="navigate('print_formats')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-xs border border-slate-300">📄 Open SSR (MOM)</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-slate-50 p-2.5 rounded-lg border">
+                  <div><span class="text-slate-500 block text-[10px]">Engineer:</span><strong class="text-slate-900">${t.engineer}</strong></div>
+                  <div><span class="text-slate-500 block text-[10px]">GPS Geo-Stamp:</span><strong class="font-mono text-emerald-800">${t.gpsCoords}</strong></div>
+                  <div><span class="text-slate-500 block text-[10px]">PPE Compliance:</span><strong class="${t.ppeVerified ? 'text-emerald-700 font-bold' : 'text-slate-500'}">${t.ppeVerified ? '6/6 Verified ✓' : 'Pending Check-in'}</strong></div>
+                  <div><span class="text-slate-500 block text-[10px]">Total Billing (Incl. GST):</span><strong class="font-mono text-blue-900 font-black">₹${t.totalBilling.toLocaleString('en-IN')}.00</strong></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      ${currentServiceTab === 'travel' ? `
+        <div class="space-y-3.5 overflow-y-auto max-h-[calc(100vh-310px)] min-h-[340px] pr-1">
+          <div class="flex justify-between items-center bg-indigo-50 p-3 rounded-xl border border-indigo-200">
+            <div>
+              <strong class="text-indigo-950 block">SOP Travel & Stay Booking Schedule</strong>
+              <span class="text-indigo-700 text-[11px]">Priority Matrix (Standard vs Top Priority) • Scope (Domestic vs International Visa)</span>
+            </div>
+            <button onclick="openCreateTravelModal()" class="px-3.5 py-1.5 bg-indigo-600 text-white font-bold rounded-lg text-xs shadow">+ Raise Travel Request</button>
+          </div>
+          <div class="space-y-3">
+            ${travelRequests.map(trv => `
+              <div class="p-4 bg-white border border-slate-200 rounded-xl space-y-2 text-xs">
+                <div class="flex justify-between items-center border-b pb-2">
+                  <div class="flex items-center space-x-2">
+                    <span class="font-mono font-bold text-indigo-900">${trv.reqNo}</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold ${trv.priority === 'TOP_PRIORITY' ? 'bg-rose-100 text-rose-800' : 'bg-sky-100 text-sky-800'}">${trv.priority}</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800">${trv.scope}</span>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">${trv.status}</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div><span class="text-slate-500 block text-[10px]">Client & City:</span><strong class="text-slate-900">${trv.customer}</strong><span class="text-slate-600 block">${trv.city}</span></div>
+                  <div><span class="text-slate-500 block text-[10px]">Travel Mode & Hotel:</span><strong>${trv.mode}</strong><span class="text-slate-600 block">${trv.hotel}</span></div>
+                  <div><span class="text-slate-500 block text-[10px]">Window & Passengers:</span><strong class="font-mono text-slate-800">${trv.dates}</strong><span class="text-slate-600 block">${trv.passengers}</span></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      ${currentServiceTab === 'safety' ? `
+        <div class="space-y-4">
+          <div class="flex justify-between items-center bg-amber-50 p-3 rounded-xl border border-amber-200">
+            <div>
+              <strong class="text-amber-950 block">SOP 7-Step Site Arrival Protocol & PPE Safety Verification</strong>
+              <span class="text-amber-800 text-[11px]">Mandatory attendance with live GPS geo-location capture and 6-item PPE compliance photo</span>
+            </div>
+            <button onclick="openCreateSafetyModal()" class="px-3.5 py-1.5 bg-amber-600 text-white font-bold rounded-lg text-xs shadow">+ Live Arrival Check-in</button>
+          </div>
+          <div class="p-5 bg-white border border-slate-200 rounded-xl space-y-4 text-xs">
+            <h4 class="font-bold text-slate-900">7-Step Site Arrival Protocol Sequence:</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              <div class="p-3 bg-slate-50 rounded-lg border"><span class="font-bold block text-blue-900">Step 1: Security Gate</span><span class="text-slate-600 text-[11px]">Show ID & obtain visitor gate pass</span></div>
+              <div class="p-3 bg-slate-50 rounded-lg border"><span class="font-bold block text-blue-900">Step 2: Safety Induction</span><span class="text-slate-600 text-[11px]">Complete client site safety briefing</span></div>
+              <div class="p-3 bg-slate-50 rounded-lg border"><span class="font-bold block text-blue-900">Step 3: Wear 6-Item PPE</span><span class="text-slate-600 text-[11px]">Helmet, boots, vest, glasses, gloves, plugs</span></div>
+              <div class="p-3 bg-slate-50 rounded-lg border"><span class="font-bold block text-blue-900">Step 4: Live Check-in</span><span class="text-slate-600 text-[11px]">Submit live GPS & selfie photo check</span></div>
+            </div>
+          </div>
+        </div>
+      ` : ''}
+
+      ${currentServiceTab === 'expenses' ? `
+        <div class="space-y-4">
+          <div class="flex justify-between items-center bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+            <div>
+              <strong class="text-emerald-950 block">SOP Engineer Daily Allowance (DA) & Expense Reimbursements</strong>
+              <span class="text-emerald-800 text-[11px]">4-Tier Approval Gate: Engineer ➜ Coordinator ➜ MD Sanction ➜ Finance UTR Release</span>
+            </div>
+            <button onclick="openCreateExpenseModal()" class="px-3.5 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-xs shadow">+ Log Daily Expense & DA</button>
+          </div>
+          <div class="space-y-3">
+            ${expenseClaims.map(exp => `
+              <div class="p-4 bg-white border border-slate-200 rounded-xl space-y-3 text-xs">
+                <div class="flex justify-between items-center border-b pb-2">
+                  <div>
+                    <span class="font-mono font-bold text-blue-900">${exp.claimNo}</span>
+                    <span class="font-mono text-slate-500 ml-2">(${exp.ticket})</span>
+                    <strong class="text-slate-900 ml-3">${exp.engineer}</strong>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">${exp.status}</span>
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                  <div><span class="text-slate-500 block text-[10px]">Service Days & DA:</span><strong>${exp.days} Days @ ₹${exp.daRate} = ₹${exp.daTotal.toLocaleString('en-IN')}</strong></div>
+                  <div><span class="text-slate-500 block text-[10px]">Travel & Lodging Bills:</span><strong class="font-mono">₹${exp.billsTotal.toLocaleString('en-IN')}</strong></div>
+                  <div><span class="text-slate-500 block text-[10px]">Total Claim Amount:</span><strong class="font-mono text-emerald-800 font-black text-sm">₹${exp.grandTotal.toLocaleString('en-IN')}.00</strong></div>
+                  <div><span class="text-slate-500 block text-[10px]">Approval Gate:</span><strong class="text-blue-900">${exp.coordApproved}</strong><span class="text-[10px] text-slate-500 block">${exp.financeStatus}</span></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function renderAccounts() {
+  return `
+    <div class="space-y-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-4 gap-3">
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="px-2.5 py-0.5 text-xs font-bold bg-emerald-100 text-emerald-800 rounded-full">Module 6: Accounts</span>
+            <span class="text-xs font-semibold text-slate-500">Tally F4-F9 Double-Entry Engine</span>
+          </div>
+          <h2 class="text-xl font-black text-slate-900 mt-1">Tally Double-Entry Vouchers, Day Book & General Ledger</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Strict double-entry balance validation (sum(Dr) == sum(Cr)), Sales Tax Invoices & Bank Receipts</p>
+        </div>
+        <button onclick="openPostVoucherModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow flex items-center space-x-2">
+          <i class="fa-solid fa-calculator"></i>
+          <span>+ Post Tally Voucher (F4-F9)</span>
+        </button>
+      </div>
+
+      <!-- Quick Balance Equation -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="p-3.5 bg-slate-50 border rounded-xl">
+          <span class="text-slate-500 block text-[10px] font-bold uppercase">Trading & P&L Gross Profit</span>
+          <span class="text-lg font-black text-emerald-800 font-mono">₹1,80,500.00 (42.4%)</span>
+          <span class="text-[10px] text-emerald-600 block mt-0.5">Revenue ₹4,25,800 • Direct COGS ₹2,45,300</span>
+        </div>
+        <div class="p-3.5 bg-slate-50 border rounded-xl">
+          <span class="text-slate-500 block text-[10px] font-bold uppercase">Balance Sheet Equation</span>
+          <span class="text-lg font-black text-blue-900 font-mono">Total Assets = Liabilities ✓</span>
+          <span class="text-[10px] text-blue-600 block mt-0.5">Double-entry ledger verified in real time</span>
+        </div>
+        <div class="p-3.5 bg-slate-50 border rounded-xl">
+          <span class="text-slate-500 block text-[10px] font-bold uppercase">Indian Bank Barur A/C</span>
+          <span class="text-lg font-black text-slate-900 font-mono">₹7,85,602.00</span>
+          <span class="text-[10px] text-slate-500 block mt-0.5">IFSC: IDIB000B012 • Clean Reconciliation</span>
+        </div>
+      </div>
+
+      <!-- Vouchers Register -->
+      <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-330px)] min-h-[340px] bg-white border border-[#E2E8F0] rounded-xl shadow-xs">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="sticky top-0 z-10">
+            <tr class="bg-slate-100 text-[#0F172A] font-bold border-b border-[#E2E8F0] shadow-2xs">
+              <th class="p-3">Voucher No</th>
+              <th class="p-3">Type</th>
+              <th class="p-3">Date</th>
+              <th class="p-3">Particulars / Ledger</th>
+              <th class="p-3 text-right">Debit (₹)</th>
+              <th class="p-3 text-right">Credit (₹)</th>
+              <th class="p-3">Narration</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${tallyVouchers.map(v => `
+              <tr class="hover:bg-slate-50">
+                <td class="p-3 font-mono font-bold text-blue-900">${v.no}</td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-800">${v.type}</span></td>
+                <td class="p-3 font-mono text-slate-600">${v.date}</td>
+                <td class="p-3 font-bold text-slate-900">${v.party}</td>
+                <td class="p-3 text-right font-mono font-bold text-slate-900">₹${v.debit.toLocaleString('en-IN')}.00</td>
+                <td class="p-3 text-right font-mono font-bold text-slate-900">₹${v.credit.toLocaleString('en-IN')}.00</td>
+                <td class="p-3 text-slate-600 text-[11px] truncate max-w-xs">${v.desc}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderPrintFormats() {
+  return `
+    <div class="space-y-6">
+      <div class="border-b pb-4">
+        <h2 class="text-xl font-black text-slate-900 mt-1">Official Print Formats Gallery</h2>
+        <p class="text-xs text-slate-600 mt-0.5">Pixel-perfect templates with FQ ELECTCARE Barur registered & Hosur works credentials</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs overflow-y-auto max-h-[calc(100vh-280px)] min-h-[340px] pr-1">
+        <div class="p-5 border rounded-2xl bg-white shadow-xs hover:border-blue-400 space-y-3">
+          <div class="flex justify-between items-start">
+            <div>
+              <h4 class="font-bold text-slate-900 text-sm">1. Quotation Format (QUOTATION FORMAT.pdf)</h4>
+              <p class="text-slate-500 text-[11px]">2-Page Control Panel BOM quotation with commercial terms, exclusions & CEO sign-off.</p>
+            </div>
+            <span class="px-2 py-0.5 bg-blue-100 text-blue-800 text-[10px] font-bold rounded">2 Pages</span>
+          </div>
+          <button onclick="openQuotePrintPreview('qt-0048')" class="px-3.5 py-2 bg-blue-600 text-white font-bold rounded-lg text-xs shadow">🖨️ Open Quotation Format</button>
+        </div>
+
+        <div class="p-5 border rounded-2xl bg-white shadow-xs hover:border-blue-400 space-y-3">
+          <div class="flex justify-between items-start">
+            <div>
+              <h4 class="font-bold text-slate-900 text-sm">2. Purchase Order (PURCHASE ORDER FORMAT.pdf)</h4>
+              <p class="text-slate-500 text-[11px]">Official vendor PO with dispatch terms, GST breakdown, billing & shipping addresses.</p>
+            </div>
+            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded">PO Ref: FQPO2526-01</span>
+          </div>
+          <button onclick="window.print()" class="px-3.5 py-2 bg-emerald-600 text-white font-bold rounded-lg text-xs shadow">🖨️ Print Official PO</button>
+        </div>
+
+        <div class="p-5 border rounded-2xl bg-white shadow-xs hover:border-blue-400 space-y-3">
+          <div class="flex justify-between items-start">
+            <div>
+              <h4 class="font-bold text-slate-900 text-sm">3. Site Service Report / MOM (SERVICE REPORT FORMAT.pdf)</h4>
+              <p class="text-slate-500 text-[11px]">Includes Geolocation GPS stamp, 6-item PPE compliance, and photo evidence gallery.</p>
+            </div>
+            <span class="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded">GPS Verified</span>
+          </div>
+          <button onclick="window.print()" class="px-3.5 py-2 bg-amber-600 text-white font-bold rounded-lg text-xs shadow">🖨️ Print SSR / MOM</button>
+        </div>
+
+        <div class="p-5 border rounded-2xl bg-white shadow-xs hover:border-blue-400 space-y-3">
+          <div class="flex justify-between items-start">
+            <div>
+              <h4 class="font-bold text-slate-900 text-sm">4. Proforma & Tax Invoices (Flow 2 & 3)</h4>
+              <p class="text-slate-500 text-[11px]">Proforma Invoice (FQPI2526-01) and Tax Invoice (FQSL2526-01) with Indian Bank Barur details.</p>
+            </div>
+            <span class="px-2 py-0.5 bg-purple-100 text-purple-800 text-[10px] font-bold rounded">GST Invoices</span>
+          </div>
+          <button onclick="window.print()" class="px-3.5 py-2 bg-purple-600 text-white font-bold rounded-lg text-xs shadow">🖨️ Print Tax Invoices</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+
+
+// =============================================================
+// INDUSTRIAL CONTROL PANEL LOGIN GATEWAY CONTROLLERS
+// =============================================================
+
+function setLoginAmbientTheme(theme) {
+  loginAmbientTheme = theme;
+  renderIndustrialLoginScreen();
+}
+
+function setDemoFilterCategory(cat) {
+  demoFilterCategory = cat;
+  renderIndustrialLoginScreen();
+}
+
+function getActivePersona() {
+  const lower = (loginEmail || '').toLowerCase().trim();
+  const found = DEMO_PERSONAS.find(p => p.email.toLowerCase() === lower || p.role.toLowerCase() === lower);
+  return found || DEMO_PERSONAS[0];
+}
+
+function handleLoginEmailChange(val) {
+  loginEmail = val;
+  const lower = val.toLowerCase().trim();
+  
+  const matched = DEMO_PERSONAS.find(p => 
+    p.email.toLowerCase().includes(lower) || 
+    p.name.toLowerCase().includes(lower) || 
+    p.role.toLowerCase() === lower
+  );
+  if (matched) {
+    loginDetectedRole = matched.role;
+  }
+
+  // Zero-Reload Domain Typo Checker
+  const commonTypos = {
+    'gmai.com': 'gmail.com',
+    'gmal.com': 'gmail.com',
+    'outlok.com': 'outlook.com',
+    'hotmai.com': 'hotmail.com',
+    'yaho.com': 'yahoo.com',
+    'svgelectric.co': 'svgelectric.com',
+    'svgelectrc.com': 'svgelectric.com'
+  };
+
+  const parts = lower.split('@');
+  if (parts.length === 2) {
+    const domain = parts[1];
+    if (commonTypos[domain]) {
+      loginTypoSuggestion = `${parts[0]}@${commonTypos[domain]}`;
+    } else {
+      loginTypoSuggestion = '';
+    }
+  } else {
+    loginTypoSuggestion = '';
+  }
+
+  renderIndustrialLoginScreen();
+}
+
+function quickAutofillUser(email, role) {
+  loginEmail = email;
+  loginPassword = 'password123';
+  loginDetectedRole = role;
+  loginTypoSuggestion = '';
+  renderIndustrialLoginScreen();
+
+  const pwdInput = document.getElementById('loginPasswordInput');
+  if (pwdInput) pwdInput.focus();
+}
+
+function quickDirectLogin(email, role) {
+  loginEmail = email;
+  loginPassword = 'password123';
+  loginDetectedRole = role;
+  loginIsLoading = true;
+  renderIndustrialLoginScreen();
+
+  setTimeout(() => {
+    loginIsLoading = false;
+    loginSuccess = true;
+    renderIndustrialLoginScreen();
+
+    setTimeout(() => {
+      completeOperatorAuthentication(role);
+    }, 600);
+  }, 700);
+}
+
+function applyLoginTypoCorrection() {
+  if (loginTypoSuggestion) {
+    handleLoginEmailChange(loginTypoSuggestion);
+    const emailInput = document.getElementById('loginEmailInput');
+    if (emailInput) {
+      emailInput.value = loginEmail;
+    }
+    renderIndustrialLoginScreen();
+  }
+}
+
+function setLoginEmailFocus(isFocused) {
+  loginIsEmailFocused = isFocused;
+  const comLed = document.getElementById('loginComLed');
+  if (comLed) {
+    comLed.className = `h-2 w-2 rounded-full transition-colors ${isFocused ? 'bg-cyan-400 animate-ping' : 'bg-cyan-600'}`;
+  }
+  const osc = document.getElementById('loginOscWaveform');
+  if (osc) {
+    if (isFocused || loginIsPasswordFocused) osc.classList.add('animate-pulse');
+    else osc.classList.remove('animate-pulse');
+  }
+}
+
+function setLoginPasswordFocus(isFocused) {
+  loginIsPasswordFocused = isFocused;
+  const zapIcon = document.getElementById('loginZapIcon');
+  if (zapIcon) {
+    if (isFocused) zapIcon.classList.add('animate-bounce');
+    else zapIcon.classList.remove('animate-bounce');
+  }
+  const osc = document.getElementById('loginOscWaveform');
+  if (osc) {
+    if (isFocused || loginIsEmailFocused) osc.classList.add('animate-pulse');
+    else osc.classList.remove('animate-pulse');
+  }
+}
+
+function toggleLoginPasswordVisibility() {
+  loginShowPassword = !loginShowPassword;
+  const pwdInput = document.getElementById('loginPasswordInput');
+  const eyeBtn = document.getElementById('loginEyeBtn');
+  const ovrdLed = document.getElementById('loginOvrdLed');
+  const ovrdText = document.getElementById('loginOvrdText');
+  const relayStateText = document.getElementById('loginRelayStateText');
+  const relayZapBox = document.getElementById('loginRelayZapBox');
+
+  if (pwdInput) {
+    pwdInput.type = loginShowPassword ? 'text' : 'password';
+  }
+  if (eyeBtn) {
+    eyeBtn.innerHTML = loginShowPassword 
+      ? '<i class="fa-solid fa-eye-slash text-amber-400 text-xs"></i>' 
+      : '<i class="fa-solid fa-eye text-slate-400 text-xs"></i>';
+    eyeBtn.title = loginShowPassword ? "Hide password (Normal Relay Mode)" : "Show password (Relay Override Mode)";
+  }
+  if (ovrdLed) {
+    ovrdLed.className = `h-2 w-2 rounded-full transition-colors ${loginShowPassword ? 'bg-amber-400 animate-bounce' : 'bg-slate-700'}`;
+  }
+  if (ovrdText) {
+    ovrdText.className = loginShowPassword ? 'text-amber-300 font-bold' : 'text-slate-500';
+  }
+  if (relayStateText) {
+    relayStateText.className = `text-[10px] font-bold ${loginShowPassword ? 'text-amber-400' : 'text-emerald-400'}`;
+    relayStateText.innerText = loginShowPassword ? 'OVERRIDE' : 'NORMAL';
+  }
+  if (relayZapBox) {
+    relayZapBox.className = `p-1 rounded-md border transition-all ${
+      loginShowPassword 
+        ? 'bg-amber-500/20 border-amber-500/40 text-amber-300' 
+        : 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+    }`;
+  }
+}
+
+function submitOperatorLogin(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const emailInput = document.getElementById('loginEmailInput');
+  const pwdInput = document.getElementById('loginPasswordInput');
+  if (emailInput && !loginEmail) loginEmail = emailInput.value;
+  if (pwdInput && !loginPassword) loginPassword = pwdInput.value;
+
+  if (!loginEmail) {
+    if (emailInput) emailInput.focus();
+    return;
+  }
+  if (!loginPassword) {
+    if (pwdInput) pwdInput.focus();
+    return;
+  }
+
+  const persona = getActivePersona();
+  loginIsLoading = true;
+  renderIndustrialLoginScreen();
+
+  setTimeout(() => {
+    loginIsLoading = false;
+    loginSuccess = true;
+    renderIndustrialLoginScreen();
+
+    setTimeout(() => {
+      completeOperatorAuthentication(persona.role);
+    }, 600);
+  }, 900);
+}
+
+function tapNfcBadgeLogin() {
+  const persona = getActivePersona();
+  loginIsLoading = true;
+  renderIndustrialLoginScreen();
+
+  setTimeout(() => {
+    loginIsLoading = false;
+    loginSuccess = true;
+    renderIndustrialLoginScreen();
+
+    setTimeout(() => {
+      completeOperatorAuthentication(persona.role);
+    }, 600);
+  }, 800);
+}
+
+function completeOperatorAuthentication(roleToSet) {
+  isAuthenticated = true;
+  loginSuccess = false;
+  loginIsLoading = false;
+  if (roleToSet) {
+    currentRole = roleToSet;
+  }
+  if (typeof document !== 'undefined') {
+    const loginScreen = document.getElementById('loginScreen');
+    const appEl = document.getElementById('app');
+    if (loginScreen) loginScreen.classList.add('hidden');
+    if (appEl) appEl.classList.remove('hidden');
+    const roleSelector = document.getElementById('roleSelector');
+    if (roleSelector) roleSelector.value = currentRole;
+    switchPersona(currentRole);
+  }
+}
+
+function lockToLoginScreen() {
+  isAuthenticated = false;
+  loginSuccess = false;
+  loginIsLoading = false;
+  if (typeof document !== 'undefined') {
+    const loginScreen = document.getElementById('loginScreen');
+    const appEl = document.getElementById('app');
+    if (appEl) appEl.classList.add('hidden');
+    if (loginScreen) {
+      loginScreen.classList.remove('hidden');
+      renderIndustrialLoginScreen();
+    }
+  }
+}
+
+// Mouse movement tracker for needle & bus load
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('mousemove', (e) => {
+    if (!isAuthenticated && document.getElementById('loginGaugeNeedle')) {
+      const x = (e.clientX / window.innerWidth) * 2 - 1;
+      const y = (e.clientY / window.innerHeight) * 2 - 1;
+      loginMousePos = { x, y };
+      const needle = document.getElementById('loginGaugeNeedle');
+      const busLoad = document.getElementById('loginBusLoadValue');
+      if (needle) {
+        const angle = Math.min(Math.max((x + 1) * 90 - 90, -75), 75);
+        const x2 = (20 + Math.sin(angle * Math.PI / 180) * 12).toFixed(2);
+        const y2 = (28 - Math.cos(angle * Math.PI / 180) * 12).toFixed(2);
+        needle.setAttribute('x2', x2);
+        needle.setAttribute('y2', y2);
+      }
+      if (busLoad) {
+        busLoad.innerHTML = `${Math.round(415 + (x * 15))} V <span class="text-[9px] text-slate-500">AC</span>`;
+      }
+    }
+  });
+}
+
+// -------------------------------------------------------------
+// RENDER SPLIT 2-COLUMN INDUSTRIAL LOGIN PAGE
+// -------------------------------------------------------------
+function renderIndustrialLoginScreen() {
+  if (typeof document === 'undefined') return;
+  const container = document.getElementById('loginScreen');
+  if (!container) return;
+
+  const currentTheme = loginThemeStyles[loginAmbientTheme] || loginThemeStyles.night;
+  const activePersona = getActivePersona();
+  const gaugeAngle = Math.min(Math.max((loginMousePos.x + 1) * 90 - 90, -75), 75);
+  const needleX2 = (20 + Math.sin(gaugeAngle * Math.PI / 180) * 12).toFixed(2);
+  const needleY2 = (28 - Math.cos(gaugeAngle * Math.PI / 180) * 12).toFixed(2);
+
+  // Filter demo personas
+  const filteredPersonas = DEMO_PERSONAS.filter(p => {
+    if (demoFilterCategory === 'all') return true;
+    return p.deptCategory === demoFilterCategory;
+  });
+
+  // Outer container setup: fits viewport cleanly without page scroll
+  container.className = `min-h-screen lg:h-screen max-h-screen w-full relative flex flex-col justify-between p-2 sm:p-3 md:p-4 overflow-x-hidden overflow-y-auto lg:overflow-hidden bg-gradient-to-br ${currentTheme.bgGradient} transition-colors duration-1000 font-sans selection:bg-rose-600 selection:text-white`;
+
+  container.innerHTML = `
+    <!-- Dynamic Schematic Grid Background Lines Pattern -->
+    <div 
+      class="absolute inset-0 pointer-events-none opacity-15"
+      style="background-image: linear-gradient(to right, rgba(255, 255, 255, 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 1px, transparent 1px); background-size: 40px 40px;"
+    ></div>
+    
+    <!-- Ambient Mesh Overlay -->
+    <div class="absolute inset-0 ${currentTheme.meshOverlay} pointer-events-none transition-opacity duration-1000"></div>
+
+    <!-- Floating Circuit Light Orbs -->
+    <div class="absolute top-1/4 left-10 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none animate-pulse"></div>
+    <div class="absolute bottom-1/4 right-10 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none animate-pulse" style="animation-delay: 2s;"></div>
+
+    <!-- --- TOP COMPACT INDUSTRIAL HEADER (PLC Status & Shift Selector) --- -->
+    <header class="flex items-center justify-between z-20 max-w-7xl mx-auto w-full h-11 shrink-0 px-2">
+      <!-- Left: ElectCare + SVG Electric Credentials -->
+      <div class="flex items-center space-x-2.5">
+        <div class="flex items-baseline text-xl sm:text-2xl font-black tracking-tight leading-none">
+          <span class="text-rose-600">Elect</span><span class="text-white">Care</span>
+        </div>
+        <span class="text-[9px] uppercase tracking-widest text-slate-400 font-bold hidden sm:inline">— FEEL THE EXCELLENCE —</span>
+        <span class="h-4 w-[1px] bg-slate-700 hidden md:inline"></span>
+        <span class="text-[10px] text-slate-400 font-mono hidden md:inline">SVG ELECTRIC & CONTROL PRODUCTS (BARUR)</span>
+      </div>
+
+      <!-- Right: Shift Selector -->
+      <div class="flex items-center space-x-2 sm:space-x-3">
+        <!-- Shift Theme Selector -->
+        <div class="flex items-center gap-1 bg-slate-900/80 p-0.5 rounded-lg border border-slate-700/80 text-xs">
+          <button
+            onclick="setLoginAmbientTheme('morning')"
+            class="px-2 py-0.5 rounded text-[11px] font-medium transition-all ${
+              loginAmbientTheme === 'morning' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-400 hover:text-white'
+            }"
+            title="Morning Shift (6 AM - 2 PM)"
+          >
+            <i class="fa-solid fa-sun text-[10px] mr-1"></i><span class="hidden sm:inline">Morning</span>
+          </button>
+          <button
+            onclick="setLoginAmbientTheme('afternoon')"
+            class="px-2 py-0.5 rounded text-[11px] font-medium transition-all ${
+              loginAmbientTheme === 'afternoon' ? 'bg-cyan-500 text-slate-950 font-bold shadow-xs' : 'text-slate-400 hover:text-white'
+            }"
+            title="Afternoon Shift (2 PM - 10 PM)"
+          >
+            <i class="fa-solid fa-cloud-sun text-[10px] mr-1"></i><span class="hidden sm:inline">Afternoon</span>
+          </button>
+          <button
+            onclick="setLoginAmbientTheme('night')"
+            class="px-2 py-0.5 rounded text-[11px] font-medium transition-all ${
+              loginAmbientTheme === 'night' ? 'bg-emerald-600 text-white font-bold shadow-xs' : 'text-slate-400 hover:text-white'
+            }"
+            title="Night Shift OLED (10 PM - 6 AM)"
+          >
+            <i class="fa-solid fa-moon text-[10px] mr-1"></i><span class="hidden sm:inline">Night OLED</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- --- MAIN TWO-COLUMN WORKSPACE (FITS IN VIEWPORT) --- -->
+    <main class="flex-1 w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-center my-auto py-1">
+      
+      <!-- ======================================================== -->
+      <!-- LEFT COLUMN: SMART INDUSTRIAL LOGIN DIALOG               -->
+      <!-- ======================================================== -->
+      <div class="lg:col-span-5 xl:col-span-5 flex flex-col items-center justify-center relative z-10">
+        
+        <!-- Smart Industrial Control Panel Module Visual (Compact) -->
+        <div class="relative w-full max-w-sm flex justify-center -mb-4 z-20 pointer-events-none">
+          <div class="w-full h-20 bg-slate-950 border-2 border-slate-700 rounded-xl p-2 shadow-2xl backdrop-blur-xl flex flex-col justify-between overflow-hidden pointer-events-auto">
+            
+            <!-- Screws on Corners -->
+            <div class="absolute top-1 left-1.5 w-1.5 h-1.5 rounded-full border border-slate-600 bg-slate-800 flex items-center justify-center">
+              <div class="w-1 h-0.5 bg-slate-500 rotate-45"></div>
+            </div>
+            <div class="absolute top-1 right-1.5 w-1.5 h-1.5 rounded-full border border-slate-600 bg-slate-800 flex items-center justify-center">
+              <div class="w-1 h-0.5 bg-slate-500 -rotate-45"></div>
+            </div>
+            <div class="absolute bottom-1 left-1.5 w-1.5 h-1.5 rounded-full border border-slate-600 bg-slate-800 flex items-center justify-center">
+              <div class="w-1 h-0.5 bg-slate-500 rotate-90"></div>
+            </div>
+            <div class="absolute bottom-1 right-1.5 w-1.5 h-1.5 rounded-full border border-slate-600 bg-slate-800 flex items-center justify-center">
+              <div class="w-1 h-0.5 bg-slate-500 rotate-0"></div>
+            </div>
+
+            <!-- Top Diagnostics -->
+            <div class="flex items-center justify-between px-2 text-[9px] font-mono">
+              <div class="flex items-center gap-1.5 text-slate-300">
+                <i class="fa-solid fa-microchip text-emerald-400 text-[10px]"></i>
+                <span class="font-bold tracking-wider">MODBUS-IP: 192.168.1.100</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1 text-slate-400">
+                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_6px_rgba(16,185,129,0.8)]"></span>
+                  <span>PWR</span>
+                </div>
+                <div class="flex items-center gap-1 text-slate-400">
+                  <span id="loginComLed" class="h-1.5 w-1.5 rounded-full transition-colors ${loginIsEmailFocused ? 'bg-cyan-400 animate-ping' : 'bg-cyan-600'}"></span>
+                  <span>COM</span>
+                </div>
+                <div class="flex items-center gap-1 text-slate-400">
+                  <span id="loginOvrdLed" class="h-1.5 w-1.5 rounded-full transition-colors ${loginShowPassword ? 'bg-amber-400 animate-bounce' : 'bg-slate-700'}"></span>
+                  <span id="loginOvrdText" class="${loginShowPassword ? 'text-amber-300 font-bold' : 'text-slate-500'}">OVRD</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Middle Meter & Waveform Bar -->
+            <div class="mx-1 px-2 py-0.5 bg-slate-900 border border-slate-800 rounded-md flex items-center justify-between relative overflow-hidden">
+              <div id="loginOscWaveform" class="absolute inset-0 opacity-20 pointer-events-none flex items-center justify-around">
+                <div class="h-full w-full bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:6px_6px] ${loginIsEmailFocused || loginIsPasswordFocused ? 'animate-pulse' : ''}"></div>
+              </div>
+
+              <!-- Gauge & Needle -->
+              <div class="flex items-center gap-2 z-10">
+                <div class="w-8 h-8 relative flex items-center justify-center">
+                  <svg viewBox="0 0 40 40" class="w-full h-full">
+                    <path d="M 6,32 A 16,16 0 0,1 34,32" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+                    <path d="M 6,32 A 16,16 0 0,1 26,14" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" />
+                    <path d="M 26,14 A 16,16 0 0,1 34,32" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+                    <line 
+                      id="loginGaugeNeedle"
+                      x1="20" 
+                      y1="28" 
+                      x2="${needleX2}" 
+                      y2="${needleY2}" 
+                      stroke="#ef4444" 
+                      stroke-width="2" 
+                      stroke-linecap="round"
+                      class="transition-all duration-150"
+                    />
+                    <circle cx="20" cy="28" r="2.5" fill="#f87171" />
+                  </svg>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-[8px] font-mono text-slate-400">BUS LOAD</span>
+                  <span id="loginBusLoadValue" class="text-[11px] font-mono font-bold text-emerald-400">
+                    ${Math.round(415 + (loginMousePos.x * 15))} V <span class="text-[9px] text-slate-500">AC</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Relay Indicator -->
+              <div class="flex items-center gap-2 z-10 font-mono">
+                <div class="flex flex-col items-end">
+                  <span class="text-[8px] text-slate-400">RELAY</span>
+                  <span id="loginRelayStateText" class="text-[10px] font-bold ${loginShowPassword ? 'text-amber-400' : 'text-emerald-400'}">
+                    ${loginShowPassword ? 'OVERRIDE' : 'NORMAL'}
+                  </span>
+                </div>
+                <div id="loginRelayZapBox" class="p-1 rounded-md border transition-all ${
+                  loginShowPassword 
+                    ? 'bg-amber-500/20 border-amber-500/40 text-amber-300' 
+                    : 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                }">
+                  <i id="loginZapIcon" class="fa-solid fa-bolt text-[10px] ${loginIsPasswordFocused ? 'animate-bounce' : ''}"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Panel ID -->
+            <div class="px-2 text-[8px] font-mono text-slate-500 flex justify-between">
+              <span>SYSTEM: ONLINE</span>
+              <span>PANEL ID: CP-9942</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Glassmorphic Login Card -->
+        <div class="w-full max-w-sm rounded-2xl border backdrop-blur-xl p-4 sm:p-5 pt-6 transition-all duration-500 relative overflow-hidden shadow-2xl ${currentTheme.cardBg}">
+          <!-- Top Role Glow Line -->
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${activePersona.glowClass}"></div>
+
+          <!-- Active Persona Header Badge -->
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800/80 mb-3">
+            <div class="flex items-center space-x-2">
+              <div class="w-7 h-7 rounded-lg ${activePersona.avatarBg} text-white font-bold flex items-center justify-center text-xs shadow-xs">
+                ${activePersona.initials}
+              </div>
+              <div class="text-left">
+                <h3 class="font-bold text-xs text-white leading-tight flex items-center space-x-1">
+                  <span>${activePersona.name}</span>
+                  <span class="text-[9px] px-1.5 py-0.2 rounded font-mono font-normal ${activePersona.badgeClass}">
+                    ${activePersona.badgeText}
+                  </span>
+                </h3>
+                <p class="text-[10px] text-slate-400 font-mono">${activePersona.designation}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Area -->
+          ${!loginSuccess ? `
+            <form onsubmit="submitOperatorLogin(event)" class="space-y-3">
+              <!-- Operator Email Field -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-[10px] font-bold font-mono text-slate-300 uppercase tracking-wider">
+                    OPERATOR EMAIL / USER ID
+                  </label>
+                  <span class="text-[9px] text-slate-400 font-mono">Role: ${activePersona.role}</span>
+                </div>
+                <div class="relative">
+                  <div class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-400">
+                    <i class="fa-solid fa-envelope text-xs"></i>
+                  </div>
+                  <input
+                    id="loginEmailInput"
+                    type="text"
+                    required
+                    value="${loginEmail}"
+                    oninput="handleLoginEmailChange(this.value)"
+                    onfocus="setLoginEmailFocus(true)"
+                    onblur="setLoginEmailFocus(false)"
+                    placeholder="operator@svgelectric.com"
+                    class="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs font-mono transition-all outline-none bg-slate-950/70 border ${
+                      loginIsEmailFocused ? 'border-emerald-500 ring-1 ring-emerald-500/20' : 'border-slate-800 hover:border-slate-700'
+                    } text-slate-100 placeholder-slate-600"
+                  />
+                </div>
+
+                <!-- Typo Suggestion Box -->
+                ${loginTypoSuggestion ? `
+                  <div class="mt-1.5 p-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-between text-[11px] text-amber-300 font-mono">
+                    <div class="flex items-center gap-1">
+                      <i class="fa-solid fa-circle-exclamation text-amber-400 text-xs"></i>
+                      <span>Did you mean <strong>${loginTypoSuggestion}</strong>?</span>
+                    </div>
+                    <button
+                      type="button"
+                      onclick="applyLoginTypoCorrection()"
+                      class="px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 font-bold text-amber-200 text-[10px]"
+                    >
+                      Correct
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- Password Field -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-[10px] font-bold font-mono text-slate-300 uppercase tracking-wider">
+                    SECURITY ACCESS KEY
+                  </label>
+                  <a href="#reset" onclick="alert('Contact Venugopal S (MD) to reset industrial PIN.'); return false;" class="text-[10px] font-mono text-emerald-400 hover:text-emerald-300">
+                    Reset PIN
+                  </a>
+                </div>
+                <div class="relative">
+                  <div class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-400">
+                    <i class="fa-solid fa-lock text-xs"></i>
+                  </div>
+                  <input
+                    id="loginPasswordInput"
+                    type="${loginShowPassword ? 'text' : 'password'}"
+                    required
+                    value="${loginPassword || 'password123'}"
+                    oninput="loginPassword = this.value"
+                    onfocus="setLoginPasswordFocus(true)"
+                    onblur="setLoginPasswordFocus(false)"
+                    placeholder="••••••••••••"
+                    class="w-full pl-8 pr-8 py-1.5 rounded-xl text-xs font-mono transition-all outline-none bg-slate-950/70 border ${
+                      loginIsPasswordFocused ? 'border-emerald-500 ring-1 ring-emerald-500/20' : 'border-slate-800 hover:border-slate-700'
+                    } text-slate-100 placeholder-slate-600"
+                  />
+                  <button
+                    id="loginEyeBtn"
+                    type="button"
+                    onclick="toggleLoginPasswordVisibility()"
+                    class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-200 transition-colors"
+                    title="${loginShowPassword ? 'Hide password (Normal Relay Mode)' : 'Show password (Relay Override Mode)'}"
+                  >
+                    ${loginShowPassword ? '<i class="fa-solid fa-eye-slash text-amber-400 text-xs"></i>' : '<i class="fa-solid fa-eye text-slate-400 text-xs"></i>'}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Terminal Auth -->
+              <div class="flex items-center text-[10px] font-mono text-slate-400 pt-0.5">
+                <label class="flex items-center space-x-1.5 cursor-pointer hover:text-slate-300">
+                  <input type="checkbox" checked class="rounded border-slate-700 bg-slate-950 text-emerald-600 focus:ring-0 w-3 h-3" />
+                  <span>Authorized Terminal</span>
+                </label>
+              </div>
+
+              <!-- Submit Button -->
+              <button
+                type="submit"
+                ${loginIsLoading ? 'disabled' : ''}
+                class="w-full py-2.5 rounded-xl text-xs font-mono font-bold text-white shadow-lg border transition-all duration-300 flex items-center justify-center gap-2 ${activePersona.buttonBg} ${
+                  loginIsLoading ? 'opacity-80 cursor-wait' : 'hover:scale-[1.01] active:scale-[0.99]'
+                }"
+              >
+                ${loginIsLoading ? `
+                  <div class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                  <span>VERIFYING GATEWAY ACCESS...</span>
+                ` : `
+                  <span>AUTHENTICATE OPERATOR</span>
+                  <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                `}
+              </button>
+            </form>
+          ` : `
+            <!-- Success State -->
+            <div class="py-6 text-center space-y-2.5 font-mono animate-fadeIn">
+              <div class="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto animate-bounce">
+                <i class="fa-solid fa-check text-xl font-bold"></i>
+              </div>
+              <h3 class="text-lg font-bold text-white">ACCESS GRANTED</h3>
+              <p class="text-[11px] text-slate-400">Loading ${activePersona.name} (${activePersona.role}) cockpit...</p>
+            </div>
+          `}
+
+
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- RIGHT COLUMN: EXACT USERS QUICK DEMO DIRECTORY           -->
+      <!-- ======================================================== -->
+      <div class="lg:col-span-7 xl:col-span-7 flex flex-col h-full max-h-[calc(100vh-100px)] justify-center">
+        <div class="rounded-2xl border border-slate-700/80 bg-slate-900/85 backdrop-blur-xl p-3.5 sm:p-4 shadow-2xl flex flex-col h-full max-h-[560px] overflow-hidden">
+          
+          <!-- Box Header -->
+          <div class="border-b border-slate-800 pb-2.5 shrink-0">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <div class="w-6 h-6 rounded-lg bg-rose-600/20 text-rose-400 flex items-center justify-center text-xs font-bold border border-rose-500/30">
+                  <i class="fa-solid fa-users-gear text-xs"></i>
+                </div>
+                <h2 class="font-bold text-sm text-white tracking-wide">
+                  Quick Demo Roles - (${filteredPersonas.length} Active Users)
+                </h2>
+              </div>
+            </div>
+
+            <!-- Department Filter Pills -->
+            <div class="flex items-center gap-1 mt-2.5 overflow-x-auto pb-0.5 text-[10px] font-mono">
+              <button
+                onclick="setDemoFilterCategory('all')"
+                class="px-2 py-0.5 rounded-lg border transition-all ${
+                  demoFilterCategory === 'all' 
+                    ? 'bg-rose-600 text-white font-bold border-rose-500 shadow-xs' 
+                    : 'bg-slate-950/60 text-slate-400 border-slate-800 hover:text-white'
+                }"
+              >
+                All Personnel (10)
+              </button>
+              <button
+                onclick="setDemoFilterCategory('sales')"
+                class="px-2 py-0.5 rounded-lg border transition-all ${
+                  demoFilterCategory === 'sales' 
+                    ? 'bg-emerald-600 text-white font-bold border-emerald-500 shadow-xs' 
+                    : 'bg-slate-950/60 text-slate-400 border-slate-800 hover:text-white'
+                }"
+              >
+                Executive & Sales (4)
+              </button>
+              <button
+                onclick="setDemoFilterCategory('finance')"
+                class="px-2 py-0.5 rounded-lg border transition-all ${
+                  demoFilterCategory === 'finance' 
+                    ? 'bg-teal-600 text-white font-bold border-teal-500 shadow-xs' 
+                    : 'bg-slate-950/60 text-slate-400 border-slate-800 hover:text-white'
+                }"
+              >
+                Finance & Accounts (2)
+              </button>
+              <button
+                onclick="setDemoFilterCategory('stores')"
+                class="px-2 py-0.5 rounded-lg border transition-all ${
+                  demoFilterCategory === 'stores' 
+                    ? 'bg-amber-600 text-white font-bold border-amber-500 shadow-xs' 
+                    : 'bg-slate-950/60 text-slate-400 border-slate-800 hover:text-white'
+                }"
+              >
+                Stores & Logistics (3)
+              </button>
+              <button
+                onclick="setDemoFilterCategory('service')"
+                class="px-2 py-0.5 rounded-lg border transition-all ${
+                  demoFilterCategory === 'service' 
+                    ? 'bg-yellow-600 text-slate-950 font-bold border-yellow-500 shadow-xs' 
+                    : 'bg-slate-950/60 text-slate-400 border-slate-800 hover:text-white'
+                }"
+              >
+                Field Service (1)
+              </button>
+            </div>
+          </div>
+
+          <!-- Scrollable User Cards Directory List (Fills remainder smoothly) -->
+          <div class="flex-1 overflow-y-auto space-y-1.5 pr-1 mt-2.5 custom-scrollbar">
+            ${filteredPersonas.map(user => {
+              const isSelected = activePersona.id === user.id;
+              return `
+                <div class="p-2 sm:p-2.5 rounded-xl border transition-all flex items-center justify-between gap-2 ${
+                  isSelected 
+                    ? 'bg-slate-800/90 border-emerald-500/70 shadow-md ring-1 ring-emerald-500/30' 
+                    : 'bg-slate-950/60 border-slate-800/80 hover:bg-slate-800/50 hover:border-slate-700'
+                }">
+                  <!-- Left: User Identity Info (Name, Designation, Email) -->
+                  <div class="flex items-center space-x-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-lg ${user.avatarBg} text-white font-black flex items-center justify-center text-xs shrink-0 shadow-xs">
+                      ${user.initials}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="flex items-center space-x-1.5 flex-wrap">
+                        <strong class="text-xs text-white truncate font-bold">${user.name}</strong>
+                        <span class="text-[9px] px-1.5 py-0.2 rounded font-mono font-bold ${user.badgeClass}">
+                          ${user.role.replace(/_/g, ' ')}
+                        </span>
+                      </div>
+                      <p class="text-[11px] text-slate-300 font-medium truncate">${user.designation}</p>
+                      <p class="text-[10px] text-slate-400 font-mono truncate">${user.email}</p>
+                    </div>
+                  </div>
+
+                  <!-- Right: Quick Actions (Login Only) -->
+                  <div class="flex items-center shrink-0">
+                    <button
+                      type="button"
+                      onclick="quickDirectLogin('${user.email}', '${user.role}')"
+                      class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-white shadow-xs transition-transform active:scale-95 flex items-center space-x-1.5 ${user.buttonBg}"
+                      title="1-Click Direct Login as ${user.name}"
+                    >
+                      <i class="fa-solid fa-bolt text-[10px]"></i>
+                      <span>⚡ Login</span>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    </main>
+
+  `;
+}
+
+
+// =============================================================
+// INITIALIZATION ON LOAD & ROUTING
+// =============================================================
+function initApplicationLifecycle() {
+  if (typeof document === 'undefined') return;
+  const loginScreen = document.getElementById('loginScreen');
+  const appEl = document.getElementById('app');
+
+  if (loginScreen && !isAuthenticated) {
+    loginScreen.classList.remove('hidden');
+    if (appEl) appEl.classList.add('hidden');
+    renderIndustrialLoginScreen();
+  } else {
+    if (loginScreen) loginScreen.classList.add('hidden');
+    if (appEl) appEl.classList.remove('hidden');
+    renderNavigation();
+    renderContent();
+  }
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', initApplicationLifecycle);
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    initApplicationLifecycle();
+  }
+}
